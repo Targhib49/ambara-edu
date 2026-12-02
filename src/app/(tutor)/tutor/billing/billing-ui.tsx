@@ -3,19 +3,23 @@
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DataTable, type Column, type Tab } from "@/components/ui/DataTable";
+import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Combobox, type ComboOption } from "@/components/ui/Combobox";
-import { useSlideOver } from "@/components/ui/SlideOver";
+import { SlideOverButton, useSlideOver } from "@/components/ui/SlideOver";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { btnPrimary, hintCls, inputCls, labelCls } from "@/components/ui/styles";
 import { badgeColorForKey, initialsFor } from "@/lib/ui/palette";
 import { createInvoice, setBillingPlan, type BillingResult } from "@/lib/actions/billing";
 import { BILLING_KINDS, billingKindKey } from "@/lib/billing/plan";
-import { INVOICE_STATUS_BADGE, invoiceStatusKey } from "@/lib/billing/invoice";
+import { INVOICE_STATUS_BADGE, LATE_BADGE, invoiceStatusKey } from "@/lib/billing/invoice";
 import { formatIDR } from "@/lib/billing/money";
 import { useT } from "@/lib/i18n/client";
 import type { Translate } from "@/lib/i18n/translate";
+import type { MessageKey } from "@/lib/i18n/messages";
 import type { BillingKind, InvoiceStatus } from "@/generated/prisma/enums";
+
+/** Where this month's invoice stands, as the per-student table shows it. */
+export type MonthState = InvoiceStatus | "LATE" | "NONE" | "NOT_CHARGED";
 
 export type BillingRow = {
   id: string;
@@ -23,14 +27,15 @@ export type BillingRow = {
   email: string;
   /** Server-formatted: every arrangement in force today, one per subject. */
   plans: { subject: string; label: string }[];
-  /** Sessions marked done that no invoice covers yet. */
-  uninvoiced: number;
+  /** Sessions this month marked done. */
+  monthDone: number;
+  /** What monthDone is out of: the monthly allowance, else what's scheduled. Null when there's neither. */
+  monthOf: number | null;
   /** Sessions in the past still sitting at confirmed — they can't be invoiced until closed out. */
   unmarked: number;
   outstanding: number;
-  /** Sessions they've paid for and not yet had, by subject. */
-  owedSessions: { subject: string | null; sessions: number }[];
-  lastInvoiceLabel: string | null;
+  monthInvoiceId: string | null;
+  monthState: MonthState;
 };
 
 export type InvoiceRow = {
@@ -39,150 +44,169 @@ export type InvoiceRow = {
   studentName: string;
   periodLabel: string;
   status: InvoiceStatus;
+  late: boolean;
   total: number;
   outstanding: number;
 };
 
-const makeStudentColumns = (t: Translate): Column<BillingRow>[] => [
-  {
-    key: "name",
-    header: t("billing.students"),
-    sort: (r) => r.name.toLowerCase(),
-    text: (r) => r.name,
-    className: "min-w-[200px]",
-    cell: (r) => (
-      <div className="flex items-center gap-3">
-        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${badgeColorForKey(r.name)}`}>
-          {initialsFor(r.name)}
-        </span>
-        <span className="min-w-0">
-          <Link href={`/tutor/students/${r.id}`} className="block truncate font-medium text-ink hover:text-brand-ink">
+export type PaymentRow = {
+  id: string;
+  /** "2026-12-01", for sorting and the date filter. */
+  paidOn: string;
+  paidOnLabel: string;
+  studentName: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  method: string;
+  amount: number;
+};
+
+const STATE_BADGE: Record<MonthState, string> = {
+  ...INVOICE_STATUS_BADGE,
+  LATE: LATE_BADGE,
+  NONE: "border border-line-strong bg-surface text-ink-muted",
+  NOT_CHARGED: "bg-surface-sunken text-ink-subtle",
+};
+
+const stateLabel = (t: Translate, state: MonthState) =>
+  state === "NONE" ? t("billing.state.none") : state === "NOT_CHARGED" ? t("billing.state.notCharged") : t(`invoice.status.${state}` as MessageKey);
+
+export function StateChip({ state }: { state: MonthState }) {
+  const t = useT();
+  return (
+    <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-semibold ${STATE_BADGE[state]}`}>
+      {stateLabel(t, state)}
+    </span>
+  );
+}
+
+const linkCta = "inline-flex min-h-8 items-center rounded-control px-2.5 text-sm font-semibold text-brand-ink hover:bg-brand-soft";
+
+export function BillingStudentsTable({
+  rows,
+  courses,
+  month,
+  monthName,
+  today,
+}: {
+  rows: BillingRow[];
+  courses: ComboOption[];
+  /** "2026-12", what a new invoice from a row defaults to. */
+  month: string;
+  /** "Desember", for the column headers. */
+  monthName: string;
+  today: string;
+}) {
+  const t = useT();
+  const columns: Column<BillingRow>[] = [
+    {
+      key: "name",
+      header: t("billing.students"),
+      sort: (r) => r.name.toLowerCase(),
+      text: (r) => r.name,
+      className: "min-w-[180px]",
+      cell: (r) => (
+        <div className="flex items-center gap-3">
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${badgeColorForKey(r.name)}`}>
+            {initialsFor(r.name)}
+          </span>
+          <Link href={`/tutor/students/${r.id}?tab=billing`} className="min-w-0 truncate font-semibold text-ink hover:text-brand-ink">
             {r.name}
           </Link>
-          {r.plans.length === 0 ? (
-            <span className="block truncate text-xs text-ink-subtle">{t("billing.plan.none")}</span>
-          ) : (
-            r.plans.map((p) => (
-              <span key={p.subject} className="block truncate text-xs text-ink-subtle">
-                <span className="text-ink-faint">{p.subject}:</span> {p.label}
-              </span>
-            ))
-          )}
-        </span>
-      </div>
-    ),
-  },
-  {
-    key: "sessions",
-    header: t("nav.sessions"),
-    sort: (r) => r.uninvoiced * 100 + r.unmarked,
-    text: (r) => `${r.uninvoiced} / ${r.unmarked}`,
-    hideBelow: "lg",
-    className: "text-xs",
-    cell: (r) => (
-      <span className="block space-y-0.5">
-        {r.uninvoiced > 0 && <span className="block text-ink-soft">{t("billing.uninvoiced", { n: r.uninvoiced })}</span>}
-        {r.unmarked > 0 && <span className="block text-warning-ink">{t("billing.unmarked", { n: r.unmarked })}</span>}
-        {r.owedSessions.map((c, i) => (
-          <span key={i} className="block text-brand-ink">
-            {c.subject ? t("billing.owesSubject", { subject: c.subject, n: c.sessions }) : t("billing.owes", { n: c.sessions })}
-          </span>
-        ))}
-        {r.uninvoiced === 0 && r.unmarked === 0 && r.owedSessions.length === 0 && <span className="block text-ink-faint">—</span>}
-      </span>
-    ),
-  },
-  {
-    key: "lastInvoice",
-    header: t("billing.lastInvoice"),
-    sort: (r) => r.lastInvoiceLabel ?? "",
-    text: (r) => r.lastInvoiceLabel ?? "",
-    hideBelow: "xl",
-    className: "whitespace-nowrap text-xs text-ink-subtle",
-    cell: (r) => r.lastInvoiceLabel ?? "—",
-  },
-  {
-    key: "outstanding",
-    header: t("billing.outstanding"),
-    align: "right",
-    sort: (r) => r.outstanding,
-    text: (r) => (r.outstanding > 0 ? String(r.outstanding) : ""),
-    className: "whitespace-nowrap",
-    cell: (r) =>
-      r.outstanding > 0 ? (
-        <span className="font-medium text-warning-ink">{formatIDR(r.outstanding)}</span>
-      ) : (
-        <span className="text-ink-faint">—</span>
+        </div>
       ),
-  },
-];
-
-const makeInvoiceColumns = (t: Translate): Column<InvoiceRow>[] => [
-  {
-    key: "number",
-    header: t("billing.invoices"),
-    sort: (r) => r.number,
-    text: (r) => r.number,
-    className: "min-w-[200px]",
-    cell: (r) => (
-      <Link href={`/tutor/billing/${r.id}`} className="block min-w-0">
-        <span className="block truncate font-medium text-ink">{r.studentName}</span>
-        <span className="block truncate font-mono text-xs text-ink-subtle">{r.number}</span>
-      </Link>
-    ),
-  },
-  {
-    key: "period",
-    header: t("billing.month"),
-    sort: (r) => r.periodLabel,
-    text: (r) => r.periodLabel,
-    hideBelow: "lg",
-    className: "whitespace-nowrap text-sm text-ink-muted",
-    cell: (r) => r.periodLabel,
-  },
-  {
-    key: "status",
-    header: t("quizList.header.status"),
-    sort: (r) => r.status,
-    text: (r) => t(invoiceStatusKey(r.status)),
-    cell: (r) => (
-      <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${INVOICE_STATUS_BADGE[r.status]}`}>
-        {t(invoiceStatusKey(r.status))}
-      </span>
-    ),
-  },
-  {
-    key: "total",
-    header: t("invoice.total"),
-    align: "right",
-    sort: (r) => r.total,
-    text: (r) => String(r.total),
-    className: "whitespace-nowrap",
-    cell: (r) => (
-      <span className="block">
-        <span className="block text-ink">{formatIDR(r.total)}</span>
-        {r.outstanding > 0 && r.status !== "VOID" && (
-          <span className="block text-xs text-warning-ink">{t("invoice.remaining")}: {formatIDR(r.outstanding)}</span>
-        )}
-      </span>
-    ),
-  },
-];
-
-const studentTabs = (t: Translate): Tab<BillingRow>[] => [
-  { key: "all", label: t("status.all"), match: () => true },
-  { key: "owing", label: t("billing.outstanding"), match: (r) => r.outstanding > 0 },
-  { key: "toInvoice", label: t("billing.newInvoice"), match: (r) => r.uninvoiced > 0 },
-];
-
-export function BillingStudentsTable({ rows }: { rows: BillingRow[] }) {
-  const t = useT();
+    },
+    {
+      key: "plan",
+      header: t("billing.col.plan"),
+      sort: (r) => r.plans.map((p) => p.label).join(" "),
+      text: (r) => r.plans.map((p) => `${p.subject}: ${p.label}`).join("; "),
+      hideBelow: "lg",
+      className: "min-w-[180px] text-sm",
+      cell: (r) =>
+        r.plans.length === 0 ? (
+          <span className="text-ink-subtle">{t("billing.plan.none")}</span>
+        ) : (
+          <span className="block space-y-0.5">
+            {r.plans.map((p) => (
+              <span key={p.subject} className="block text-ink-soft">
+                {r.plans.length > 1 && <span className="text-ink-subtle">{p.subject} · </span>}
+                {p.label}
+              </span>
+            ))}
+          </span>
+        ),
+    },
+    {
+      key: "sessions",
+      header: t("billing.col.sessions", { month: monthName }),
+      sort: (r) => (r.monthOf ? r.monthDone / r.monthOf : r.monthDone),
+      text: (r) => (r.monthOf ? `${r.monthDone} / ${r.monthOf}` : String(r.monthDone)),
+      className: "min-w-[130px] text-sm",
+      cell: (r) => (
+        <span className="block">
+          {r.monthOf ? (
+            <span className="flex items-center gap-2" title={t("billing.sessionsHint")}>
+              <span className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-sunken">
+                <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.round((r.monthDone / r.monthOf) * 100))}%` }} />
+              </span>
+              <span className="tabular-nums text-ink-soft">
+                {r.monthDone} / {r.monthOf}
+              </span>
+            </span>
+          ) : (
+            <span className="text-ink-faint">{r.monthDone || "—"}</span>
+          )}
+          {r.unmarked > 0 && <span className="mt-0.5 block text-xs text-warning-ink">{t("billing.unclosedShort", { n: r.unmarked })}</span>}
+        </span>
+      ),
+    },
+    {
+      key: "invoice",
+      header: t("billing.col.invoice", { month: monthName }),
+      sort: (r) => r.monthState,
+      text: (r) => stateLabel(t, r.monthState),
+      cell: (r) => <StateChip state={r.monthState} />,
+    },
+    {
+      key: "outstanding",
+      header: t("billing.outstanding"),
+      align: "right",
+      sort: (r) => r.outstanding,
+      text: (r) => (r.outstanding > 0 ? String(r.outstanding) : ""),
+      className: "whitespace-nowrap tabular-nums",
+      cell: (r) =>
+        r.outstanding > 0 ? (
+          <span className="font-semibold text-warning-ink">{formatIDR(r.outstanding)}</span>
+        ) : (
+          <span className="text-ink-faint">—</span>
+        ),
+    },
+    {
+      key: "action",
+      header: "",
+      align: "right",
+      cell: (r) =>
+        r.monthInvoiceId ? (
+          <Link href={`/tutor/billing/${r.monthInvoiceId}`} className={linkCta}>
+            {r.monthState === "DRAFT" ? t("billing.cta.send") : t("billing.cta.view")} →
+          </Link>
+        ) : r.plans.length === 0 ? (
+          <SlideOverButton key="plan" label={t("billing.cta.setPlan")} title={t("billing.setPlanFor", { name: r.name })} variant="small" icon="none">
+            <BillingPlanForm courses={courses} studentId={r.id} defaultDate={today} />
+          </SlideOverButton>
+        ) : r.monthState === "NONE" ? (
+          <SlideOverButton key="create" label={t("billing.cta.create")} title={t("billing.newInvoiceFor", { name: r.name })} variant="small" icon="none">
+            <NewInvoiceForm studentId={r.id} defaultMonth={month} />
+          </SlideOverButton>
+        ) : null,
+    },
+  ];
   return (
     <DataTable
       rows={rows}
-      columns={makeStudentColumns(t)}
+      columns={columns}
       rowKey={(r) => r.id}
-      tabs={studentTabs(t)}
       search={{ placeholder: t("billing.students"), of: (r) => `${r.name} ${r.email}` }}
       empty={{ title: t("billing.noStudents") }}
       exportName="billing-students"
@@ -192,11 +216,61 @@ export function BillingStudentsTable({ rows }: { rows: BillingRow[] }) {
 
 export function InvoicesTable({ rows }: { rows: InvoiceRow[] }) {
   const t = useT();
+  const columns: Column<InvoiceRow>[] = [
+    {
+      key: "number",
+      header: t("billing.invoices"),
+      sort: (r) => r.number,
+      text: (r) => r.number,
+      className: "min-w-[200px]",
+      cell: (r) => (
+        <span className="block min-w-0">
+          <span className="block truncate font-semibold text-ink">{r.studentName}</span>
+          <span className="block truncate font-mono text-xs text-ink-subtle">{r.number}</span>
+        </span>
+      ),
+    },
+    {
+      key: "period",
+      header: t("billing.month"),
+      sort: (r) => r.number,
+      text: (r) => r.periodLabel,
+      hideBelow: "lg",
+      className: "whitespace-nowrap text-sm text-ink-muted",
+      cell: (r) => r.periodLabel,
+    },
+    {
+      key: "status",
+      header: t("quizList.header.status"),
+      sort: (r) => (r.late ? "LATE" : r.status),
+      text: (r) => (r.late ? t("invoice.status.LATE") : t(invoiceStatusKey(r.status))),
+      cell: (r) => <StateChip state={r.late ? "LATE" : r.status} />,
+    },
+    {
+      key: "total",
+      header: t("invoice.total"),
+      align: "right",
+      sort: (r) => r.total,
+      text: (r) => String(r.total),
+      className: "whitespace-nowrap tabular-nums",
+      cell: (r) => (
+        <span className="block">
+          <span className="block font-medium text-ink">{formatIDR(r.total)}</span>
+          {r.outstanding > 0 && r.status !== "VOID" && r.status !== "DRAFT" && (
+            <span className="block text-xs text-warning-ink">
+              {t("invoice.remaining")}: {formatIDR(r.outstanding)}
+            </span>
+          )}
+        </span>
+      ),
+    },
+  ];
   return (
     <DataTable
       rows={rows}
-      columns={makeInvoiceColumns(t)}
+      columns={columns}
       rowKey={(r) => r.id}
+      rowHref={(r) => `/tutor/billing/${r.id}`}
       tabs={[
         { key: "open", label: t("invoice.status.SENT"), match: (r) => r.status === "SENT" },
         { key: "draft", label: t("invoice.status.DRAFT"), match: (r) => r.status === "DRAFT" },
@@ -206,6 +280,68 @@ export function InvoicesTable({ rows }: { rows: InvoiceRow[] }) {
       search={{ placeholder: t("billing.invoices"), of: (r) => `${r.studentName} ${r.number}` }}
       empty={{ title: t("billing.noInvoices") }}
       exportName="invoices"
+    />
+  );
+}
+
+export function PaymentsTable({ rows }: { rows: PaymentRow[] }) {
+  const t = useT();
+  const columns: Column<PaymentRow>[] = [
+    {
+      key: "paidOn",
+      header: t("invoice.paidOn"),
+      sort: (r) => r.paidOn,
+      text: (r) => r.paidOn,
+      className: "whitespace-nowrap text-sm text-ink-soft",
+      cell: (r) => r.paidOnLabel,
+    },
+    {
+      key: "student",
+      header: t("billing.students"),
+      sort: (r) => r.studentName.toLowerCase(),
+      text: (r) => r.studentName,
+      className: "min-w-[160px]",
+      cell: (r) => <span className="font-semibold text-ink">{r.studentName}</span>,
+    },
+    {
+      key: "invoice",
+      header: t("billing.col.invoiceNumber"),
+      sort: (r) => r.invoiceNumber,
+      text: (r) => r.invoiceNumber,
+      hideBelow: "lg",
+      className: "whitespace-nowrap font-mono text-xs text-ink-subtle",
+      cell: (r) => r.invoiceNumber,
+    },
+    {
+      key: "method",
+      header: t("invoice.method"),
+      sort: (r) => r.method,
+      text: (r) => r.method,
+      hideBelow: "lg",
+      className: "text-sm text-ink-muted",
+      cell: (r) => r.method || "—",
+    },
+    {
+      key: "amount",
+      header: t("invoice.amount"),
+      align: "right",
+      sort: (r) => r.amount,
+      text: (r) => String(r.amount),
+      className: "whitespace-nowrap tabular-nums",
+      cell: (r) => <span className="font-semibold text-success-ink">{formatIDR(r.amount)}</span>,
+    },
+  ];
+  return (
+    <DataTable
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.id}
+      rowHref={(r) => `/tutor/billing/${r.invoiceId}`}
+      initialSort={{ key: "paidOn", dir: "desc" }}
+      dateOf={(r) => r.paidOn}
+      search={{ placeholder: t("billing.students"), of: (r) => `${r.studentName} ${r.invoiceNumber} ${r.method}` }}
+      empty={{ title: t("invoice.noPayments") }}
+      exportName="payments"
     />
   );
 }
@@ -222,13 +358,15 @@ export function NewInvoiceForm({
   defaultMonth: string;
 }) {
   const t = useT();
-  const [state, action] = useActionState(createInvoice, {} as BillingResult);
   const router = useRouter();
-  const invoiceId = state.ok ? state.invoiceId : undefined;
-  // The draft is worth checking over before it goes out, so open it.
-  useEffect(() => {
-    if (invoiceId) router.push(`/tutor/billing/${invoiceId}`);
-  }, [invoiceId, router]);
+  // The draft is worth checking over before it goes out, so open it. Done in
+  // the action rather than an effect: raised from a table row, the form is
+  // gone by the time the refreshed row renders.
+  const [state, action] = useActionState(async (prev: BillingResult, form: FormData) => {
+    const result = await createInvoice(prev, form);
+    if (result.ok && result.invoiceId) router.push(`/tutor/billing/${result.invoiceId}`);
+    return result;
+  }, {} as BillingResult);
   return (
     <form action={action} className="space-y-4">
       <p className={hintCls}>{t("billing.newInvoiceHint")}</p>

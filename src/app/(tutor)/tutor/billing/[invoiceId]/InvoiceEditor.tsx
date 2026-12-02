@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import { useSlideOver } from "@/components/ui/SlideOver";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { btnPrimary, btnSecondary, hintCls, inputCls, labelCls } from "@/components/ui/styles";
+import { btnDanger, btnPrimary, btnSecondary, hintCls, inputCls, labelCls } from "@/components/ui/styles";
 import {
   addInvoiceItem,
   deleteInvoiceItem,
@@ -20,6 +21,14 @@ function Problem({ state }: { state: BillingResult }) {
   return state.error ? <p className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">{state.error}</p> : null;
 }
 
+/** Closes the panel a form sits in once it has saved. */
+function useCloseOnSuccess(state: BillingResult) {
+  const slideOver = useSlideOver();
+  useEffect(() => {
+    if (state.ok) slideOver?.close();
+  }, [state, slideOver]);
+}
+
 /** Send, settle or void — the one row of buttons that moves an invoice along. */
 export function InvoiceActions({ invoiceId, number, status }: { invoiceId: string; number: string; status: InvoiceStatus }) {
   const t = useT();
@@ -33,18 +42,18 @@ export function InvoiceActions({ invoiceId, number, status }: { invoiceId: strin
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2">
         {status === "DRAFT" && (
-          <button type="button" disabled={pending} onClick={() => run("SENT")} className={btnPrimary}>
+          <button type="button" disabled={pending} onClick={() => run("SENT")} className={`${btnPrimary} w-full`}>
             {t("invoice.send")}
           </button>
         )}
         {status === "SENT" && (
           <>
-            <button type="button" disabled={pending} onClick={() => run("PAID")} className={btnPrimary}>
+            <button type="button" disabled={pending} onClick={() => run("PAID")} className={`${btnPrimary} w-full`}>
               {t("invoice.markPaid")}
             </button>
-            <button type="button" disabled={pending} onClick={() => run("DRAFT")} className={btnSecondary}>
+            <button type="button" disabled={pending} onClick={() => run("DRAFT")} className={`${btnSecondary} w-full`}>
               {t("invoice.backToDraft")}
             </button>
           </>
@@ -54,13 +63,12 @@ export function InvoiceActions({ invoiceId, number, status }: { invoiceId: strin
             type="button"
             disabled={pending}
             onClick={() => confirm(t("invoice.voidConfirm", { number })) && run("VOID")}
-            className="rounded-md border border-red-300 px-4 py-2 text-sm text-danger hover:bg-danger-wash disabled:opacity-50"
+            className={`${btnDanger} w-full`}
           >
             {t("invoice.void")}
           </button>
         )}
       </div>
-      {status === "DRAFT" && <p className={hintCls}>{t("invoice.sendHint")}</p>}
       {error && <p className="text-sm text-danger-ink">{error}</p>}
     </div>
   );
@@ -69,20 +77,35 @@ export function InvoiceActions({ invoiceId, number, status }: { invoiceId: strin
 export function AddItemForm({ invoiceId }: { invoiceId: string }) {
   const t = useT();
   const [state, action] = useActionState(addInvoiceItem, {} as BillingResult);
+  useCloseOnSuccess(state);
   return (
-    <form action={action} className="space-y-3 rounded-xl border border-dashed border-line-strong p-4">
+    <form action={action} className="space-y-4">
       <input type="hidden" name="invoiceId" value={invoiceId} />
-      <p className="text-sm font-medium text-ink-soft">{t("invoice.addItem")}</p>
       <p className={hintCls}>{t("invoice.addItemHint")}</p>
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_5rem_8rem_auto]">
-        <input name="description" placeholder={t("invoice.description")} aria-label={t("invoice.description")} className={inputCls} />
-        <input name="quantity" defaultValue={1} inputMode="numeric" aria-label={t("invoice.quantity")} className={inputCls} />
-        <input name="unitAmount" placeholder="150000" inputMode="numeric" aria-label={t("invoice.unitAmount")} className={inputCls} />
-        <SubmitButton pendingLabel={t("action.adding")} className={btnSecondary}>
-          {t("action.add")}
-        </SubmitButton>
+      <div>
+        <label className={labelCls} htmlFor="item-description">
+          {t("invoice.description")}
+        </label>
+        <input id="item-description" name="description" className={inputCls} />
+      </div>
+      <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
+        <div>
+          <label className={labelCls} htmlFor="item-quantity">
+            {t("invoice.quantity")}
+          </label>
+          <input id="item-quantity" name="quantity" defaultValue={1} inputMode="numeric" className={inputCls} />
+        </div>
+        <div>
+          <label className={labelCls} htmlFor="item-amount">
+            {t("invoice.unitAmount")}
+          </label>
+          <input id="item-amount" name="unitAmount" placeholder="150000" inputMode="numeric" className={inputCls} />
+        </div>
       </div>
       <Problem state={state} />
+      <SubmitButton pendingLabel={t("action.adding")} className={btnPrimary}>
+        {t("action.add")}
+      </SubmitButton>
     </form>
   );
 }
@@ -97,7 +120,7 @@ export function RemoveItemButton({ itemId }: { itemId: string }) {
       aria-label={t("invoice.removeItem")}
       title={t("invoice.removeItem")}
       onClick={() => start(async () => void (await deleteInvoiceItem(itemId)))}
-      className="px-2 text-xs text-ink-faint hover:text-danger disabled:opacity-50"
+      className="rounded-control px-2 py-1 text-xs text-ink-faint hover:bg-danger-wash hover:text-danger disabled:opacity-50"
     >
       ✕
     </button>
@@ -107,6 +130,7 @@ export function RemoveItemButton({ itemId }: { itemId: string }) {
 export function InvoiceDetailsForm({ invoiceId, note, dueOn }: { invoiceId: string; note: string; dueOn: string }) {
   const t = useT();
   const [state, action] = useActionState(updateInvoiceDetails, {} as BillingResult);
+  useCloseOnSuccess(state);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="invoiceId" value={invoiceId} />
@@ -134,6 +158,7 @@ export function InvoiceDetailsForm({ invoiceId, note, dueOn }: { invoiceId: stri
 export function RecordPaymentForm({ invoiceId, remaining, today }: { invoiceId: string; remaining: number; today: string }) {
   const t = useT();
   const [state, action] = useActionState(recordPayment, {} as BillingResult);
+  useCloseOnSuccess(state);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="invoiceId" value={invoiceId} />
@@ -184,7 +209,7 @@ export function DeletePaymentButton({ paymentId, amount }: { paymentId: string; 
         confirm(t("invoice.deletePaymentConfirm", { amount: formatIDR(amount) })) &&
         start(async () => void (await deletePayment(paymentId)))
       }
-      className="px-2 text-xs text-ink-faint hover:text-danger disabled:opacity-50"
+      className="rounded-control px-2 py-1 text-xs text-ink-faint hover:bg-danger-wash hover:text-danger disabled:opacity-50"
     >
       ✕
     </button>
@@ -207,7 +232,7 @@ export function CopyInvoiceButton({ text }: { text: string }) {
           setCopied(false);
         }
       }}
-      className={btnSecondary}
+      className={`${btnSecondary} w-full`}
     >
       {copied ? t("invoice.copied") : t("invoice.copy")}
     </button>

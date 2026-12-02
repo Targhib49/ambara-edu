@@ -30,11 +30,18 @@ export function isOwed(status: InvoiceStatus): boolean {
 export const invoiceStatusKey = (status: InvoiceStatus) => `invoice.status.${status}` as MessageKey;
 
 export const INVOICE_STATUS_BADGE: Record<InvoiceStatus, string> = {
-  DRAFT: "bg-zinc-100 text-zinc-600",
-  SENT: "bg-amber-100 text-amber-800",
-  PAID: "bg-green-100 text-green-700",
-  VOID: "bg-zinc-100 text-zinc-400 line-through",
+  DRAFT: "bg-surface-sunken text-ink-soft",
+  SENT: "bg-brand-soft text-brand-ink",
+  PAID: "bg-success-soft text-success-ink",
+  VOID: "bg-surface-sunken text-ink-faint line-through",
 };
+
+/** Sent, past its due date and not settled yet. */
+export function isLate(status: InvoiceStatus, dueOn: Date | null, today: Date): boolean {
+  return status === "SENT" && dueOn !== null && dueOn.getTime() < today.getTime();
+}
+
+export const LATE_BADGE = "bg-danger-soft text-danger-ink";
 
 /**
  * INV-2026-09-0001 — the month it bills, then a counter within that month.

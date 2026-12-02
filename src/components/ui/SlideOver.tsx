@@ -62,7 +62,7 @@ export function SlideOver({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`relative flex h-full w-full ${WIDTH[width]} flex-col bg-surface shadow-2xl outline-none`}
+        className={`relative flex h-full w-full ${WIDTH[width]} flex-col whitespace-normal bg-surface text-left text-sm font-normal text-ink shadow-2xl outline-none`}
       >
         <div className="flex items-start gap-3 border-b border-line px-6 py-4">
           <div className="min-w-0 flex-1">
@@ -99,6 +99,7 @@ export function SlideOverButton({
   variant = "primary",
   icon = "plus",
   defaultOpen = false,
+  fullWidth = false,
   children,
 }: {
   label: string;
@@ -109,6 +110,8 @@ export function SlideOverButton({
   icon?: "plus" | "upload" | "none";
   /** Start open, e.g. when another page links here with ?new=1. */
   defaultOpen?: boolean;
+  /** Stretch to the container, e.g. in a side panel's stack of actions. */
+  fullWidth?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -118,7 +121,7 @@ export function SlideOverButton({
     <>
       <button
         onClick={() => setOpen(true)}
-        className={
+        className={`${fullWidth ? "w-full " : ""}${
           variant === "slot"
             ? "flex min-h-[52px] items-center rounded-xl border-2 border-dashed border-line-strong bg-surface px-3 text-left text-sm font-semibold text-ink-soft hover:border-brand-line hover:text-brand-ink"
             : variant === "primary"
@@ -126,7 +129,7 @@ export function SlideOverButton({
               : variant === "small"
                 ? btnSmall
                 : btnSecondary
-        }
+        }`}
       >
         {icon === "plus" && variant !== "slot" && <PlusIcon className={variant === "small" ? "h-3.5 w-3.5" : "h-4 w-4"} />}
         {icon === "upload" && <UploadIcon className="h-4 w-4" />}
