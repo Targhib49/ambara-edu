@@ -3,7 +3,7 @@ import { GRADED_STYLES } from "@/lib/quiz/styles";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireTutor } from "@/lib/auth";
-import { PageHeader, PageTabs } from "@/components/ui/PageHeader";
+import { PageTabs } from "@/components/ui/PageHeader";
 import { SlideOverButton } from "@/components/ui/SlideOver";
 import { ScheduleSessionForm } from "@/components/sessions/ScheduleSessionForm";
 import { StatusBadge } from "@/components/sessions/StatusBadge";
@@ -258,25 +258,28 @@ export default async function StudentDetailPage({
   const enrolledIds = new Set(courseRows.map((c) => c.id));
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
-      <PageHeader
-        crumbs={[{ label: t("nav.home"), href: "/tutor" }, { label: t("nav.students"), href: "/tutor/students" }, { label: student.name }]}
-        title={
-          <span className="flex items-center gap-3">
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${badgeColorForKey(student.name)}`}>
-              {initialsFor(student.name)}
-            </span>
-            <span className="min-w-0 truncate">{student.name}</span>
-          </span>
-        }
-        meta={
-          <>
-            {invitePending ? <span className="text-warning-ink">{t("students.invitePending")}</span> : student.email}
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
+      <nav aria-label={t("nav.breadcrumb")} className="flex gap-2 text-[13px] text-ink-subtle">
+        <Link href="/tutor/students" className="font-medium text-brand-ink hover:underline">
+          {t("nav.students")}
+        </Link>
+        <span aria-hidden>›</span>
+        <span className="truncate">{student.name}</span>
+      </nav>
+      <section className="flex flex-wrap items-center gap-5 rounded-[24px] bg-brand-soft p-5 sm:p-6">
+        <span className={`flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full border-4 border-surface font-display text-[22px] font-extrabold ${badgeColorForKey(student.name)}`}>
+          {initialsFor(student.name)}
+        </span>
+        <div className="min-w-0 flex-[1_1_240px] space-y-1">
+          <h1 className="truncate font-display text-[26px] font-extrabold tracking-tight text-ink">{student.name}</h1>
+          <p className="text-ink-soft">
+            {invitePending ? <span className="font-semibold text-warning-ink">{t("students.invitePending")}</span> : student.email}
             {student.studentGroup && <> · {t(GROUP_LABEL_KEYS[student.studentGroup])}</>} ·{" "}
             {t("studentPage.joined", { date: dateFmt.format(student.createdAt) })}
-          </>
-        }
-        actions={
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+
           <>
             <SlideOverButton
               label={t("studentDetail.assignCourse")}
@@ -293,8 +296,8 @@ export default async function StudentDetailPage({
               <ScheduleSessionForm students={students} courses={courses} today={localDate(new Date(now))} defaultStudentId={student.id} />
             </SlideOverButton>
           </>
-        }
-      />
+        </div>
+      </section>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat

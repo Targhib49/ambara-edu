@@ -56,15 +56,15 @@ const makeStudentColumns = (t: Translate): Column<BillingRow>[] => [
           {initialsFor(r.name)}
         </span>
         <span className="min-w-0">
-          <Link href={`/tutor/students/${r.id}`} className="block truncate font-medium text-zinc-900 hover:text-blue-700">
+          <Link href={`/tutor/students/${r.id}`} className="block truncate font-medium text-ink hover:text-brand-ink">
             {r.name}
           </Link>
           {r.plans.length === 0 ? (
-            <span className="block truncate text-xs text-zinc-500">{t("billing.plan.none")}</span>
+            <span className="block truncate text-xs text-ink-subtle">{t("billing.plan.none")}</span>
           ) : (
             r.plans.map((p) => (
-              <span key={p.subject} className="block truncate text-xs text-zinc-500">
-                <span className="text-zinc-400">{p.subject}:</span> {p.label}
+              <span key={p.subject} className="block truncate text-xs text-ink-subtle">
+                <span className="text-ink-faint">{p.subject}:</span> {p.label}
               </span>
             ))
           )}
@@ -81,14 +81,14 @@ const makeStudentColumns = (t: Translate): Column<BillingRow>[] => [
     className: "text-xs",
     cell: (r) => (
       <span className="block space-y-0.5">
-        {r.uninvoiced > 0 && <span className="block text-zinc-700">{t("billing.uninvoiced", { n: r.uninvoiced })}</span>}
-        {r.unmarked > 0 && <span className="block text-amber-700">{t("billing.unmarked", { n: r.unmarked })}</span>}
+        {r.uninvoiced > 0 && <span className="block text-ink-soft">{t("billing.uninvoiced", { n: r.uninvoiced })}</span>}
+        {r.unmarked > 0 && <span className="block text-warning-ink">{t("billing.unmarked", { n: r.unmarked })}</span>}
         {r.owedSessions.map((c, i) => (
-          <span key={i} className="block text-blue-700">
+          <span key={i} className="block text-brand-ink">
             {c.subject ? t("billing.owesSubject", { subject: c.subject, n: c.sessions }) : t("billing.owes", { n: c.sessions })}
           </span>
         ))}
-        {r.uninvoiced === 0 && r.unmarked === 0 && r.owedSessions.length === 0 && <span className="block text-zinc-400">—</span>}
+        {r.uninvoiced === 0 && r.unmarked === 0 && r.owedSessions.length === 0 && <span className="block text-ink-faint">—</span>}
       </span>
     ),
   },
@@ -98,7 +98,7 @@ const makeStudentColumns = (t: Translate): Column<BillingRow>[] => [
     sort: (r) => r.lastInvoiceLabel ?? "",
     text: (r) => r.lastInvoiceLabel ?? "",
     hideBelow: "xl",
-    className: "whitespace-nowrap text-xs text-zinc-500",
+    className: "whitespace-nowrap text-xs text-ink-subtle",
     cell: (r) => r.lastInvoiceLabel ?? "—",
   },
   {
@@ -110,9 +110,9 @@ const makeStudentColumns = (t: Translate): Column<BillingRow>[] => [
     className: "whitespace-nowrap",
     cell: (r) =>
       r.outstanding > 0 ? (
-        <span className="font-medium text-amber-700">{formatIDR(r.outstanding)}</span>
+        <span className="font-medium text-warning-ink">{formatIDR(r.outstanding)}</span>
       ) : (
-        <span className="text-zinc-400">—</span>
+        <span className="text-ink-faint">—</span>
       ),
   },
 ];
@@ -126,8 +126,8 @@ const makeInvoiceColumns = (t: Translate): Column<InvoiceRow>[] => [
     className: "min-w-[200px]",
     cell: (r) => (
       <Link href={`/tutor/billing/${r.id}`} className="block min-w-0">
-        <span className="block truncate font-medium text-zinc-900">{r.studentName}</span>
-        <span className="block truncate font-mono text-xs text-zinc-500">{r.number}</span>
+        <span className="block truncate font-medium text-ink">{r.studentName}</span>
+        <span className="block truncate font-mono text-xs text-ink-subtle">{r.number}</span>
       </Link>
     ),
   },
@@ -137,7 +137,7 @@ const makeInvoiceColumns = (t: Translate): Column<InvoiceRow>[] => [
     sort: (r) => r.periodLabel,
     text: (r) => r.periodLabel,
     hideBelow: "lg",
-    className: "whitespace-nowrap text-sm text-zinc-600",
+    className: "whitespace-nowrap text-sm text-ink-muted",
     cell: (r) => r.periodLabel,
   },
   {
@@ -160,9 +160,9 @@ const makeInvoiceColumns = (t: Translate): Column<InvoiceRow>[] => [
     className: "whitespace-nowrap",
     cell: (r) => (
       <span className="block">
-        <span className="block text-zinc-900">{formatIDR(r.total)}</span>
+        <span className="block text-ink">{formatIDR(r.total)}</span>
         {r.outstanding > 0 && r.status !== "VOID" && (
-          <span className="block text-xs text-amber-700">{t("invoice.remaining")}: {formatIDR(r.outstanding)}</span>
+          <span className="block text-xs text-warning-ink">{t("invoice.remaining")}: {formatIDR(r.outstanding)}</span>
         )}
       </span>
     ),
@@ -247,7 +247,7 @@ export function NewInvoiceForm({
         <input id="invoice-month" name="month" type="month" defaultValue={defaultMonth} className={inputCls} />
       </div>
       {state.error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">
           {state.error}
           {state.invoiceId && (
             <Link href={`/tutor/billing/${state.invoiceId}`} className="ml-2 font-medium underline">
@@ -315,11 +315,11 @@ export function BillingPlanForm({
         <legend className={labelCls}>{t("billing.plan")}</legend>
         <div className="space-y-1.5">
           {BILLING_KINDS.map((k) => (
-            <label key={k} className={`flex cursor-pointer gap-2 rounded-md border p-2.5 ${kind === k ? "border-blue-400 bg-blue-50/50" : "border-zinc-200"}`}>
+            <label key={k} className={`flex cursor-pointer gap-2 rounded-md border p-2.5 ${kind === k ? "border-focus bg-brand-soft/50" : "border-line"}`}>
               <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="mt-0.5" />
               <span className="min-w-0">
-                <span className="block text-sm font-medium text-zinc-900">{t(billingKindKey(k))}</span>
-                <span className="block text-xs text-zinc-500">{t(`${billingKindKey(k)}.hint` as never)}</span>
+                <span className="block text-sm font-medium text-ink">{t(billingKindKey(k))}</span>
+                <span className="block text-xs text-ink-subtle">{t(`${billingKindKey(k)}.hint` as never)}</span>
               </span>
             </label>
           ))}
@@ -368,7 +368,7 @@ export function BillingPlanForm({
         <input id="plan-note" name="note" className={inputCls} />
       </div>
 
-      {state.error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
+      {state.error && <p className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">{state.error}</p>}
       <SubmitButton pendingLabel={t("action.adding")} className={btnPrimary}>
         {t("billing.plan.set")}
       </SubmitButton>

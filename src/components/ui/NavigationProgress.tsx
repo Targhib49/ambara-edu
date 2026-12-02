@@ -39,7 +39,7 @@ export function NavigationProgress() {
         }`}
       >
         {active && (
-          <div className="h-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.7)] [animation:nav-progress_10s_cubic-bezier(0.1,0.7,0.2,1)_forwards]" />
+          <div className="h-full bg-brand-hover shadow-[0_0_8px_rgba(59,130,246,0.7)] [animation:nav-progress_10s_cubic-bezier(0.1,0.7,0.2,1)_forwards]" />
         )}
       </div>
       {active && <style>{"html{cursor:progress}"}</style>}

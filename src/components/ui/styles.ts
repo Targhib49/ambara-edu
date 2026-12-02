@@ -4,13 +4,13 @@
 // Badge.tsx and Alert.tsx wrap these strings, and new code should prefer them.
 
 const btnBase =
-  "inline-flex items-center justify-center transition-colors active:translate-y-px whitespace-nowrap rounded-control font-medium disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center transition-colors active:translate-y-px whitespace-nowrap rounded-control font-semibold disabled:cursor-not-allowed";
 
-export const btnPrimary = `${btnBase} gap-1.5 bg-brand px-3.5 py-2 text-sm text-white shadow-sm hover:bg-brand-hover disabled:opacity-50`;
+export const btnPrimary = `${btnBase} min-h-10 gap-1.5 bg-brand px-4 py-2 text-sm text-white shadow-sm hover:bg-brand-hover disabled:opacity-50`;
 
-export const btnSecondary = `${btnBase} gap-1.5 border border-line-strong bg-surface px-3.5 py-2 text-sm text-ink-soft shadow-sm hover:bg-surface-muted disabled:opacity-50`;
+export const btnSecondary = `${btnBase} min-h-10 gap-1.5 border border-line-strong bg-surface px-4 py-2 text-sm text-ink shadow-sm hover:bg-surface-muted disabled:opacity-50`;
 
-export const btnDanger = `${btnBase} gap-1.5 border border-danger-line bg-surface px-3.5 py-2 text-sm text-danger hover:bg-danger-wash disabled:opacity-50`;
+export const btnDanger = `${btnBase} min-h-10 gap-1.5 border border-danger-line bg-surface px-4 py-2 text-sm text-danger hover:bg-danger-wash disabled:opacity-50`;
 
 export const btnSmall = `${btnBase} gap-1 border border-line-strong bg-surface px-2.5 py-1 text-xs text-ink-soft hover:bg-surface-muted disabled:opacity-40`;
 

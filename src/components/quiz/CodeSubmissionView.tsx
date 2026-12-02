@@ -18,7 +18,7 @@ export async function CodeSubmissionView({
   try {
     parsed = parseResponse("CODE", response);
   } catch {
-    return <p className="text-sm text-zinc-500">{t("quiz.noAnswer")}</p>;
+    return <p className="text-sm text-ink-subtle">{t("quiz.noAnswer")}</p>;
   }
   const testCases = (() => {
     try {
@@ -36,26 +36,26 @@ export async function CodeSubmissionView({
         {parsed.code || t("code.noCode")}
       </pre>
       {testCases.length > 0 && (
-        <div className="rounded-md border border-zinc-200">
-          <p className="border-b border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-600">
+        <div className="rounded-md border border-line">
+          <p className="border-b border-line bg-surface-muted px-3 py-1.5 text-xs font-medium text-ink-muted">
             {t("code.testsSummary", { passed: passedCount, total: testCases.length })}
             {parsed.testResults.length === 0 && t("code.beforeRunner")}
           </p>
           {parsed.testResults.slice(0, testCases.length).map((r, i) => (
-            <div key={i} className="flex items-start gap-3 border-b border-zinc-100 px-3 py-2 text-xs last:border-b-0">
+            <div key={i} className="flex items-start gap-3 border-b border-line-soft px-3 py-2 text-xs last:border-b-0">
               <span
                 className={`mt-0.5 rounded-full px-2 py-0.5 font-medium ${
-                  r.passed ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                  r.passed ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink"
                 }`}
               >
                 {r.passed ? "✓" : "✗"}
               </span>
               <div className="min-w-0 flex-1 space-y-0.5 font-mono">
                 {testCases[i].input && (
-                  <p className="truncate text-zinc-500">{t("code.inputLabel", { value: testCases[i].input })}</p>
+                  <p className="truncate text-ink-subtle">{t("code.inputLabel", { value: testCases[i].input })}</p>
                 )}
-                <p className="truncate text-zinc-500">{t("code.expectedLabel", { value: testCases[i].expectedOutput })}</p>
-                <p className={`truncate ${r.passed ? "text-zinc-700" : "text-red-600"}`}>
+                <p className="truncate text-ink-subtle">{t("code.expectedLabel", { value: testCases[i].expectedOutput })}</p>
+                <p className={`truncate ${r.passed ? "text-ink-soft" : "text-danger"}`}>
                   {t("code.gotLabel", { value: r.actualOutput.trim() || t("code.noOutput") })}
                 </p>
               </div>

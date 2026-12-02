@@ -57,7 +57,7 @@ export function SessionCalendar({
   const todayKey = useMemo(() => dateKey(new Date(nowMs())), []);
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-4">
+    <div className="rounded-xl border border-line bg-surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="font-medium">
           {monthCursor.toLocaleString(localeFor(language), { month: "long", year: "numeric" })}
@@ -65,30 +65,30 @@ export function SessionCalendar({
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => setMonthCursor(startOfMonth(new Date(nowMs())))}
-            className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-xs text-zinc-600 hover:bg-zinc-100"
+            className="rounded border border-line-strong bg-surface px-2.5 py-1 text-xs text-ink-muted hover:bg-surface-sunken"
           >
             {t("calendar.today")}
           </button>
           <button
             onClick={() => setMonthCursor((m) => addMonths(m, -1))}
             aria-label={t("calendar.prevMonth")}
-            className="rounded border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-100"
+            className="rounded border border-line-strong bg-surface px-2 py-1 text-xs text-ink-muted hover:bg-surface-sunken"
           >
             ‹
           </button>
           <button
             onClick={() => setMonthCursor((m) => addMonths(m, 1))}
             aria-label={t("calendar.nextMonth")}
-            className="rounded border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-100"
+            className="rounded border border-line-strong bg-surface px-2 py-1 text-xs text-ink-muted hover:bg-surface-sunken"
           >
             ›
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-md border border-zinc-200 bg-zinc-200 text-xs">
+      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-md border border-line bg-zinc-200 text-xs">
         {[0, 1, 2, 3, 4, 5, 6].map((weekday) => (
-          <div key={weekday} className="bg-zinc-50 px-2 py-1.5 text-center font-medium text-zinc-500">
+          <div key={weekday} className="bg-surface-muted px-2 py-1.5 text-center font-medium text-ink-subtle">
             {t(weekdayShortKey(weekday))}
           </div>
         ))}
@@ -98,13 +98,13 @@ export function SessionCalendar({
           const daySessions = byDay.get(key) ?? [];
           const overflow = daySessions.length - MAX_CHIPS_PER_DAY;
           return (
-            <div key={key} className={`min-h-[92px] bg-white p-0.5 sm:p-1.5 ${inMonth ? "" : "bg-zinc-50/60"}`}>
+            <div key={key} className={`min-h-[92px] bg-surface p-0.5 sm:p-1.5 ${inMonth ? "" : "bg-surface-muted/60"}`}>
               <p
                 className={`mb-1 text-right text-xs ${
                   key === todayKey
-                    ? "font-semibold text-blue-600"
+                    ? "font-semibold text-brand-ink"
                     : inMonth
-                      ? "text-zinc-500"
+                      ? "text-ink-subtle"
                       : "text-zinc-300"
                 }`}
               >
@@ -122,14 +122,14 @@ export function SessionCalendar({
                     <span className="hidden sm:inline"> {s.label}</span>
                   </button>
                 ))}
-                {overflow > 0 && <p className="px-1 text-[11px] text-zinc-400">{t("calendar.more", { n: overflow })}</p>}
+                {overflow > 0 && <p className="px-1 text-[11px] text-ink-faint">{t("calendar.more", { n: overflow })}</p>}
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-subtle">
         {legendStatuses.map((status) => (
           <span key={status} className="flex items-center gap-1.5">
             <span className={`h-2.5 w-2.5 rounded-sm ${SESSION_STATUS_BADGE_CLASS[status].split(" ")[0]}`} />

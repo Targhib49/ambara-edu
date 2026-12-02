@@ -30,12 +30,12 @@ export async function ChapterSection({
       ? t(status.quizzesLeft === 1 ? "outline.quizLeft" : "outline.quizzesLeft", { n: status.quizzesLeft })
       : t(status.itemsLeft === 1 ? "outline.itemLeft" : "outline.itemsLeft", { n: status.itemsLeft });
   return (
-    <details open className="group border-b border-zinc-200 last:border-b-0">
-      <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
-        <h2 className="min-w-0 flex-1 font-medium text-zinc-900">{title}</h2>
+    <details open className="group border-b border-line last:border-b-0">
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
+        <h2 className="min-w-0 flex-1 font-medium text-ink">{title}</h2>
         <span
           className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-            status.complete ? "bg-green-100 text-green-700" : "bg-zinc-100 text-zinc-600"
+            status.complete ? "bg-success-soft text-success-ink" : "bg-surface-sunken text-ink-muted"
           }`}
         >
           {statusLabel}
@@ -45,7 +45,7 @@ export async function ChapterSection({
           fill="none"
           stroke="currentColor"
           strokeWidth="1.75"
-          className="h-4 w-4 shrink-0 text-zinc-400 transition-transform group-open:rotate-180"
+          className="h-4 w-4 shrink-0 text-ink-faint transition-transform group-open:rotate-180"
           aria-hidden
         >
           <path d="M6 8l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
@@ -68,14 +68,14 @@ async function ItemRow({ item, isNext }: { item: CourseItem; isNext: boolean }) 
       <Link
         href={item.href}
         className={`flex items-center gap-3 px-5 py-3 transition ${
-          isNext ? "bg-blue-50/70 hover:bg-blue-50" : "hover:bg-zinc-50"
+          isNext ? "bg-brand-soft/70 hover:bg-brand-soft" : "hover:bg-surface-muted"
         }`}
       >
         <CompletionMark done={item.complete} />
 
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-zinc-900">{item.title}</span>
-          <span className="block truncate text-xs text-zinc-500">
+          <span className="block truncate text-sm font-medium text-ink">{item.title}</span>
+          <span className="block truncate text-xs text-ink-subtle">
             {t(item.labelKey)}
             {item.optional && item.complete && ` · ${t("outline.practiceDone")}`}
             {item.status && ` · ${t(submissionStatusKey(item.status))}`}
@@ -86,7 +86,7 @@ async function ItemRow({ item, isNext }: { item: CourseItem; isNext: boolean }) 
         </span>
 
         {isNext ? (
-          <span className="shrink-0 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white">
+          <span className="shrink-0 rounded-md bg-brand px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white">
             {t("outline.getStarted")}
           </span>
         ) : (

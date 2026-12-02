@@ -73,8 +73,8 @@ export function CodeTracer({ title, code, stdin, steps, predict }: Props) {
           {lines.map((line, i) => {
             const active = open && i + 1 === step.line;
             return (
-              <div key={i} data-active={active ? "" : undefined} className={`flex px-3 ${active ? "bg-blue-600/40 text-white" : "text-zinc-300"}`}>
-                <span className="mr-3 w-5 shrink-0 select-none text-right text-zinc-500">{active ? "➜" : i + 1}</span>
+              <div key={i} data-active={active ? "" : undefined} className={`flex px-3 ${active ? "bg-brand/40 text-white" : "text-zinc-300"}`}>
+                <span className="mr-3 w-5 shrink-0 select-none text-right text-ink-subtle">{active ? "➜" : i + 1}</span>
                 <span className="whitespace-pre">{line || " "}</span>
               </div>
             );

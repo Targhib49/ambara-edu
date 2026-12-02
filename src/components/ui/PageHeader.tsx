@@ -26,8 +26,8 @@ export function PageHeader({
       <Breadcrumbs items={crumbs} />
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
-          {meta && <div className="mt-1 text-sm text-zinc-500">{meta}</div>}
+          <h1 className="font-display text-[26px] font-extrabold tracking-tight text-ink sm:text-[28px]">{title}</h1>
+          {meta && <div className="mt-1 text-[15px] text-ink-muted">{meta}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -44,7 +44,7 @@ export type PageTab = { key: string; label: string; href: string; count?: number
 export async function PageTabs({ tabs, active }: { tabs: PageTab[]; active: string }) {
   const t = await getT();
   return (
-    <nav className="flex gap-6 overflow-x-auto border-b border-zinc-200" aria-label={t("pageTabs.sections")}>
+    <nav className="flex gap-6 overflow-x-auto border-b border-line" aria-label={t("pageTabs.sections")}>
       {tabs.map((t) => {
         const isActive = t.key === active;
         return (
@@ -53,15 +53,15 @@ export async function PageTabs({ tabs, active }: { tabs: PageTab[]; active: stri
             href={t.href}
             scroll={false}
             aria-current={isActive ? "page" : undefined}
-            className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 pb-2.5 text-sm font-medium transition-colors ${
-              isActive ? "border-blue-600 text-blue-700" : "border-transparent text-zinc-500 hover:text-zinc-800"
+            className={`-mb-px flex min-h-10 shrink-0 items-center gap-1.5 border-b-[3px] pb-2 text-sm font-medium transition-colors ${
+              isActive ? "border-brand font-semibold text-ink" : "border-transparent text-ink-subtle hover:text-ink"
             }`}
           >
             {t.label}
             {t.count !== undefined && (
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[11px] tabular-nums ${
-                  isActive ? "bg-blue-50 text-blue-700" : "bg-zinc-100 text-zinc-500"
+                  isActive ? "bg-brand-soft text-brand-ink" : "bg-surface-sunken text-ink-subtle"
                 }`}
               >
                 {t.count}

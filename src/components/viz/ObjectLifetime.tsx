@@ -11,9 +11,9 @@ import type { MessageKey } from "@/lib/i18n/messages";
 type Props = z.infer<typeof objectLifetimeProps>;
 
 const STATUS_STYLE: Record<ObjectStatus, string> = {
-  building: "border-dashed border-amber-400 bg-amber-50",
-  alive: "border-solid border-blue-300 bg-blue-50",
-  ending: "border-dashed border-red-300 bg-red-50",
+  building: "border-dashed border-amber-400 bg-warning-wash",
+  alive: "border-solid border-blue-300 bg-brand-soft",
+  ending: "border-dashed border-red-300 bg-danger-wash",
 };
 
 const STATUS_LABEL: Partial<Record<ObjectStatus, MessageKey>> = {
@@ -77,13 +77,13 @@ export function ObjectLifetime({ scenario: name }: Props) {
       <div
         key={object.id}
         className={`rounded-md border-2 px-3 py-2 transition-colors ${STATUS_STYLE[status]} ${
-          frame.changed.has(object.id) ? "ring-2 ring-blue-500 ring-offset-1" : ""
+          frame.changed.has(object.id) ? "ring-2 ring-focus ring-offset-1" : ""
         }`}
       >
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="font-mono text-xs font-semibold text-zinc-900">{object.label}</span>
-          {object.role && <span className="rounded bg-white/70 px-1.5 text-[10px] text-zinc-500">{object.role}</span>}
-          {label && <span className="text-[10px] font-medium text-zinc-500">{t(label)}</span>}
+          <span className="font-mono text-xs font-semibold text-ink">{object.label}</span>
+          {object.role && <span className="rounded bg-surface/70 px-1.5 text-[10px] text-ink-subtle">{object.role}</span>}
+          {label && <span className="text-[10px] font-medium text-ink-subtle">{t(label)}</span>}
         </div>
         {childrenOf(object.id).length > 0 && <div className="mt-2 space-y-2">{childrenOf(object.id).map(renderObject)}</div>}
       </div>
@@ -93,13 +93,13 @@ export function ObjectLifetime({ scenario: name }: Props) {
   const vars = Object.entries(frame.vars);
 
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4">
-      <p className="mb-3 text-sm font-medium text-zinc-800">{scenario.title}</p>
+    <div className="rounded-lg border border-line bg-surface p-4">
+      <p className="mb-3 text-sm font-medium text-ink">{scenario.title}</p>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <pre ref={codeRef} className="relative max-h-[26rem] overflow-auto rounded-md bg-zinc-900 py-3 text-xs leading-6">
           {lines.map((line, i) => (
-            <div key={i} data-active={i + 1 === frame.line ? "" : undefined} className={`flex px-3 ${i + 1 === frame.line ? "bg-blue-600/40 text-white" : "text-zinc-300"}`}>
-              <span className="mr-3 w-5 shrink-0 select-none text-right text-zinc-500">{i + 1}</span>
+            <div key={i} data-active={i + 1 === frame.line ? "" : undefined} className={`flex px-3 ${i + 1 === frame.line ? "bg-brand/40 text-white" : "text-zinc-300"}`}>
+              <span className="mr-3 w-5 shrink-0 select-none text-right text-ink-subtle">{i + 1}</span>
               <span className="whitespace-pre">{line || " "}</span>
             </div>
           ))}
@@ -107,20 +107,20 @@ export function ObjectLifetime({ scenario: name }: Props) {
 
         <div className="min-w-0 space-y-3">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{t("viz.life.objects")}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-faint">{t("viz.life.objects")}</p>
             <div className="mt-1.5 min-h-16 space-y-2">
-              {topLevel.length === 0 ? <p className="text-xs italic text-zinc-400">{t("viz.life.none")}</p> : topLevel.map(renderObject)}
+              {topLevel.length === 0 ? <p className="text-xs italic text-ink-faint">{t("viz.life.none")}</p> : topLevel.map(renderObject)}
             </div>
-            {topLevel.length > 1 && <p className="mt-1 text-[10px] text-zinc-400">{t("viz.life.newestFirst")}</p>}
+            {topLevel.length > 1 && <p className="mt-1 text-[10px] text-ink-faint">{t("viz.life.newestFirst")}</p>}
           </div>
 
           {vars.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{t("viz.life.static")}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-faint">{t("viz.life.static")}</p>
               <div className="mt-1.5 space-y-1">
                 {vars.map(([key, value]) => (
                   <div key={key} className="flex items-center justify-between rounded-md border border-violet-200 bg-violet-50 px-3 py-1.5 font-mono text-xs">
-                    <span className="text-zinc-700">{key}</span>
+                    <span className="text-ink-soft">{key}</span>
                     <span className="font-semibold text-violet-800">{value}</span>
                   </div>
                 ))}
@@ -129,7 +129,7 @@ export function ObjectLifetime({ scenario: name }: Props) {
           )}
 
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{t("viz.life.output")}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-faint">{t("viz.life.output")}</p>
             <pre className="mt-1.5 min-h-9 whitespace-pre-wrap break-all rounded-md bg-zinc-900 px-3 py-2 font-mono text-sm text-zinc-100">
               {frame.output || " "}
             </pre>
@@ -137,7 +137,7 @@ export function ObjectLifetime({ scenario: name }: Props) {
         </div>
       </div>
 
-      <p className="mt-3 min-h-10 text-center text-sm text-zinc-700">{frame.note}</p>
+      <p className="mt-3 min-h-10 text-center text-sm text-ink-soft">{frame.note}</p>
 
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
         <button className={vizBtn} onClick={() => { setPlaying(false); setIdx(0); }}>
@@ -152,7 +152,7 @@ export function ObjectLifetime({ scenario: name }: Props) {
         <button className={vizBtn} disabled={atEnd} onClick={() => { setPlaying(false); setIdx((i) => Math.min(frames.length - 1, i + 1)); }}>
           {t("viz.step")}
         </button>
-        <span className="text-xs text-zinc-400">
+        <span className="text-xs text-ink-faint">
           {idx + 1} / {frames.length}
         </span>
       </div>

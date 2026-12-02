@@ -49,7 +49,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
   const editable = invoice.status === "DRAFT" || invoice.status === "SENT";
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <div>
         <Breadcrumbs
           items={[
@@ -64,8 +64,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
             {t(invoiceStatusKey(invoice.status))}
           </span>
         </div>
-        <p className="mt-1 text-sm text-zinc-500">
-          <Link href={`/tutor/students/${invoice.student.id}`} className="font-medium text-zinc-700 hover:text-blue-700">
+        <p className="mt-1 text-sm text-ink-subtle">
+          <Link href={`/tutor/students/${invoice.student.id}`} className="font-medium text-ink-soft hover:text-brand-ink">
             {invoice.student.name}
           </Link>{" "}
           · {t("invoice.period", { month: monthLabel(invoice.periodStart, language) })}
@@ -76,7 +76,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
 
       <section className={`${cardCls} overflow-hidden`}>
         <table className="w-full text-sm">
-          <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
+          <thead className="bg-surface-muted text-left text-xs text-ink-subtle">
             <tr>
               <th className="px-4 py-2 font-medium">{t("invoice.description")}</th>
               <th className="px-2 py-2 text-right font-medium">{t("invoice.quantity")}</th>
@@ -85,13 +85,13 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
               {editable && <th className="w-8" />}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-y divide-line-soft">
             {invoice.items.map((item) => (
               <tr key={item.id}>
-                <td className="px-4 py-2.5 text-zinc-800">{item.description}</td>
-                <td className="px-2 py-2.5 text-right tabular-nums text-zinc-600">{item.quantity}</td>
-                <td className="px-2 py-2.5 text-right tabular-nums text-zinc-600">{formatIDR(item.unitAmount, language)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-zinc-900">{formatIDR(item.quantity * item.unitAmount, language)}</td>
+                <td className="px-4 py-2.5 text-ink">{item.description}</td>
+                <td className="px-2 py-2.5 text-right tabular-nums text-ink-muted">{item.quantity}</td>
+                <td className="px-2 py-2.5 text-right tabular-nums text-ink-muted">{formatIDR(item.unitAmount, language)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums text-ink">{formatIDR(item.quantity * item.unitAmount, language)}</td>
                 {editable && (
                   <td className="pr-2 text-right">
                     <RemoveItemButton itemId={item.id} />
@@ -100,28 +100,28 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
               </tr>
             ))}
           </tbody>
-          <tfoot className="border-t border-zinc-200 bg-zinc-50/60">
+          <tfoot className="border-t border-line bg-surface-muted/60">
             <tr>
-              <td colSpan={3} className="px-4 py-2 text-right text-sm font-medium text-zinc-600">
+              <td colSpan={3} className="px-4 py-2 text-right text-sm font-medium text-ink-muted">
                 {t("invoice.total")}
               </td>
-              <td className="px-4 py-2 text-right text-base font-semibold tabular-nums text-zinc-900">{formatIDR(total, language)}</td>
+              <td className="px-4 py-2 text-right text-base font-semibold tabular-nums text-ink">{formatIDR(total, language)}</td>
               {editable && <td />}
             </tr>
             {paid > 0 && (
               <>
                 <tr>
-                  <td colSpan={3} className="px-4 py-1 text-right text-sm text-zinc-600">
+                  <td colSpan={3} className="px-4 py-1 text-right text-sm text-ink-muted">
                     {t("invoice.paid")}
                   </td>
-                  <td className="px-4 py-1 text-right tabular-nums text-green-700">{formatIDR(paid, language)}</td>
+                  <td className="px-4 py-1 text-right tabular-nums text-success-ink">{formatIDR(paid, language)}</td>
                   {editable && <td />}
                 </tr>
                 <tr>
-                  <td colSpan={3} className="px-4 py-1 pb-3 text-right text-sm text-zinc-600">
+                  <td colSpan={3} className="px-4 py-1 pb-3 text-right text-sm text-ink-muted">
                     {t("invoice.remaining")}
                   </td>
-                  <td className={`px-4 py-1 pb-3 text-right font-medium tabular-nums ${remaining > 0 ? "text-amber-700" : "text-green-700"}`}>
+                  <td className={`px-4 py-1 pb-3 text-right font-medium tabular-nums ${remaining > 0 ? "text-warning-ink" : "text-success-ink"}`}>
                     {formatIDR(remaining, language)}
                   </td>
                   {editable && <td />}
@@ -135,8 +135,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
       {invoice.allowances.length > 0 && (
         <section className={`${cardCls} space-y-1 p-4 text-sm`}>
           {invoice.allowances.map((a) => (
-            <p key={a.id} className="text-zinc-600">
-              <span className="font-medium text-zinc-800">{a.course?.title ?? t("billing.plan.anySubject")}</span>{" "}
+            <p key={a.id} className="text-ink-muted">
+              <span className="font-medium text-ink">{a.course?.title ?? t("billing.plan.anySubject")}</span>{" "}
               {t("billing.carry.used", { used: a.used + a.carryIn, granted: a.granted })}
               {a.carryIn > 0 && ` · ${t("billing.carry.in", { n: a.carryIn })}`}
               {a.carryOut > 0 && ` · ${t("billing.carry.out", { n: a.carryOut })}`}
@@ -150,16 +150,16 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={`${cardCls} space-y-3 p-4`}>
-          <h2 className="text-sm font-semibold text-zinc-900">{t("invoice.payments")}</h2>
+          <h2 className="text-sm font-semibold text-ink">{t("invoice.payments")}</h2>
           {invoice.payments.length === 0 ? (
-            <p className="text-sm text-zinc-500">{t("invoice.noPayments")}</p>
+            <p className="text-sm text-ink-subtle">{t("invoice.noPayments")}</p>
           ) : (
-            <ul className="divide-y divide-zinc-100">
+            <ul className="divide-y divide-line-soft">
               {invoice.payments.map((p) => (
                 <li key={p.id} className="flex items-center gap-2 py-2 text-sm">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-zinc-900">{formatIDR(p.amount, language)}</span>
-                    <span className="block text-xs text-zinc-500">
+                    <span className="block text-ink">{formatIDR(p.amount, language)}</span>
+                    <span className="block text-xs text-ink-subtle">
                       {dateLabel(p.paidOn, language)}
                       {p.method && ` · ${p.method}`}
                     </span>
@@ -182,7 +182,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
               dueOn={invoice.dueOn ? dateInputValue(invoice.dueOn) : ""}
             />
           ) : (
-            invoice.note && <p className="whitespace-pre-line text-sm text-zinc-600">{invoice.note}</p>
+            invoice.note && <p className="whitespace-pre-line text-sm text-ink-muted">{invoice.note}</p>
           )}
           <InvoiceActions invoiceId={invoice.id} number={invoice.number} status={invoice.status} />
           <CopyInvoiceButton

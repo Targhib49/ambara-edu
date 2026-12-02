@@ -815,18 +815,18 @@ export function LiveBoard({
   const inkTool = tool === "pen" || tool === "highlighter";
 
   return (
-    <div className="flex h-dvh w-full flex-col bg-zinc-100">
-      <header className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 border-b border-zinc-200 bg-white px-3 py-1.5">
+    <div className="flex h-dvh w-full flex-col bg-surface-sunken">
+      <header className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-surface px-3 py-1.5">
         <Link
           href={backHref}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-subtle hover:bg-surface-sunken hover:text-ink"
           aria-label={t("board.back")}
         >
           <ChevronLeftIcon className="h-5 w-5" />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-zinc-900">{title}</p>
-          <p className="truncate text-xs text-zinc-500">{subtitle}</p>
+          <p className="truncate text-sm font-semibold text-ink">{title}</p>
+          <p className="truncate text-xs text-ink-subtle">{subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
           <ConnectionBadge connection={connection} saveState={saveState} />
@@ -848,7 +848,7 @@ export function LiveBoard({
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="relative" style={{ width: canvasSize.w, height: canvasSize.h }}>
           {questionBg && canvasSize.w > 0 && (
-            <div className="absolute inset-0 overflow-hidden rounded-sm bg-white">
+            <div className="absolute inset-0 overflow-hidden rounded-sm bg-surface">
               <QuestionCard bg={questionBg} scale={canvasSize.w / PAGE_W} viewerIsTutor={me.role === "TUTOR"} />
             </div>
           )}
@@ -874,7 +874,7 @@ export function LiveBoard({
                 userTurnsPage(sharedNotice.pageId);
                 setSharedNotice(null);
               }}
-              className="shrink-0 rounded bg-white px-2 py-0.5 text-xs font-semibold text-violet-700 hover:bg-violet-50"
+              className="shrink-0 rounded bg-surface px-2 py-0.5 text-xs font-semibold text-violet-700 hover:bg-violet-50"
             >
               {t("board.sharedOpen")}
             </button>
@@ -884,24 +884,24 @@ export function LiveBoard({
           </div>
         )}
         {pdfBg && (
-          <p className="pointer-events-none absolute bottom-3 left-3 max-w-[45%] truncate rounded-md bg-white/90 px-2 py-1 text-xs text-zinc-600 shadow-sm ring-1 ring-zinc-200">
+          <p className="pointer-events-none absolute bottom-3 left-3 max-w-[45%] truncate rounded-md bg-surface/90 px-2 py-1 text-xs text-ink-muted shadow-sm ring-1 ring-zinc-200">
             {pdfBg.name} · {t(pdfBg.crop ? "board.pdfSnipLabel" : "board.pdfPageLabel", { n: pdfBg.page })}
           </p>
         )}
         {tool === "snip" && pdfBg && (
-          <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white shadow-sm">
+          <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-brand px-3 py-1 text-xs font-medium text-white shadow-sm">
             {t("board.snipHint")}
           </p>
         )}
         {others.length === 0 && connection === "live" && (
-          <p className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-white/90 px-3 py-1 text-xs text-zinc-500 shadow-sm ring-1 ring-zinc-200">
+          <p className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-surface/90 px-3 py-1 text-xs text-ink-subtle shadow-sm ring-1 ring-zinc-200">
             {me.role === "TUTOR" ? t("board.waitingStudent") : t("board.waitingTutor")}
           </p>
         )}
       </div>
 
-      <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-zinc-200 bg-white px-3 py-2">
-        <div className="flex items-center gap-1 rounded-lg bg-zinc-100 p-1">
+      <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-line bg-surface px-3 py-2">
+        <div className="flex items-center gap-1 rounded-lg bg-surface-sunken p-1">
           <ToolButton active={tool === "pen"} label={t("board.pen")} onClick={() => setTool("pen")}>
             <PenIcon />
           </ToolButton>
@@ -934,7 +934,7 @@ export function LiveBoard({
           ))}
         </div>
 
-        <div className={`flex items-center gap-0.5 rounded-lg bg-zinc-100 p-1 ${inkTool ? "" : "opacity-40"}`}>
+        <div className={`flex items-center gap-0.5 rounded-lg bg-surface-sunken p-1 ${inkTool ? "" : "opacity-40"}`}>
           {toolSizes.map((size, i) => (
             <button
               key={size}
@@ -944,7 +944,7 @@ export function LiveBoard({
                 setSizeIdx(i);
                 if (!inkTool) setTool("pen");
               }}
-              className={`flex h-8 w-8 items-center justify-center rounded-md ${sizeIdx === i && inkTool ? "bg-white shadow-sm" : "hover:bg-white/60"}`}
+              className={`flex h-8 w-8 items-center justify-center rounded-md ${sizeIdx === i && inkTool ? "bg-surface shadow-sm" : "hover:bg-surface/60"}`}
             >
               <span className="rounded-full bg-zinc-800" style={{ width: 4 + i * 4, height: 4 + i * 4 }} />
             </button>
@@ -963,7 +963,7 @@ export function LiveBoard({
               <button type="button" onClick={clearPage} className="rounded-md bg-red-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-red-500">
                 {t("board.clearConfirm")}
               </button>
-              <button type="button" onClick={() => setConfirmClear(false)} className="rounded-md px-2 py-1.5 text-xs text-zinc-600 hover:bg-zinc-100">
+              <button type="button" onClick={() => setConfirmClear(false)} className="rounded-md px-2 py-1.5 text-xs text-ink-muted hover:bg-surface-sunken">
                 {t("action.cancel")}
               </button>
             </span>
@@ -977,11 +977,11 @@ export function LiveBoard({
           </ToolButton>
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg bg-zinc-100 p-1">
+        <div className="flex items-center gap-1 rounded-lg bg-surface-sunken p-1">
           <ToolButton label={t("board.prevPage")} disabled={pageIndex === 0} onClick={() => userTurnsPage(pages[pageIndex - 1])}>
             <ChevronLeftIcon className="h-5 w-5" />
           </ToolButton>
-          <span className="min-w-12 text-center text-xs font-medium tabular-nums text-zinc-700">
+          <span className="min-w-12 text-center text-xs font-medium tabular-nums text-ink-soft">
             {pageIndex + 1} / {pages.length}
           </span>
           <ToolButton
@@ -999,7 +999,7 @@ export function LiveBoard({
               <button type="button" onClick={deletePage} className="rounded-md bg-red-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-red-500">
                 {t("board.deletePageConfirm")}
               </button>
-              <button type="button" onClick={() => setConfirmDelete(false)} className="rounded-md px-2 py-1.5 text-xs text-zinc-600 hover:bg-white">
+              <button type="button" onClick={() => setConfirmDelete(false)} className="rounded-md px-2 py-1.5 text-xs text-ink-muted hover:bg-surface">
                 {t("action.cancel")}
               </button>
             </span>
@@ -1014,7 +1014,7 @@ export function LiveBoard({
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className="flex items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+            className="flex items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-soft hover:bg-surface-muted"
           >
             <PdfIcon />
             {t("board.insertPdf")}
@@ -1025,7 +1025,7 @@ export function LiveBoard({
           <button
             type="button"
             onClick={follow}
-            className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500"
+            className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover"
           >
             {t("board.followTutor")}
           </button>
@@ -1067,7 +1067,7 @@ function ConnectionBadge({ connection, saveState }: { connection: Connection; sa
             ? ["bg-emerald-500", t("board.saved")]
             : ["bg-emerald-500", t("board.saving")];
   return (
-    <span className="flex items-center gap-1.5 text-xs text-zinc-500">
+    <span className="flex items-center gap-1.5 text-xs text-ink-subtle">
       <span className={`h-2 w-2 rounded-full ${dot}`} />
       <span className="hidden sm:inline">{label}</span>
     </span>
@@ -1095,8 +1095,8 @@ function ToolButton({
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-8 w-8 items-center justify-center rounded-md text-zinc-700 disabled:opacity-30 ${
-        active ? "bg-white text-blue-600 shadow-sm" : "hover:bg-zinc-200/70"
+      className={`flex h-8 w-8 items-center justify-center rounded-md text-ink-soft disabled:opacity-30 ${
+        active ? "bg-surface text-brand-ink shadow-sm" : "hover:bg-zinc-200/70"
       }`}
     >
       {children}

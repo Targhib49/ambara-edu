@@ -129,7 +129,7 @@ export function QuizPlacementFields({
             <label
               key={value}
               className={`cursor-pointer rounded-lg border px-3 py-2.5 ${
-                position === value ? "border-blue-500 bg-blue-50/60 ring-1 ring-blue-500" : "border-zinc-200 hover:border-zinc-300"
+                position === value ? "border-focus bg-brand-soft/60 ring-1 ring-focus" : "border-line hover:border-line-strong"
               } ${!chapter ? "cursor-not-allowed opacity-50" : ""}`}
             >
               <input
@@ -141,8 +141,8 @@ export function QuizPlacementFields({
                   emit(chapterId, value, lessonId);
                 }}
               />
-              <span className="block text-sm font-medium text-zinc-900">{title}</span>
-              <span className="block text-xs text-zinc-500">{sub}</span>
+              <span className="block text-sm font-medium text-ink">{title}</span>
+              <span className="block text-xs text-ink-subtle">{sub}</span>
             </label>
           ))}
         </div>

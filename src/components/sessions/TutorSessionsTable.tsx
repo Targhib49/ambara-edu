@@ -38,13 +38,13 @@ export type TutorSessionTableRow = {
 type Mode = "done" | "cancel" | "reschedule" | "counter";
 
 const smallBtn =
-  "whitespace-nowrap rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40";
+  "whitespace-nowrap rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink-soft hover:bg-surface-muted disabled:opacity-40";
 const primaryBtn =
-  "whitespace-nowrap rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-40";
+  "whitespace-nowrap rounded-md bg-brand px-2.5 py-1 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-40";
 const dangerBtn =
-  "whitespace-nowrap rounded-md border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-40";
+  "whitespace-nowrap rounded-md border border-danger-line bg-surface px-2.5 py-1 text-xs font-medium text-danger hover:bg-danger-wash disabled:opacity-40";
 const fieldCls =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
+  "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/20";
 
 const needsAction = (s: TutorSessionTableRow) =>
   s.status === "RESCHEDULE_REQUESTED_BY_STUDENT" || (s.status === "CONFIRMED" && s.hasStarted);
@@ -85,7 +85,7 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
     });
 
   const context = (
-    <span className="font-normal text-zinc-500">
+    <span className="font-normal text-ink-subtle">
       {" "}
       · {row.studentName}, {row.whenLabel}
     </span>
@@ -95,7 +95,7 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
     <div className="max-w-2xl space-y-3">
       {mode === "done" && (
         <>
-          <p className="text-sm font-medium text-zinc-900">
+          <p className="text-sm font-medium text-ink">
             {row.status === "COMPLETED" ? t("tutorSessions.editRecord") : t("tutorSessions.markAsDone")}
             {context}
           </p>
@@ -104,7 +104,7 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
               <label
                 key={value}
                 className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm ${
-                  attendance === value ? "border-blue-500 bg-blue-50 text-blue-700" : "border-zinc-300 bg-white text-zinc-700"
+                  attendance === value ? "border-focus bg-brand-soft text-brand-ink" : "border-line-strong bg-surface text-ink-soft"
                 }`}
               >
                 <input
@@ -120,7 +120,7 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
             ))}
           </div>
           <div>
-            <label htmlFor={`notes-${row.id}`} className="mb-1 block text-xs font-medium text-zinc-500">
+            <label htmlFor={`notes-${row.id}`} className="mb-1 block text-xs font-medium text-ink-subtle">
               {t("tutorSessions.notesFor", { name: row.studentName })}
             </label>
             <textarea
@@ -131,7 +131,7 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
               placeholder={t("tutorSessions.notesPlaceholder")}
               className={fieldCls}
             />
-            <p className="mt-1 text-xs text-zinc-400">{t("tutorSessions.notesHint")}</p>
+            <p className="mt-1 text-xs text-ink-faint">{t("tutorSessions.notesHint")}</p>
           </div>
           <div className="flex gap-2">
             <button className={primaryBtn} disabled={pending} onClick={() => run(() => completeSession(row.id, { attendance, notes }))}>
@@ -146,12 +146,12 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
 
       {mode === "cancel" && (
         <>
-          <p className="text-sm font-medium text-zinc-900">
+          <p className="text-sm font-medium text-ink">
             {t("tutorSessions.cancelSession")}
             {context}
           </p>
           <div>
-            <label htmlFor={`reason-${row.id}`} className="mb-1 block text-xs font-medium text-zinc-500">
+            <label htmlFor={`reason-${row.id}`} className="mb-1 block text-xs font-medium text-ink-subtle">
               {t("tutorSessions.reason")}
             </label>
             <textarea
@@ -163,7 +163,7 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
               className={fieldCls}
             />
           </div>
-          <label className="flex items-start gap-2 text-sm text-zinc-700">
+          <label className="flex items-start gap-2 text-sm text-ink-soft">
             <input
               type="checkbox"
               checked={offerReschedule}
@@ -172,7 +172,7 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
             />
             <span>
               {t("tutorSessions.offerReschedule", { name: row.studentName })}
-              <span className="block text-xs text-zinc-400">{t("tutorSessions.offerRescheduleHint")}</span>
+              <span className="block text-xs text-ink-faint">{t("tutorSessions.offerRescheduleHint")}</span>
             </span>
           </label>
           <div className="flex gap-2">
@@ -192,11 +192,11 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
 
       {mode === "reschedule" && (
         <>
-          <p className="text-sm font-medium text-zinc-900">
+          <p className="text-sm font-medium text-ink">
             {t("tutorSessions.askReschedule")}
             {context}
           </p>
-          <p className="text-sm text-zinc-600">{t("tutorSessions.rescheduleExplain", { name: row.studentName })}</p>
+          <p className="text-sm text-ink-muted">{t("tutorSessions.rescheduleExplain", { name: row.studentName })}</p>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -218,16 +218,16 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
 
       {mode === "counter" && (
         <>
-          <p className="text-sm font-medium text-zinc-900">
+          <p className="text-sm font-medium text-ink">
             {t("tutorSessions.proposeTime")}
             {context}
           </p>
-          {row.proposedAltLabel && <p className="text-sm text-zinc-600">{t("tutorSessions.theyAsked", { when: row.proposedAltLabel })}</p>}
+          {row.proposedAltLabel && <p className="text-sm text-ink-muted">{t("tutorSessions.theyAsked", { when: row.proposedAltLabel })}</p>}
           <input
             type="datetime-local"
             value={counterValue}
             onChange={(e) => setCounterValue(e.target.value)}
-            className="rounded-md border border-zinc-300 px-2 py-1.5 text-sm"
+            className="rounded-md border border-line-strong px-2 py-1.5 text-sm"
             aria-label={t("tutorSessions.proposedTimeAria")}
           />
           <div className="flex gap-2">
@@ -247,7 +247,7 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
         </>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }
@@ -270,7 +270,7 @@ export function TutorSessionsTable({ sessions }: { sessions: TutorSessionTableRo
           <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${badgeColorForKey(s.studentName)}`}>
             {initialsFor(s.studentName)}
           </span>
-          <span className="whitespace-nowrap font-medium text-zinc-900">{s.studentName}</span>
+          <span className="whitespace-nowrap font-medium text-ink">{s.studentName}</span>
         </span>
       ),
     },
@@ -282,13 +282,13 @@ export function TutorSessionsTable({ sessions }: { sessions: TutorSessionTableRo
       className: "whitespace-nowrap",
       cell: (s) => (
         <span>
-          <span className="block text-zinc-800">{s.whenLabel}</span>
-          <span className="block text-xs tabular-nums text-zinc-500">{t("count.minutes", { n: s.durationMinutes })}</span>
+          <span className="block text-ink">{s.whenLabel}</span>
+          <span className="block text-xs tabular-nums text-ink-subtle">{t("count.minutes", { n: s.durationMinutes })}</span>
           {s.status === "RESCHEDULE_REQUESTED_BY_STUDENT" && s.proposedAltLabel && (
-            <span className="mt-0.5 block text-xs text-amber-700">{t("tutorSessions.asksFor", { when: s.proposedAltLabel })}</span>
+            <span className="mt-0.5 block text-xs text-warning-ink">{t("tutorSessions.asksFor", { when: s.proposedAltLabel })}</span>
           )}
           {s.status === "RESCHEDULE_REQUESTED_BY_TUTOR" && s.proposedAltLabel && (
-            <span className="mt-0.5 block text-xs text-zinc-500">{t("tutorSessions.youProposed", { when: s.proposedAltLabel })}</span>
+            <span className="mt-0.5 block text-xs text-ink-subtle">{t("tutorSessions.youProposed", { when: s.proposedAltLabel })}</span>
           )}
         </span>
       ),
@@ -304,7 +304,7 @@ export function TutorSessionsTable({ sessions }: { sessions: TutorSessionTableRo
           {s.status === "COMPLETED" && s.attendance && (
             <span
               className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                s.attendance === "ATTENDED" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                s.attendance === "ATTENDED" ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink"
               }`}
             >
               {t(attendanceKey(s.attendance))}
@@ -325,7 +325,7 @@ export function TutorSessionsTable({ sessions }: { sessions: TutorSessionTableRo
             {body}
           </span>
         ) : (
-          <span className="text-zinc-400">—</span>
+          <span className="text-ink-faint">—</span>
         );
       },
     },
@@ -334,7 +334,7 @@ export function TutorSessionsTable({ sessions }: { sessions: TutorSessionTableRo
       header: "",
       align: "right",
       cell: (s) => {
-        if (s.status === "CANCELLED") return <span className="text-xs text-zinc-400">—</span>;
+        if (s.status === "CANCELLED") return <span className="text-xs text-ink-faint">—</span>;
         return (
           <div className="flex flex-wrap justify-end gap-1.5">
             <Link href={`/board/${s.id}`} className={smallBtn}>

@@ -26,8 +26,8 @@ export async function WorkedResult({
 
   return (
     <div className="mt-2 space-y-3">
-      <div className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
-        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500">{t("worked.working")}</p>
+      <div className="rounded-lg border border-line bg-surface-muted/60 p-3">
+        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-subtle">{t("worked.working")}</p>
         {given?.working.trim() ? (
           <div className="prose prose-sm prose-zinc max-w-none">
             <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
@@ -35,19 +35,19 @@ export async function WorkedResult({
             </ReactMarkdown>
           </div>
         ) : (
-          <p className="text-sm text-zinc-400">{t("quiz.noAnswer")}</p>
+          <p className="text-sm text-ink-faint">{t("quiz.noAnswer")}</p>
         )}
         {given?.finalAnswer.trim() && (
           <p className="mt-2 text-sm">
-            <span className="text-zinc-500">{t("worked.finalAnswer")}: </span>
-            <span className="font-medium text-zinc-900">{given.finalAnswer}</span>
+            <span className="text-ink-subtle">{t("worked.finalAnswer")}: </span>
+            <span className="font-medium text-ink">{given.finalAnswer}</span>
           </p>
         )}
       </div>
 
       {reviewed && scheme?.solution.trim() && (
-        <details className="rounded-lg border border-zinc-200 p-3" open>
-          <summary className="cursor-pointer text-sm font-medium text-zinc-700">{t("worked.solution")}</summary>
+        <details className="rounded-lg border border-line p-3" open>
+          <summary className="cursor-pointer text-sm font-medium text-ink-soft">{t("worked.solution")}</summary>
           <div className="prose prose-sm prose-zinc mt-2 max-w-none">
             <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
               {scheme.solution}

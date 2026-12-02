@@ -36,7 +36,7 @@ function GainSlider({
   onChange: (v: number) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-xs text-zinc-600">
+    <label className="flex items-center gap-2 text-xs text-ink-muted">
       <span className="w-6 font-mono font-medium">{label}</span>
       <input
         type="range"
@@ -65,10 +65,10 @@ export function PidTuning({ plantNum, plantDen, kp: kp0, ki: ki0, kd: kd0 }: Pro
   const info = useMemo(() => stepInfo(sim.t, sim.y), [sim]);
 
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4">
+    <div className="rounded-lg border border-line bg-surface p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium text-zinc-700">{t("viz.pid.title")}</span>
-        <span className="font-mono text-xs text-zinc-500">
+        <span className="text-sm font-medium text-ink-soft">{t("viz.pid.title")}</span>
+        <span className="font-mono text-xs text-ink-subtle">
           {t("viz.pid.plant")}: ({formatPoly(plantNum)}) / ({formatPoly(plantDen)})
         </span>
       </div>

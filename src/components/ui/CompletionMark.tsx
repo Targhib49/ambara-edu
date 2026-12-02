@@ -11,7 +11,7 @@ export function CompletionMark({ done, className = "" }: { done: boolean; classN
   if (!done) {
     return (
       <span
-        className={`inline-block h-4 w-4 shrink-0 rounded-full border border-zinc-300 ${className}`}
+        className={`inline-block h-4 w-4 shrink-0 rounded-full border border-line-strong ${className}`}
         aria-hidden
       />
     );
@@ -20,7 +20,7 @@ export function CompletionMark({ done, className = "" }: { done: boolean; classN
     <svg
       viewBox="0 0 20 20"
       fill="currentColor"
-      className={`h-4 w-4 shrink-0 text-green-600 ${className}`}
+      className={`h-4 w-4 shrink-0 text-success-ink ${className}`}
       role="img"
       aria-label={t("lesson.completed")}
     >

@@ -19,7 +19,7 @@ export function PlaygroundFrame({
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
       <PageHeader crumbs={crumbs} title={title} meta={meta} actions={actions} />
-      <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm lg:p-6">{children}</div>
+      <div className="rounded-xl border border-line bg-surface p-5 shadow-sm lg:p-6">{children}</div>
     </div>
   );
 }

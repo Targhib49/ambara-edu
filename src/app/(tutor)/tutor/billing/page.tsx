@@ -107,14 +107,14 @@ export default async function TutorBillingPage() {
   const unmarkedTotal = rows.reduce((sum, r) => sum + r.unmarked, 0);
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <PageHeader
         crumbs={[{ label: t("nav.home"), href: "/tutor" }, { label: t("billing.title") }]}
         title={t("billing.title")}
         meta={t("billing.subtitle")}
         actions={
           <div className="flex flex-wrap gap-2">
-            <a href="/tutor/sessions/subjects" className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">
+            <a href="/tutor/sessions/subjects" className="rounded-md border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink-soft hover:bg-surface-muted">
               {t("subjects.link")}
             </a>
             <SlideOverButton label={t("billing.plan.set")} title={t("billing.plan.set")} variant="secondary" icon="none">
@@ -129,16 +129,16 @@ export default async function TutorBillingPage() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className={`${cardCls} p-4`}>
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">{t("billing.totalOutstanding")}</p>
-          <p className={`mt-1 text-2xl font-semibold ${totalOwed > 0 ? "text-amber-700" : "text-zinc-900"}`}>
+          <p className="text-xs font-medium uppercase tracking-wide text-ink-subtle">{t("billing.totalOutstanding")}</p>
+          <p className={`mt-1 text-2xl font-semibold ${totalOwed > 0 ? "text-warning-ink" : "text-ink"}`}>
             {totalOwed > 0 ? formatIDR(totalOwed, language) : t("billing.allSettled")}
           </p>
         </div>
         {unmarkedTotal > 0 && (
-          <div className={`${cardCls} border-amber-200 bg-amber-50/60 p-4`}>
-            <p className="text-xs font-medium uppercase tracking-wide text-amber-800">{t("billing.unmarked", { n: unmarkedTotal })}</p>
-            <p className="mt-1 text-sm text-amber-900">{t("billing.unmarkedHint")}</p>
-            <a href="/tutor/sessions" className="mt-1 inline-block text-sm font-medium text-amber-900 underline">
+          <div className={`${cardCls} border-warning-line bg-warning-wash/60 p-4`}>
+            <p className="text-xs font-medium uppercase tracking-wide text-warning-ink">{t("billing.unmarked", { n: unmarkedTotal })}</p>
+            <p className="mt-1 text-sm text-warning-ink">{t("billing.unmarkedHint")}</p>
+            <a href="/tutor/sessions" className="mt-1 inline-block text-sm font-medium text-warning-ink underline">
               {t("nav.sessions")} →
             </a>
           </div>

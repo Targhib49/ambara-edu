@@ -55,7 +55,7 @@ export default async function ProjectPreviewPage({ params }: { params: Promise<{
         meta={t("project.previewIntro")}
       />
       {steps.length === 0 ? (
-        <p className="rounded-xl border border-zinc-200 bg-white p-6 text-center text-sm text-zinc-500">{t("project.noSteps")}</p>
+        <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-ink-subtle">{t("project.noSteps")}</p>
       ) : (
         <ProjectPlayer
           quizId={quiz.id}

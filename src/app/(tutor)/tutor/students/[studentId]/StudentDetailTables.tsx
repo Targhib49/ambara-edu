@@ -60,7 +60,7 @@ export function StudentCoursesTable({ studentId, courses }: { studentId: string;
       sort: (c) => c.title.toLowerCase(),
       text: (c) => c.title,
       cell: (c) => (
-        <Link href={`/tutor/courses/${c.id}`} className="font-medium text-zinc-900 hover:text-blue-700">
+        <Link href={`/tutor/courses/${c.id}`} className="font-medium text-ink hover:text-brand-ink">
           {c.title}
         </Link>
       ),
@@ -73,10 +73,10 @@ export function StudentCoursesTable({ studentId, courses }: { studentId: string;
       className: "min-w-[200px]",
       cell: (c) => (
         <div className="flex items-center gap-3">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100">
-            <div className="h-full rounded-full bg-blue-600" style={{ width: `${c.pct}%` }} />
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunken">
+            <div className="h-full rounded-full bg-brand" style={{ width: `${c.pct}%` }} />
           </div>
-          <span className="w-24 shrink-0 text-right text-xs tabular-nums text-zinc-500">
+          <span className="w-24 shrink-0 text-right text-xs tabular-nums text-ink-subtle">
             {c.completed}/{c.total} · {c.pct}%
           </span>
         </div>
@@ -96,7 +96,7 @@ export function StudentCoursesTable({ studentId, courses }: { studentId: string;
               startTransition(() => setEnrollment(c.id, studentId, false));
             }
           }}
-          className={`${btnSmall} text-red-600`}
+          className={`${btnSmall} text-danger`}
         >
           {pending && removingId === c.id ? t("studentDetail.removing") : t("studentDetail.remove")}
         </button>
@@ -132,8 +132,8 @@ const makeQuizColumns = (t: Translate): Column<StudentQuizResultRow>[] => [
     className: "min-w-[240px]",
     cell: (q) => (
       <span className="block">
-        <span className="block font-medium text-zinc-900">{q.title}</span>
-        <span className="block text-xs text-zinc-500">{q.where || "—"}</span>
+        <span className="block font-medium text-ink">{q.title}</span>
+        <span className="block text-xs text-ink-subtle">{q.where || "—"}</span>
       </span>
     ),
   },
@@ -146,8 +146,8 @@ const makeQuizColumns = (t: Translate): Column<StudentQuizResultRow>[] => [
     className: "whitespace-nowrap tabular-nums",
     cell: (q) => (
       <span>
-        <span className="font-medium text-zinc-900">{q.pct === null ? "—" : `${q.pct}%`}</span>
-        <span className="ml-1.5 text-xs text-zinc-500">{q.scoreLabel}</span>
+        <span className="font-medium text-ink">{q.pct === null ? "—" : `${q.pct}%`}</span>
+        <span className="ml-1.5 text-xs text-ink-subtle">{q.scoreLabel}</span>
       </span>
     ),
   },
@@ -201,7 +201,7 @@ const makeSessionColumns = (t: Translate): Column<StudentSessionHistoryRow>[] =>
       <span className="flex flex-wrap items-center gap-1.5">
         <StatusBadge status={s.status} />
         {s.attendance && (
-          <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${s.attendance === "ATTENDED" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${s.attendance === "ATTENDED" ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink"}`}>
             {t(attendanceKey(s.attendance))}
           </span>
         )}
@@ -218,7 +218,7 @@ const makeSessionColumns = (t: Translate): Column<StudentSessionHistoryRow>[] =>
           {s.notes}
         </span>
       ) : (
-        <span className="text-zinc-400">—</span>
+        <span className="text-ink-faint">—</span>
       ),
   },
 ];
@@ -248,7 +248,7 @@ export function AssignCourseForm({ studentId, courses }: { studentId: string; co
   const [pending, startTransition] = useTransition();
 
   if (courses.length === 0) {
-    return <p className="text-sm text-zinc-500">{t("studentDetail.allAssigned")}</p>;
+    return <p className="text-sm text-ink-subtle">{t("studentDetail.allAssigned")}</p>;
   }
 
   return (
@@ -257,8 +257,8 @@ export function AssignCourseForm({ studentId, courses }: { studentId: string; co
         <label className={labelCls}>{t("studentDetail.course")}</label>
         <Combobox options={courses} value={courseId} onChange={setCourseId} placeholder={t("studentDetail.coursePlaceholder")} aria-label={t("studentDetail.course")} />
       </div>
-      {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+      {error && <p className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">{error}</p>}
+      <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
         {panel && (
           <button type="button" onClick={panel.close} className={btnSecondary}>
             {t("action.cancel")}
@@ -303,7 +303,7 @@ export function DeleteStudentButton({ studentId, name, disabled }: { studentId: 
       >
         {pending ? t("action.deleting") : t("studentDetail.deleteStudent")}
       </button>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }

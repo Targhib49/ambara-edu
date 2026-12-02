@@ -20,18 +20,18 @@ export function CourseCoverForm({ courseId, coverImagePath }: { courseId: string
   const current = preview ?? (coverImagePath ? coverSrc(courseId, coverImagePath) : null);
 
   return (
-    <section className="max-w-xl rounded-xl border border-zinc-200 bg-white p-4">
-      <h2 className="text-sm font-medium text-zinc-900">{t("courseEditor.coverImage")}</h2>
-      <p className="mt-0.5 text-xs text-zinc-500">{t("cover.hint")}</p>
+    <section className="max-w-xl rounded-xl border border-line bg-surface p-4">
+      <h2 className="text-sm font-medium text-ink">{t("courseEditor.coverImage")}</h2>
+      <p className="mt-0.5 text-xs text-ink-subtle">{t("cover.hint")}</p>
 
-      <div className="mt-3 aspect-[16/9] w-full overflow-hidden rounded-lg border border-dashed border-zinc-300 bg-zinc-50">
+      <div className="mt-3 aspect-[16/9] w-full overflow-hidden rounded-lg border border-dashed border-line-strong bg-surface-muted">
         {current ? (
           // A signed, short-lived storage URL behind a redirect (or a local blob
           // preview) — not a static asset next/image can optimise.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={current} alt={t("cover.alt")} className="h-full w-full object-cover" />
         ) : (
-          <div className="grid h-full place-items-center text-xs text-zinc-400">{t("cover.none")}</div>
+          <div className="grid h-full place-items-center text-xs text-ink-faint">{t("cover.none")}</div>
         )}
       </div>
 
@@ -57,11 +57,11 @@ export function CourseCoverForm({ courseId, coverImagePath }: { courseId: string
             if (preview) URL.revokeObjectURL(preview);
             setPreview(file ? URL.createObjectURL(file) : null);
           }}
-          className="min-w-0 flex-1 text-sm text-zinc-600 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-1.5 file:text-sm file:text-zinc-700 hover:file:bg-zinc-200"
+          className="min-w-0 flex-1 text-sm text-ink-muted file:mr-3 file:rounded-md file:border-0 file:bg-surface-sunken file:px-3 file:py-1.5 file:text-sm file:text-ink-soft hover:file:bg-zinc-200"
         />
         <SubmitButton
           pendingLabel={t("action.uploading")}
-          className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+          className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
         >
           {t("cover.upload")}
         </SubmitButton>
@@ -69,14 +69,14 @@ export function CourseCoverForm({ courseId, coverImagePath }: { courseId: string
 
       {coverImagePath && !preview && (
         <form action={removeCourseCover.bind(null, courseId)} className="mt-2">
-          <SubmitButton pendingLabel={t("cover.removing")} className="text-xs text-red-600 hover:underline disabled:opacity-50">
+          <SubmitButton pendingLabel={t("cover.removing")} className="text-xs text-danger hover:underline disabled:opacity-50">
             {t("cover.remove")}
           </SubmitButton>
         </form>
       )}
 
-      {(clientError || state.error) && <p className="mt-2 text-sm text-red-600">{clientError ?? state.error}</p>}
-      {!clientError && state.success && <p className="mt-2 text-sm text-green-700">{state.success}</p>}
+      {(clientError || state.error) && <p className="mt-2 text-sm text-danger">{clientError ?? state.error}</p>}
+      {!clientError && state.success && <p className="mt-2 text-sm text-success-ink">{state.success}</p>}
     </section>
   );
 }

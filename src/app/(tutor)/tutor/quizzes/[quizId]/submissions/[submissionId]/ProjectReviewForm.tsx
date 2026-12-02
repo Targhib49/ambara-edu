@@ -37,13 +37,13 @@ export function ProjectReviewForm({
     });
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-5">
+    <div className="rounded-xl border border-line bg-surface p-5">
       <h2 className="mb-2 font-medium">{t("review.title")}</h2>
-      <p className="mb-3 text-sm text-zinc-600">
+      <p className="mb-3 text-sm text-ink-muted">
         {t("projectReview.autoLine", { score: autoScore, total: totalPoints })}
         {reviewed && ` ${t("reviewForm.alreadyReviewed")}`}
       </p>
-      <label htmlFor="project-final" className="mb-1 block text-xs font-medium text-zinc-500">
+      <label htmlFor="project-final" className="mb-1 block text-xs font-medium text-ink-subtle">
         {t("projectReview.finalScore", { total: totalPoints })}
       </label>
       <input
@@ -57,9 +57,9 @@ export function ProjectReviewForm({
           setScore(e.target.value);
           setMessage(null);
         }}
-        className="w-32 rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+        className="w-32 rounded-md border border-line-strong px-3 py-2 text-sm focus:border-focus focus:outline-none"
       />
-      <label htmlFor="project-feedback" className="mb-1 mt-3 block text-xs font-medium text-zinc-500">
+      <label htmlFor="project-feedback" className="mb-1 mt-3 block text-xs font-medium text-ink-subtle">
         {t("review.feedback")}
       </label>
       <textarea
@@ -70,18 +70,18 @@ export function ProjectReviewForm({
           setMessage(null);
         }}
         rows={3}
-        className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+        className="w-full rounded-md border border-line-strong px-3 py-2 text-sm focus:border-focus focus:outline-none"
       />
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
           type="button"
           disabled={pending}
           onClick={save}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
         >
           {pending ? t("action.saving") : t("review.save")}
         </button>
-        {message && <span className={`text-sm ${message.ok ? "text-green-700" : "text-red-600"}`}>{message.text}</span>}
+        {message && <span className={`text-sm ${message.ok ? "text-success-ink" : "text-danger"}`}>{message.text}</span>}
       </div>
     </div>
   );

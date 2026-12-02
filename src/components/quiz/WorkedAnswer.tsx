@@ -8,7 +8,7 @@ import rehypeKatex from "rehype-katex";
 import { useT } from "@/lib/i18n/client";
 
 const fieldCls =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
+  "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/20";
 
 /**
  * Answering a competition problem: the working carries the marks, so it gets
@@ -34,19 +34,19 @@ export function WorkedAnswer({
     <div className="space-y-3">
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className="text-xs font-medium text-zinc-500" htmlFor="worked-working">
+          <label className="text-xs font-medium text-ink-subtle" htmlFor="worked-working">
             {t("worked.working")}
           </label>
           <button
             type="button"
             onClick={() => setPreview((on) => !on)}
-            className="text-xs font-medium text-blue-700 hover:underline"
+            className="text-xs font-medium text-brand-ink hover:underline"
           >
             {preview ? t("worked.edit") : t("worked.preview")}
           </button>
         </div>
         {preview ? (
-          <div className="prose prose-sm prose-zinc min-h-[8rem] max-w-none rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2">
+          <div className="prose prose-sm prose-zinc min-h-[8rem] max-w-none rounded-md border border-line bg-surface-muted px-3 py-2">
             <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
               {working || t("worked.workingHint")}
             </ReactMarkdown>
@@ -60,12 +60,12 @@ export function WorkedAnswer({
             className={`${fieldCls} font-mono`}
           />
         )}
-        <p className="mt-1 text-xs text-zinc-500">{t("worked.workingHint")}</p>
+        <p className="mt-1 text-xs text-ink-subtle">{t("worked.workingHint")}</p>
       </div>
 
       {wantsFinalAnswer ? (
         <div className="flex flex-wrap items-center gap-3">
-          <label className="text-xs font-medium text-zinc-500" htmlFor="worked-final">
+          <label className="text-xs font-medium text-ink-subtle" htmlFor="worked-final">
             {t("worked.finalAnswer")}
           </label>
           <input
@@ -76,7 +76,7 @@ export function WorkedAnswer({
           />
         </div>
       ) : (
-        <p className="text-xs text-zinc-500">{t("worked.noFinalAnswer")}</p>
+        <p className="text-xs text-ink-subtle">{t("worked.noFinalAnswer")}</p>
       )}
     </div>
   );

@@ -90,7 +90,7 @@ export function SubjectTagger({
             ))}
           </select>
         </div>
-        <label className="flex items-center gap-2 pb-2 text-sm text-zinc-700">
+        <label className="flex items-center gap-2 pb-2 text-sm text-ink-soft">
           <input type="checkbox" checked={onlyUntagged} onChange={(e) => setOnlyUntagged(e.target.checked)} />
           {t("subjects.untagged")}
         </label>
@@ -108,7 +108,7 @@ export function SubjectTagger({
 
       <div className={`${cardCls} overflow-hidden`}>
         <table className="w-full text-sm">
-          <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
+          <thead className="bg-surface-muted text-left text-xs text-ink-subtle">
             <tr>
               <th className="w-10 px-3 py-2" />
               <th className="px-3 py-2 font-medium">{t("students.header.student")}</th>
@@ -116,16 +116,16 @@ export function SubjectTagger({
               <th className="px-3 py-2 font-medium">{t("schedule.subject")}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-y divide-line-soft">
             {shown.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-3 py-6 text-center text-sm text-zinc-500">
+                <td colSpan={4} className="px-3 py-6 text-center text-sm text-ink-subtle">
                   {t("subjects.none")}
                 </td>
               </tr>
             )}
             {shown.map((s) => (
-              <tr key={s.id} className={picked.has(s.id) ? "bg-blue-50/50" : undefined}>
+              <tr key={s.id} className={picked.has(s.id) ? "bg-brand-soft/50" : undefined}>
                 <td className="px-3 py-2">
                   <input
                     type="checkbox"
@@ -136,13 +136,13 @@ export function SubjectTagger({
                     aria-label={`${s.studentName} ${s.whenLabel}`}
                   />
                 </td>
-                <td className="px-3 py-2 text-zinc-800">{s.studentName}</td>
-                <td className="px-3 py-2 text-zinc-600">
+                <td className="px-3 py-2 text-ink">{s.studentName}</td>
+                <td className="px-3 py-2 text-ink-muted">
                   {s.whenLabel}
-                  <span className="text-zinc-400"> · {s.durationMinutes}m · {s.statusLabel}</span>
-                  {s.seriesLabel && <span className="block text-xs text-zinc-400">{s.seriesLabel}</span>}
+                  <span className="text-ink-faint"> · {s.durationMinutes}m · {s.statusLabel}</span>
+                  {s.seriesLabel && <span className="block text-xs text-ink-faint">{s.seriesLabel}</span>}
                 </td>
-                <td className="px-3 py-2 text-zinc-600">{s.subject ?? <span className="text-zinc-400">—</span>}</td>
+                <td className="px-3 py-2 text-ink-muted">{s.subject ?? <span className="text-ink-faint">—</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -150,7 +150,7 @@ export function SubjectTagger({
       </div>
 
       <div className={`${cardCls} flex flex-wrap items-end gap-3 p-3`}>
-        <p className="pb-2 text-sm text-zinc-600">{t("subjects.selected", { n: picked.size })}</p>
+        <p className="pb-2 text-sm text-ink-muted">{t("subjects.selected", { n: picked.size })}</p>
         <div className="min-w-[12rem]">
           <label className={labelCls} htmlFor="apply-course">
             {t("subjects.apply")}
@@ -167,8 +167,8 @@ export function SubjectTagger({
         <SubmitButton pendingLabel={t("lessonEditor.updating")} className={btnPrimary}>
           {t("subjects.applyButton")}
         </SubmitButton>
-        {state.error && <p className="pb-2 text-sm text-red-700">{state.error}</p>}
-        {state.ok && <p className="pb-2 text-sm text-green-700">{t("subjects.done")}</p>}
+        {state.error && <p className="pb-2 text-sm text-danger-ink">{state.error}</p>}
+        {state.ok && <p className="pb-2 text-sm text-success-ink">{t("subjects.done")}</p>}
       </div>
     </form>
   );

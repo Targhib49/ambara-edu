@@ -143,7 +143,7 @@ export function ShareQuestionButton({
         </svg>
         {state === "sharing" ? t("board.sharing") : t("board.askTutor")}
       </button>
-      {state === "error" && <span className="text-xs text-red-600">{t("board.shareFailed")}</span>}
+      {state === "error" && <span className="text-xs text-danger">{t("board.shareFailed")}</span>}
     </div>
   );
 }

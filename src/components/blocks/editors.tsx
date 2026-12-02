@@ -14,8 +14,8 @@ import {
 import { useT } from "@/lib/i18n/client";
 
 const inputCls =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none";
-const labelCls = "mb-1 block text-xs font-medium text-zinc-500";
+  "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm focus:border-focus focus:outline-none";
+const labelCls = "mb-1 block text-xs font-medium text-ink-subtle";
 
 function SaveButton({ pending, saved }: { pending: boolean; saved: boolean }) {
   const t = useT();
@@ -23,7 +23,7 @@ function SaveButton({ pending, saved }: { pending: boolean; saved: boolean }) {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+      className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-50"
     >
       {pending ? t("action.saving") : saved ? t("qEditor.saved") : t("action.save")}
     </button>
@@ -87,7 +87,7 @@ function EquationEditor({ block }: { block: { id: string; data: BlockDataMap["EQ
         className={`${inputCls} font-mono`}
         placeholder={String.raw`\frac{d}{dt}x(t) = Ax(t) + Bu(t)`}
       />
-      <label className="flex items-center gap-2 text-xs text-zinc-600">
+      <label className="flex items-center gap-2 text-xs text-ink-muted">
         <input type="checkbox" checked={display} onChange={(e) => setDisplay(e.target.checked)} />
         Display mode (centered, own line)
       </label>
@@ -241,7 +241,7 @@ function VisualizationEditor({ block }: { block: { id: string; data: BlockDataMa
           spellCheck={false}
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );
@@ -278,7 +278,7 @@ function VideoEmbedEditor({ block }: { block: { id: string; data: BlockDataMap["
           placeholder="https://www.youtube.com/watch?v=..."
           spellCheck={false}
         />
-        <p className="mt-1 text-xs text-zinc-500">
+        <p className="mt-1 text-xs text-ink-subtle">
           {parsed
             ? t("blockEditor.videoRecognised", { provider: parsed.provider === "youtube" ? "YouTube" : "Vimeo" })
             : t("blockEditor.videoHint")}
@@ -293,7 +293,7 @@ function VideoEmbedEditor({ block }: { block: { id: string; data: BlockDataMap["
           placeholder={t("blockEditor.captionPlaceholder")}
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );
@@ -317,8 +317,8 @@ function FileAttachmentEditor({
       }}
       className="space-y-2"
     >
-      <p className="text-xs text-zinc-500">
-        {t("blockEditor.attached")} <span className="font-medium text-zinc-700">{block.data.fileName}</span>{" "}
+      <p className="text-xs text-ink-subtle">
+        {t("blockEditor.attached")} <span className="font-medium text-ink-soft">{block.data.fileName}</span>{" "}
         {t("blockEditor.attachedHint")}
       </p>
       <div>
@@ -334,7 +334,7 @@ function FileAttachmentEditor({
           </option>
         </select>
         {!previewable && (
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-ink-subtle">
             {t("blockEditor.notPreviewable")}
           </p>
         )}
@@ -350,8 +350,8 @@ function GuidedCodeSummary({ data }: { data: BlockDataMap["GUIDED_CODE"] }) {
   const t = useT();
   return (
     <div className="space-y-2 text-sm">
-      <p className="text-xs text-zinc-500">{t("guided.scriptOnly")}</p>
-      <ol className="list-decimal space-y-0.5 pl-5 text-zinc-700">
+      <p className="text-xs text-ink-subtle">{t("guided.scriptOnly")}</p>
+      <ol className="list-decimal space-y-0.5 pl-5 text-ink-soft">
         {data.steps.map((step, i) => (
           <li key={i}>{step.title}</li>
         ))}

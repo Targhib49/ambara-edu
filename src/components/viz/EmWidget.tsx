@@ -32,7 +32,7 @@ export function EmWidget({ widget, height, caption }: Props) {
       // frame grows on narrow screens rather than trapping the page in a scroll.
       style={{ "--em-h": `${height}px`, "--em-h-sm": `${height + 320}px` } as React.CSSProperties}
     >
-      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
         <iframe
           src={`/em-widgets/${widget}.html`}
           title={caption || title}
@@ -40,13 +40,13 @@ export function EmWidget({ widget, height, caption }: Props) {
           className="h-[var(--em-h-sm)] w-full sm:h-[var(--em-h)]"
         />
       </div>
-      <figcaption className="flex flex-wrap items-center gap-2 text-sm text-zinc-500">
+      <figcaption className="flex flex-wrap items-center gap-2 text-sm text-ink-subtle">
         <span className="min-w-0 flex-1">{caption || title}</span>
         <a
           href={`/em-widgets/${widget}.html`}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 text-xs font-medium text-blue-700 hover:underline"
+          className="shrink-0 text-xs font-medium text-brand-ink hover:underline"
         >
           {t("viz.em.openFull")}
         </a>

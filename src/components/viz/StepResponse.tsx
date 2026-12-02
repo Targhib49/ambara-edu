@@ -19,9 +19,9 @@ export function StepResponse({ num, den, tMax: tMaxProp }: Props) {
   const info = useMemo(() => stepInfo(sim.t, sim.y), [sim]);
 
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4">
+    <div className="rounded-lg border border-line bg-surface p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-sm text-zinc-700">
+        <span className="font-mono text-sm text-ink-soft">
           G(s) = ({formatPoly(num)}) / ({formatPoly(den)})
         </span>
         <div className="flex gap-1.5">
@@ -43,7 +43,7 @@ export function StepResponse({ num, den, tMax: tMaxProp }: Props) {
         ) : sim.unstable ? (
           <StepStats overshootPct={null} settlingTime={null} finalValue={0} unstable />
         ) : null}
-        <label className="flex items-center justify-center gap-2 text-xs text-zinc-500">
+        <label className="flex items-center justify-center gap-2 text-xs text-ink-subtle">
           {t("viz.resp.timeSpan")}
           <input
             type="range"

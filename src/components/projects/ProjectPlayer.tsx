@@ -304,14 +304,14 @@ export function ProjectPlayer({
           void run();
         }
       }}
-      className="flex h-[calc(100dvh-9rem)] min-h-[540px] flex-col overflow-hidden rounded-xl border border-zinc-300 bg-white"
+      className="flex h-[calc(100dvh-9rem)] min-h-[540px] flex-col overflow-hidden rounded-xl border border-line-strong bg-surface"
     >
       {/* ---------------- toolbar ---------------- */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-zinc-200 bg-zinc-50 px-2 py-1.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-surface-muted px-2 py-1.5">
         <div role="tablist" aria-label={t("project.views")} className="flex rounded-lg bg-zinc-200/70 p-0.5">
           <ViewTab active={view === "guide"} onSelect={() => setView("guide")}>
             {t("project.guide")}
-            <span className="ml-1.5 text-[11px] tabular-nums text-zinc-500">
+            <span className="ml-1.5 text-[11px] tabular-nums text-ink-subtle">
               {doneCount}/{steps.length}
             </span>
           </ViewTab>
@@ -319,23 +319,23 @@ export function ProjectPlayer({
             {t("project.code")}
           </ViewTab>
         </div>
-        <p className="hidden min-w-0 flex-1 truncate text-sm text-zinc-800 md:block">
+        <p className="hidden min-w-0 flex-1 truncate text-sm text-ink md:block">
           {complete ? (
             t("project.allDone")
           ) : current ? (
             <>
-              <span className="text-zinc-500">{t("project.stepN", { n: stepNumber, total: steps.length })} · </span>
+              <span className="text-ink-subtle">{t("project.stepN", { n: stepNumber, total: steps.length })} · </span>
               {current.title}
             </>
           ) : null}
         </p>
         <span className="ml-auto flex items-center gap-2 md:ml-0">
           {preview && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">{t("project.previewBadge")}</span>
+            <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-ink">{t("project.previewBadge")}</span>
           )}
           <span
             // Tucked away on a phone to keep the toolbar on one line — unless saving failed.
-            className={`text-[11px] ${saveState === "error" && !preview ? "text-red-600" : "hidden text-zinc-500 sm:inline"}`}
+            className={`text-[11px] ${saveState === "error" && !preview ? "text-danger" : "hidden text-ink-subtle sm:inline"}`}
             aria-live="polite"
           >
             {preview ? t("project.previewNotSaved") : complete ? t("project.readOnly") : t(SAVE_LABEL[saveState])}
@@ -345,7 +345,7 @@ export function ProjectPlayer({
               type="button"
               onClick={fillKey}
               title={t("projectKey.fillTitle")}
-              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100"
+              className="rounded-md border border-amber-300 bg-warning-wash px-3 py-1.5 text-sm font-medium text-warning-ink hover:bg-warning-soft"
             >
               {t("projectKey.fill")}
             </button>
@@ -356,22 +356,22 @@ export function ProjectPlayer({
               onClick={check}
               disabled={checking}
               title={t("project.checkTitle")}
-              className="rounded-md bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+              className="rounded-md bg-brand px-4 py-1.5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
             >
               {checking ? t("project.checking") : t("project.check")}
             </button>
           )}
         </span>
       </div>
-      <div className="h-1 shrink-0 bg-zinc-100" aria-hidden>
-        <div className="h-full bg-blue-600 transition-[width]" style={{ width: `${steps.length ? (doneCount / steps.length) * 100 : 0}%` }} />
+      <div className="h-1 shrink-0 bg-surface-sunken" aria-hidden>
+        <div className="h-full bg-brand transition-[width]" style={{ width: `${steps.length ? (doneCount / steps.length) * 100 : 0}%` }} />
       </div>
 
       {notice && (
         <div
           role="status"
           className={`flex items-start gap-2 px-3 py-2 text-sm ${
-            notice.tone === "ok" ? "bg-green-50 text-green-800" : notice.tone === "error" ? "bg-red-50 text-red-700" : "bg-blue-50 text-blue-800"
+            notice.tone === "ok" ? "bg-success-wash text-success-ink" : notice.tone === "error" ? "bg-danger-wash text-danger-ink" : "bg-brand-soft text-blue-800"
           }`}
         >
           <p className="min-w-0 flex-1">{notice.text}</p>
@@ -401,8 +401,8 @@ export function ProjectPlayer({
 
         <div role="tabpanel" className={view === "code" ? "flex h-full" : "hidden"}>
           {/* file list */}
-          <aside className="hidden w-44 shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 sm:flex">
-            <div className="flex items-center justify-between px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+          <aside className="hidden w-44 shrink-0 flex-col border-r border-line bg-surface-muted sm:flex">
+            <div className="flex items-center justify-between px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
               <span>{t("project.files")}</span>
               {!complete && (
                 <button
@@ -410,7 +410,7 @@ export function ProjectPlayer({
                   onClick={() => setNewFileName(newFileName === null ? "" : null)}
                   aria-label={t("project.newFile")}
                   title={t("project.newFile")}
-                  className="rounded px-1 text-base leading-none text-zinc-500 hover:bg-zinc-200 hover:text-zinc-800"
+                  className="rounded px-1 text-base leading-none text-ink-subtle hover:bg-zinc-200 hover:text-ink"
                 >
                   +
                 </button>
@@ -431,7 +431,7 @@ export function ProjectPlayer({
                   onKeyDown={(e) => e.key === "Escape" && setNewFileName(null)}
                   placeholder="nama_file.py"
                   aria-label={t("project.newFile")}
-                  className="w-full rounded border border-zinc-300 px-2 py-1 font-mono text-xs focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded border border-line-strong px-2 py-1 font-mono text-xs focus:border-focus focus:outline-none"
                 />
               </form>
             )}
@@ -442,7 +442,7 @@ export function ProjectPlayer({
                     type="button"
                     onClick={() => openFile(name)}
                     className={`min-w-0 flex-1 truncate px-3 py-1.5 text-left font-mono text-xs ${
-                      name === activeFile ? "bg-blue-100 text-blue-800" : "text-zinc-700 hover:bg-zinc-100"
+                      name === activeFile ? "bg-blue-100 text-blue-800" : "text-ink-soft hover:bg-surface-sunken"
                     }`}
                   >
                     {name}
@@ -452,7 +452,7 @@ export function ProjectPlayer({
                       type="button"
                       onClick={() => deleteFile(name)}
                       aria-label={t("project.deleteFile", { name })}
-                      className="px-2 text-xs text-zinc-400 opacity-0 hover:text-red-600 group-hover:opacity-100 focus:opacity-100"
+                      className="px-2 text-xs text-ink-faint opacity-0 hover:text-danger group-hover:opacity-100 focus:opacity-100"
                     >
                       ✕
                     </button>
@@ -464,7 +464,7 @@ export function ProjectPlayer({
 
           {/* tabs + editor */}
           <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex items-center border-b border-zinc-200 bg-zinc-50">
+            <div className="flex items-center border-b border-line bg-surface-muted">
               {/* On a phone there's no file list, so the tabs list every file; from
                   sm up they're the open tabs. Both are rendered and CSS picks one —
                   reading the window size here would differ between server and client. */}
@@ -492,7 +492,7 @@ export function ProjectPlayer({
                   type="button"
                   onClick={() => restoreFile(activeFile)}
                   title={t("project.restoreTitle")}
-                  className="shrink-0 px-3 text-[11px] font-medium text-blue-700 hover:underline"
+                  className="shrink-0 px-3 text-[11px] font-medium text-brand-ink hover:underline"
                 >
                   {t("project.restore")}
                 </button>
@@ -506,8 +506,8 @@ export function ProjectPlayer({
       </div>
 
       {/* ---------------- dock: input, run, output ---------------- */}
-      <div className={`flex shrink-0 flex-col border-t border-zinc-300 ${dockOpen ? "h-52 sm:h-48" : ""}`}>
-        <div className="flex items-center gap-1 border-b border-zinc-200 bg-zinc-50 px-1.5 py-1">
+      <div className={`flex shrink-0 flex-col border-t border-line-strong ${dockOpen ? "h-52 sm:h-48" : ""}`}>
+        <div className="flex items-center gap-1 border-b border-line bg-surface-muted px-1.5 py-1">
           <div role="tablist" aria-label={t("project.dock")} className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto">
             <DockTab active={dockOpen && shownDockTab === "output"} onSelect={() => { setDockTab("output"); setDockOpen(true); }}>
               {t("project.output")}
@@ -539,7 +539,7 @@ export function ProjectPlayer({
             aria-expanded={dockOpen}
             aria-label={dockOpen ? t("project.collapseDock") : t("project.expandDock")}
             title={dockOpen ? t("project.collapseDock") : t("project.expandDock")}
-            className="shrink-0 rounded px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-200 hover:text-zinc-800"
+            className="shrink-0 rounded px-1.5 py-1 text-xs text-ink-subtle hover:bg-zinc-200 hover:text-ink"
           >
             {dockOpen ? "▾" : "▴"}
           </button>
@@ -547,8 +547,8 @@ export function ProjectPlayer({
 
         {dockOpen && (
           <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] sm:grid-cols-[14rem_minmax(0,1fr)] sm:grid-rows-1">
-            <div className="flex min-h-0 flex-col gap-1 border-b border-zinc-200 bg-zinc-50 p-2 sm:border-b-0 sm:border-r">
-              <label htmlFor="project-stdin" className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+            <div className="flex min-h-0 flex-col gap-1 border-b border-line bg-surface-muted p-2 sm:border-b-0 sm:border-r">
+              <label htmlFor="project-stdin" className="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
                 {t("project.input")}
               </label>
               <textarea
@@ -557,7 +557,7 @@ export function ProjectPlayer({
                 onChange={(e) => setStdin(e.target.value)}
                 rows={2}
                 placeholder={t("project.inputPlaceholder")}
-                className="w-full resize-none rounded border border-zinc-300 bg-white px-2 py-1.5 font-mono text-xs focus:border-blue-500 focus:outline-none sm:flex-1"
+                className="w-full resize-none rounded border border-line-strong bg-surface px-2 py-1.5 font-mono text-xs focus:border-focus focus:outline-none sm:flex-1"
               />
             </div>
 
@@ -568,7 +568,7 @@ export function ProjectPlayer({
             ) : shownDockTab === "target" && current ? (
               <div role="tabpanel" className="min-h-0 overflow-auto bg-zinc-900 px-3 py-2 font-mono text-xs text-zinc-100">
                 {current.example.input && (
-                  <p className="mb-1.5 text-zinc-400">
+                  <p className="mb-1.5 text-ink-faint">
                     {t("project.targetWithInput", { input: current.example.input.split("\n").join(" ⏎ ") })}
                   </p>
                 )}
@@ -585,7 +585,7 @@ export function ProjectPlayer({
                     )}
                   </>
                 ) : (
-                  <span className="text-zinc-500">{t("project.outputEmpty")}</span>
+                  <span className="text-ink-subtle">{t("project.outputEmpty")}</span>
                 )}
               </pre>
             )}
@@ -603,7 +603,7 @@ function ViewTab({ active, onSelect, children }: { active: boolean; onSelect: ()
       role="tab"
       aria-selected={active}
       onClick={onSelect}
-      className={`rounded-md px-3 py-1 text-sm font-medium ${active ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-600 hover:text-zinc-900"}`}
+      className={`rounded-md px-3 py-1 text-sm font-medium ${active ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"}`}
     >
       {children}
     </button>
@@ -618,7 +618,7 @@ function DockTab({ active, onSelect, children }: { active: boolean; onSelect: ()
       aria-selected={active}
       onClick={onSelect}
       className={`shrink-0 rounded px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${
-        active ? "bg-white text-zinc-900 ring-1 ring-zinc-200" : "text-zinc-500 hover:text-zinc-800"
+        active ? "bg-surface text-ink ring-1 ring-zinc-200" : "text-ink-subtle hover:text-ink"
       }`}
     >
       {children}
@@ -640,12 +640,12 @@ function Tab({
   closeLabel?: string;
 }) {
   return (
-    <div className={`flex shrink-0 items-center border-r border-zinc-200 ${active ? "bg-white text-zinc-900" : "text-zinc-500 hover:bg-zinc-100"}`}>
+    <div className={`flex shrink-0 items-center border-r border-line ${active ? "bg-surface text-ink" : "text-ink-subtle hover:bg-surface-sunken"}`}>
       <button type="button" onClick={() => onOpen(name)} className="px-3 py-2 font-mono text-xs">
         {name}
       </button>
       {onClose && (
-        <button type="button" onClick={() => onClose(name)} aria-label={closeLabel} className="pr-2 text-[11px] text-zinc-400 hover:text-zinc-700">
+        <button type="button" onClick={() => onClose(name)} aria-label={closeLabel} className="pr-2 text-[11px] text-ink-faint hover:text-ink-soft">
           ✕
         </button>
       )}

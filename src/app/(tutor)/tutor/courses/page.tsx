@@ -24,7 +24,12 @@ export default async function TutorCoursesPage() {
         coverImagePath: true,
         updatedAt: true,
         _count: { select: { enrollments: true, chapters: true } },
-        chapters: { select: { _count: { select: { lessons: true, quizzes: true } } } },
+        chapters: {
+          select: {
+            _count: { select: { lessons: true, quizzes: true } },
+            lessons: { select: { quizzes: { select: { style: true } } } },
+          },
+        },
       },
     }),
     facetSuggestions(),
@@ -45,13 +50,15 @@ export default async function TutorCoursesPage() {
     students: c._count.enrollments,
     updatedAt: c.updatedAt.toISOString(),
     updatedLabel: dateFmt.format(c.updatedAt),
+    missingWarmup: c.chapters.flatMap((ch) => ch.lessons).filter((l) => !l.quizzes.some((q) => q.style === "WARMUP")).length,
+    missingCheck: c.chapters.flatMap((ch) => ch.lessons).filter((l) => !l.quizzes.some((q) => q.style === "CHECK")).length,
   }));
 
   const published = rows.filter((r) => r.status === "PUBLISHED").length;
   const drafts = rows.filter((r) => r.status === "DRAFT").length;
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <PageHeader
         crumbs={[{ label: t("nav.home"), href: "/tutor" }, { label: t("tutorCourses.title") }]}
         title={t("tutorCourses.title")}

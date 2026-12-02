@@ -62,19 +62,19 @@ export function SlideOver({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`relative flex h-full w-full ${WIDTH[width]} flex-col bg-white shadow-2xl outline-none`}
+        className={`relative flex h-full w-full ${WIDTH[width]} flex-col bg-surface shadow-2xl outline-none`}
       >
-        <div className="flex items-start gap-3 border-b border-zinc-200 px-6 py-4">
+        <div className="flex items-start gap-3 border-b border-line px-6 py-4">
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-base font-semibold text-zinc-900">
+            <h2 id={titleId} className="text-base font-semibold text-ink">
               {title}
             </h2>
-            {description && <p className="mt-0.5 text-sm text-zinc-500">{description}</p>}
+            {description && <p className="mt-0.5 text-sm text-ink-subtle">{description}</p>}
           </div>
           <button
             onClick={onClose}
             aria-label={t("slideOver.close")}
-            className="-mr-2 rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+            className="-mr-2 rounded-md p-1.5 text-ink-faint hover:bg-surface-sunken hover:text-ink-soft"
           >
             <CloseIcon className="h-5 w-5" />
           </button>
@@ -98,23 +98,37 @@ export function SlideOverButton({
   width,
   variant = "primary",
   icon = "plus",
+  defaultOpen = false,
   children,
 }: {
   label: string;
   title: string;
   description?: string;
   width?: keyof typeof WIDTH;
-  variant?: "primary" | "secondary" | "small";
+  variant?: "primary" | "secondary" | "small" | "slot";
   icon?: "plus" | "upload" | "none";
+  /** Start open, e.g. when another page links here with ?new=1. */
+  defaultOpen?: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const close = useCallback(() => setOpen(false), []);
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className={variant === "primary" ? btnPrimary : variant === "small" ? btnSmall : btnSecondary}>
-        {icon === "plus" && <PlusIcon className={variant === "small" ? "h-3.5 w-3.5" : "h-4 w-4"} />}
+      <button
+        onClick={() => setOpen(true)}
+        className={
+          variant === "slot"
+            ? "flex min-h-[52px] items-center rounded-xl border-2 border-dashed border-line-strong bg-surface px-3 text-left text-sm font-semibold text-ink-soft hover:border-brand-line hover:text-brand-ink"
+            : variant === "primary"
+              ? btnPrimary
+              : variant === "small"
+                ? btnSmall
+                : btnSecondary
+        }
+      >
+        {icon === "plus" && variant !== "slot" && <PlusIcon className={variant === "small" ? "h-3.5 w-3.5" : "h-4 w-4"} />}
         {icon === "upload" && <UploadIcon className="h-4 w-4" />}
         {label}
       </button>

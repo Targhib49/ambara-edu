@@ -13,7 +13,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import type { QuestionType } from "@/generated/prisma/enums";
 
 const smallBtn =
-  "rounded border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-100 disabled:opacity-40";
+  "rounded border border-line-strong bg-surface px-2 py-1 text-xs text-ink-muted hover:bg-surface-sunken disabled:opacity-40";
 
 const TYPE_KEYS: Record<QuestionType, MessageKey> = {
   MULTIPLE_CHOICE: "questionType.MULTIPLE_CHOICE",
@@ -64,7 +64,7 @@ export function QuestionsSection({
   }
 
   if (questions.length === 0) {
-    return <p className="text-sm text-zinc-500">{t("qSection.empty")}</p>;
+    return <p className="text-sm text-ink-subtle">{t("qSection.empty")}</p>;
   }
 
   return (
@@ -73,26 +73,31 @@ export function QuestionsSection({
       {questions.map((q, i) => {
         const expanded = isExpanded(q);
         return (
-          <div key={q.id} className="rounded-xl border border-zinc-200 bg-white shadow-sm">
+          <div key={q.id} className="rounded-xl border border-line bg-surface shadow-sm">
             <div className="flex items-center gap-3 px-4 py-3">
               <button
                 type="button"
                 onClick={() => toggle(q.id)}
                 className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
               >
-                <span className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-500">
+                <span className="shrink-0 rounded-full bg-surface-sunken px-2 py-0.5 text-xs font-medium text-ink-subtle">
                   Q{i + 1}
                 </span>
-                <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+                <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-ink">
                   {t(TYPE_KEYS[q.type])}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm text-zinc-900">{q.prompt}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-ink">{q.prompt}</span>
+                {withHints && (
+                  <span className={`shrink-0 text-xs font-semibold ${(q.hints?.length ?? 0) > 0 ? "text-success-ink" : "text-warning-ink"}`}>
+                    {(q.hints?.length ?? 0) > 0 ? t("qEditor.hintCount", { n: q.hints!.length }) : t("qEditor.noHints")}
+                  </span>
+                )}
                 {!practice && (
-                  <span className="shrink-0 text-xs text-zinc-400">
+                  <span className="shrink-0 text-xs text-ink-faint">
                     {t(q.points === 1 ? "qSection.pt" : "quizTable.pts", { n: q.points })}
                   </span>
                 )}
-                <span className="shrink-0 text-xs text-zinc-400">{expanded ? "▲" : "▼"}</span>
+                <span className="shrink-0 text-xs text-ink-faint">{expanded ? "▲" : "▼"}</span>
               </button>
               <div className="flex shrink-0 gap-1.5">
                 <form action={moveQuestion.bind(null, q.id, "up")}>
@@ -102,19 +107,19 @@ export function QuestionsSection({
                   <SubmitButton pendingLabel="" className={smallBtn} disabled={i === questions.length - 1} title={t("lessonEditor.moveDown")}>↓</SubmitButton>
                 </form>
                 <form action={deleteQuestion.bind(null, q.id)}>
-                  <ConfirmButton message={t("qSection.deleteConfirm")} className={`${smallBtn} text-red-600`}>
+                  <ConfirmButton message={t("qSection.deleteConfirm")} className={`${smallBtn} text-danger`}>
                     {t("action.delete")}
                   </ConfirmButton>
                 </form>
               </div>
             </div>
             {expanded ? (
-              <div className="border-t border-zinc-100 p-4">
+              <div className="border-t border-line-soft p-4">
                 <QuestionEditor question={q} />
                 {withHints && <HintsEditor questionId={q.id} initial={q.hints ?? []} />}
               </div>
             ) : (
-              <p className="border-t border-zinc-100 px-4 py-2 text-xs text-zinc-500">
+              <p className="border-t border-line-soft px-4 py-2 text-xs text-ink-subtle">
                 {t("qSection.correct", { answer: formatCorrectAnswer(q.type, q.correctAnswer, q.options) })}
               </p>
             )}
@@ -126,39 +131,61 @@ export function QuestionsSection({
   );
 }
 
-/** Step hints for a Pemanasan question: one per line, shown one at a time. */
+/** Step hints for a Pemanasan question, one row per step, shown one at a time. */
 function HintsEditor({ questionId, initial }: { questionId: string; initial: string[] }) {
   const t = useT();
-  const [text, setText] = useState(initial.join("\n"));
+  const [steps, setSteps] = useState<string[]>(initial.length ? initial : [""]);
   const [pending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
+  const update = (i: number, v: string) => setSteps((prev) => prev.map((x, j) => (j === i ? v : x)));
   return (
-    <div className="mt-4 space-y-2 border-t border-dashed border-zinc-200 pt-4">
-      <label className="block text-xs font-medium text-zinc-500" htmlFor={`hints-${questionId}`}>
-        {t("qEditor.hints")}
-      </label>
-      <textarea
-        id={`hints-${questionId}`}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        rows={3}
-        placeholder={t("qEditor.hintsPlaceholder")}
-        className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-      />
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() =>
-          startTransition(async () => {
-            await updateQuestionHints(questionId, text.split("\n"));
-            setSaved(true);
-            setTimeout(() => setSaved(false), 2000);
-          })
-        }
-        className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
-      >
-        {pending ? t("action.saving") : saved ? t("qEditor.saved") : t("qEditor.saveHints")}
-      </button>
+    <div className="mt-4 space-y-2.5 rounded-2xl border border-warning-line bg-warning-wash p-4">
+      <p className="text-sm font-bold text-warning-ink">{t("qEditor.hintSteps")}</p>
+      {steps.map((step, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <label htmlFor={`hint-${questionId}-${i}`} className="w-[72px] shrink-0 text-xs font-bold text-warning-ink">
+            {t("warmup.step", { n: i + 1 })}
+          </label>
+          <input
+            id={`hint-${questionId}-${i}`}
+            value={step}
+            onChange={(e) => update(i, e.target.value)}
+            placeholder={i === 0 ? t("qEditor.hintFirstPlaceholder") : ""}
+            className="h-10 min-w-0 flex-1 rounded-[9px] border border-warning-line bg-surface px-3 text-sm focus:border-focus focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => setSteps((prev) => (prev.length === 1 ? [""] : prev.filter((_, j) => j !== i)))}
+            aria-label={t("qEditor.removeHintStep", { n: i + 1 })}
+            className="h-10 w-10 shrink-0 rounded-[9px] border border-warning-line bg-surface text-ink-subtle hover:text-danger"
+          >
+            ×
+          </button>
+        </div>
+      ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSteps((prev) => [...prev, ""])}
+          className="h-9 rounded-[9px] border border-dashed border-warning-line bg-surface px-3 text-sm font-semibold text-warning-ink"
+        >
+          + {t("qEditor.addHintStep")}
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            startTransition(async () => {
+              await updateQuestionHints(questionId, steps);
+              setSaved(true);
+              setTimeout(() => setSaved(false), 2000);
+            })
+          }
+          className="h-9 rounded-[9px] bg-brand px-3.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+        >
+          {pending ? t("action.saving") : saved ? t("qEditor.saved") : t("qEditor.saveHints")}
+        </button>
+      </div>
     </div>
   );
 }

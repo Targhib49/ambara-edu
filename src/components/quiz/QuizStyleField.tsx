@@ -31,7 +31,7 @@ export function QuizStyleField({
         {QUIZ_STYLES.filter((style) => !exclude.includes(style)).map((style) => (
           <label
             key={style}
-            className="cursor-pointer rounded-lg border border-zinc-200 px-3 py-2.5 hover:border-zinc-300 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/60 has-[:checked]:ring-1 has-[:checked]:ring-blue-500 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500"
+            className="cursor-pointer rounded-lg border border-line px-3 py-2.5 hover:border-line-strong has-[:checked]:border-focus has-[:checked]:bg-brand-soft/60 has-[:checked]:ring-1 has-[:checked]:ring-focus has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus"
           >
             {value !== undefined && onChange ? (
               <input
@@ -45,8 +45,8 @@ export function QuizStyleField({
             ) : (
               <input type="radio" name="style" value={style} defaultChecked={style === defaultStyle} className="sr-only" />
             )}
-            <span className="block text-sm font-medium text-zinc-900">{t(quizStyleKey(style))}</span>
-            <span className="mt-0.5 block text-xs text-zinc-500">{t(quizStyleHintKey(style))}</span>
+            <span className="block text-sm font-medium text-ink">{t(quizStyleKey(style))}</span>
+            <span className="mt-0.5 block text-xs text-ink-subtle">{t(quizStyleHintKey(style))}</span>
           </label>
         ))}
       </div>

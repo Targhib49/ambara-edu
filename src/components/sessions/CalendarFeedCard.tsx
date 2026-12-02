@@ -16,10 +16,10 @@ export function CalendarFeedCard({ url }: { url: string }) {
 
   return (
     <section>
-      <p className="text-sm text-zinc-500">{t("calendarFeed.intro")}</p>
+      <p className="text-sm text-ink-subtle">{t("calendarFeed.intro")}</p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-md bg-zinc-50 px-3 py-2 font-mono text-xs text-zinc-600">
+        <code className="min-w-0 flex-1 truncate rounded-md bg-surface-muted px-3 py-2 font-mono text-xs text-ink-muted">
           {url}
         </code>
         <button
@@ -32,20 +32,20 @@ export function CalendarFeedCard({ url }: { url: string }) {
               () => setCopied(false)
             );
           }}
-          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+          className="rounded-md border border-line-strong bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:bg-surface-muted"
         >
           {copied ? t("calendarFeed.copied") : t("calendarFeed.copy")}
         </button>
         <form action={regenerateCalendarToken}>
           <SubmitButton
             pendingLabel={t("calendarFeed.replacing")}
-            className="rounded-md px-3 py-2 text-xs text-zinc-500 hover:text-zinc-800 hover:underline disabled:opacity-50"
+            className="rounded-md px-3 py-2 text-xs text-ink-subtle hover:text-ink hover:underline disabled:opacity-50"
           >
             {t("calendarFeed.replace")}
           </SubmitButton>
         </form>
       </div>
-      <p className="mt-2 text-xs text-zinc-400">{t("calendarFeed.replaceNote")}</p>
+      <p className="mt-2 text-xs text-ink-faint">{t("calendarFeed.replaceNote")}</p>
     </section>
   );
 }

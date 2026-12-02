@@ -98,8 +98,8 @@ export function PoleZeroExplorer({ zeta: zeta0, omegaN: omegaN0 }: Props) {
   const info = useMemo(() => stepInfo(sim.t, sim.y), [sim]);
 
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4">
-      <p className="mb-2 text-sm font-medium text-zinc-700">
+    <div className="rounded-lg border border-line bg-surface p-4">
+      <p className="mb-2 text-sm font-medium text-ink-soft">
         Pole-zero explorer — G(s) = ωₙ² / (s² + 2ζωₙs + ωₙ²)
       </p>
       <div className="grid gap-4 sm:grid-cols-[2fr_3fr]">
@@ -109,9 +109,9 @@ export function PoleZeroExplorer({ zeta: zeta0, omegaN: omegaN0 }: Props) {
           {zeta > 0 && <StepStats {...info} unstable={sim.unstable} />}
         </div>
       </div>
-      <p className="mt-2 min-h-4 text-center text-xs text-zinc-500">{t(regimeKey(zeta))}</p>
+      <p className="mt-2 min-h-4 text-center text-xs text-ink-subtle">{t(regimeKey(zeta))}</p>
       <div className="mx-auto mt-2 max-w-sm space-y-1.5">
-        <label className="flex items-center gap-2 text-xs text-zinc-600">
+        <label className="flex items-center gap-2 text-xs text-ink-muted">
           <span className="w-14 font-mono">ζ ({t("viz.pz.damping")})</span>
           <input
             type="range"
@@ -124,7 +124,7 @@ export function PoleZeroExplorer({ zeta: zeta0, omegaN: omegaN0 }: Props) {
           />
           <span className="w-10 text-right font-mono">{zeta.toFixed(2)}</span>
         </label>
-        <label className="flex items-center gap-2 text-xs text-zinc-600">
+        <label className="flex items-center gap-2 text-xs text-ink-muted">
           <span className="w-14 font-mono">ωₙ (rad/s)</span>
           <input
             type="range"

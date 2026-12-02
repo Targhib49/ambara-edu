@@ -65,35 +65,35 @@ export default async function SubmissionReviewPage({
       submission.status === "REVIEWED" ? Math.round((autoScore + (submission.manualScore ?? 0)) * 100) / 100 : autoScore;
 
     return (
-      <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
+      <div className="mx-auto w-full max-w-4xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
         <div>
           <Breadcrumbs items={crumbs} />
           <h1 className="mt-2 text-2xl font-semibold">{t("submissionPage.title", { name: submission.student.name })}</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-ink-subtle">
             {t("projectReview.meta", { steps: steps.length, total: totalPoints })}
           </p>
         </div>
 
-        <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+        <section className="overflow-hidden rounded-xl border border-line bg-surface">
           <table className="w-full text-sm">
-            <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
+            <thead className="bg-surface-muted text-left text-xs text-ink-subtle">
               <tr>
                 <th className="px-4 py-2 font-medium">{t("projectReview.step")}</th>
                 <th className="px-4 py-2 text-right font-medium">{t("projectReview.failedChecks")}</th>
                 <th className="px-4 py-2 text-right font-medium">{t("projectReview.earned")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-line-soft">
               {steps.map((s) => (
                 <tr key={s.id}>
                   <td className="px-4 py-2.5">
-                    <span className="block text-xs text-zinc-400">{s.step.stage}</span>
-                    <span className="text-zinc-900">{s.step.title}</span>
+                    <span className="block text-xs text-ink-faint">{s.step.stage}</span>
+                    <span className="text-ink">{s.step.title}</span>
                   </td>
-                  <td className={`px-4 py-2.5 text-right tabular-nums ${s.failedChecks > 0 ? "text-amber-700" : "text-zinc-500"}`}>
+                  <td className={`px-4 py-2.5 text-right tabular-nums ${s.failedChecks > 0 ? "text-warning-ink" : "text-ink-subtle"}`}>
                     {s.failedChecks}
                   </td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-zinc-900">
+                  <td className="px-4 py-2.5 text-right tabular-nums text-ink">
                     {s.earned} / {s.points}
                   </td>
                 </tr>
@@ -107,13 +107,13 @@ export default async function SubmissionReviewPage({
           {Object.keys(files).length > 0 ? (
             <ProjectFilesViewer files={files} />
           ) : (
-            <p className="text-sm text-zinc-500">{t("projectReview.noFiles")}</p>
+            <p className="text-sm text-ink-subtle">{t("projectReview.noFiles")}</p>
           )}
         </section>
 
         {finalKey && (
           <details className="group space-y-2">
-            <summary className="cursor-pointer font-medium text-blue-700 hover:underline">{t("projectKey.final")}</summary>
+            <summary className="cursor-pointer font-medium text-brand-ink hover:underline">{t("projectKey.final")}</summary>
             <div className="pt-2">
               <ProjectFilesViewer files={finalKey.files} />
             </div>
@@ -143,7 +143,7 @@ export default async function SubmissionReviewPage({
   });
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <div>
         <Breadcrumbs items={crumbs} />
         <h1 className="mt-2 text-2xl font-semibold">{t("submissionPage.title", { name: submission.student.name })}</h1>
@@ -151,11 +151,11 @@ export default async function SubmissionReviewPage({
 
       <div className="space-y-4">
         {rows.map(({ question, response, grade }, i) => (
-          <div key={question.id} className="rounded-xl border border-zinc-200 bg-white p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+          <div key={question.id} className="rounded-xl border border-line bg-surface p-5">
+            <p className="text-xs font-medium uppercase tracking-wide text-ink-faint">
               {t(question.points === 1 ? "quizPage.questionLabel" : "quizPage.questionLabelPlural", { i: i + 1, p: question.points })}
             </p>
-            <p className="mt-1 text-sm text-zinc-900"><MathText text={question.prompt} /></p>
+            <p className="mt-1 text-sm text-ink"><MathText text={question.prompt} /></p>
 
             {question.type === "WORKED" ? (
               <WorkedReview
@@ -168,7 +168,7 @@ export default async function SubmissionReviewPage({
               <div className="mt-3">
                 <CodeSubmissionView correctAnswer={question.correctAnswer} response={response} />
                 {grade.earnedPoints > 0 && (
-                  <p className="mt-1.5 text-xs text-zinc-500">
+                  <p className="mt-1.5 text-xs text-ink-subtle">
                     {t("submissionPage.codeAutoScore", { earned: grade.earnedPoints, points: question.points })}
                   </p>
                 )}
@@ -176,11 +176,11 @@ export default async function SubmissionReviewPage({
             ) : (
               <div className="mt-3 space-y-1 text-sm">
                 <p>
-                  <span className="text-zinc-500">{t("review.answer")}</span>
+                  <span className="text-ink-subtle">{t("review.answer")}</span>
                   {formatResponse(question.type, response, question.options, { noAnswer: t("quiz.noAnswer") })}
                 </p>
                 <p>
-                  <span className="text-zinc-500">{t("review.correctAnswer")}</span>
+                  <span className="text-ink-subtle">{t("review.correctAnswer")}</span>
                   {formatCorrectAnswer(question.type, question.correctAnswer, question.options)}
                 </p>
               </div>
@@ -190,24 +190,24 @@ export default async function SubmissionReviewPage({
               {grade.status === "AUTO_GRADED" ? (
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    grade.correct ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                    grade.correct ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink"
                   }`}
                 >
                   {t("review.autoGradedVerdict", { verdict: grade.correct ? t("quiz.correct") : t("quiz.incorrect") })}
                 </span>
               ) : submission.status === "REVIEWED" ? (
-                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-brand-ink">
                   {t("submission.REVIEWED")}
                 </span>
               ) : (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning-ink">
                   {t("reviewForm.needsReview")}
                 </span>
               )}
             </div>
 
             {question.explanation && (
-              <p className="mt-2 text-xs text-zinc-500">{t("submissionPage.explanation", { text: question.explanation })}</p>
+              <p className="mt-2 text-xs text-ink-subtle">{t("submissionPage.explanation", { text: question.explanation })}</p>
             )}
           </div>
         ))}

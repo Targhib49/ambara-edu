@@ -34,6 +34,8 @@ const quizSelect = {
   style: true,
   drillSkill: true,
   timeLimitMinutes: true,
+  // Only Pemanasan reads these: questions still without step hints.
+  questions: { select: { hints: true } },
   _count: {
     select: {
       questions: true,
@@ -59,9 +61,9 @@ const STATUS_KEYS: Record<CourseStatus, MessageKey> = {
   ARCHIVED: "courseStatus.ARCHIVED",
 };
 const STATUS_PILL: Record<CourseStatus, string> = {
-  DRAFT: "bg-amber-100 text-amber-800",
-  PUBLISHED: "bg-green-100 text-green-700",
-  ARCHIVED: "bg-zinc-200 text-zinc-700",
+  DRAFT: "bg-warning-soft text-warning-ink",
+  PUBLISHED: "bg-success-soft text-success-ink",
+  ARCHIVED: "bg-zinc-200 text-ink-soft",
 };
 
 /** Indonesian has no plural form, so both keys hold the same ID text. */
@@ -124,14 +126,14 @@ export default async function CourseEditorPage({
   const facets = [course.subject, course.curriculum, course.level].filter(Boolean).join(" · ");
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <PageHeader
         crumbs={[{ label: t("nav.home"), href: "/tutor" }, { label: t("nav.courses"), href: "/tutor/courses" }, { label: course.title }]}
         title={course.title}
         meta={
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_PILL[course.status]}`}>{t(STATUS_KEYS[course.status])}</span>
-            {facets ? <span>{facets}</span> : <Link href={`${base}?tab=settings`} className="text-blue-700 hover:underline">
+            {facets ? <span>{facets}</span> : <Link href={`${base}?tab=settings`} className="text-brand-ink hover:underline">
                 {t("courseEditor.setFacets")}
               </Link>}
             <span>· {count(t, course._count.enrollments, "count.student", "count.students")}</span>
@@ -188,19 +190,19 @@ async function QuizRow({ quiz, indent }: { quiz: QuizSummary; indent?: boolean }
   return (
     <Link
       href={`/tutor/quizzes/${quiz.id}`}
-      className={`flex items-center gap-2.5 py-2 pr-4 text-sm hover:bg-blue-50/50 ${indent ? "pl-[4.25rem]" : "pl-4"}`}
+      className={`flex items-center gap-2.5 py-2 pr-4 text-sm hover:bg-brand-soft/50 ${indent ? "pl-[4.25rem]" : "pl-4"}`}
     >
       <ClipboardIcon className="h-4 w-4 shrink-0 text-violet-500" />
-      <span className="min-w-0 flex-1 truncate text-zinc-700">{quiz.title}</span>
+      <span className="min-w-0 flex-1 truncate text-ink-soft">{quiz.title}</span>
       <QuizStyleChip style={quiz.style} />
-      {quiz.status === "DRAFT" && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">{t("status.draft")}</span>}
-      {quiz.timeLimitMinutes && <span className="hidden whitespace-nowrap text-xs text-zinc-500 sm:inline">{t("count.minutes", { n: quiz.timeLimitMinutes })}</span>}
-      <span className="hidden w-24 shrink-0 text-right text-xs tabular-nums text-zinc-500 sm:inline">
+      {quiz.status === "DRAFT" && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-ink">{t("status.draft")}</span>}
+      {quiz.timeLimitMinutes && <span className="hidden whitespace-nowrap text-xs text-ink-subtle sm:inline">{t("count.minutes", { n: quiz.timeLimitMinutes })}</span>}
+      <span className="hidden w-24 shrink-0 text-right text-xs tabular-nums text-ink-subtle sm:inline">
         {quiz.style === "DRILL"
           ? t(DRILL_SKILLS[parseDrillSkill(quiz.drillSkill)].labelKey)
           : count(t, quiz._count.questions, "count.question", "count.questions")}
       </span>
-      <span className="hidden w-20 shrink-0 text-right text-xs tabular-nums text-zinc-500 md:inline">
+      <span className="hidden w-20 shrink-0 text-right text-xs tabular-nums text-ink-subtle md:inline">
         {isGradedStyle(quiz.style)
           ? count(t, quiz._count.submissions, "count.result", "count.results")
           : t("quizTable.practiceDone", { n: quiz._count.practiceProgress })}
@@ -222,10 +224,38 @@ async function SyllabusTab({ course, lessonCount, quizCount }: { course: Course;
     },
   ];
   const last = course.chapters.length - 1;
+  const allLessons = course.chapters.flatMap((ch) => ch.lessons);
+  const missing = [
+    { key: "courseEditor.missingWarmup" as const, n: allLessons.filter((l) => !l.quizzes.some((q) => q.style === "WARMUP")).length },
+    { key: "courseEditor.missingCheck" as const, n: allLessons.filter((l) => !l.quizzes.some((q) => q.style === "CHECK")).length },
+    {
+      key: "courseEditor.missingHints" as const,
+      n: allLessons.flatMap((l) => l.quizzes.filter((q) => q.style === "WARMUP")).reduce((sum, q) => sum + q.questions.filter((x) => x.hints.length === 0).length, 0),
+    },
+    { key: "courseEditor.draftLessons" as const, n: allLessons.filter((l) => l.status === "DRAFT").length },
+  ];
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-zinc-500">
+      {allLessons.length > 0 && (
+        <section aria-labelledby="missing-title" className={`${cardCls} flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3.5`}>
+          <h2 id="missing-title" className="font-display text-[15px] font-bold text-ink">
+            {t("courseEditor.missingTitle")}
+          </h2>
+          {missing.every((m) => m.n === 0) ? (
+            <span className="text-sm font-semibold text-success-ink">{t("courseEditor.allComplete")}</span>
+          ) : (
+            missing
+              .filter((m) => m.n > 0)
+              .map((m) => (
+                <span key={m.key} className="inline-flex items-center gap-2 rounded-lg bg-warning-wash px-3 py-1.5 text-sm text-ink">
+                  {t(m.key)} <strong className="text-warning-ink">{m.n}</strong>
+                </span>
+              ))
+          )}
+        </section>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-subtle">
         <span>
           {count(t, course.chapters.length, "count.chapter", "count.chapters")} ·{" "}
           {count(t, lessonCount, "count.lesson", "count.lessons")} · {count(t, quizCount, "count.quiz", "count.quizzes")}
@@ -235,7 +265,7 @@ async function SyllabusTab({ course, lessonCount, quizCount }: { course: Course;
 
       {course.chapters.map((ch, ci) => (
         <section key={ch.id} id={`chapter-${ch.id}`} className={`${cardCls} overflow-hidden`}>
-          <header className="flex flex-wrap items-center gap-2 border-b border-zinc-100 bg-zinc-50/60 px-4 py-2.5">
+          <header className="flex flex-wrap items-center gap-2 border-b border-line-soft bg-surface-muted/60 px-4 py-2.5">
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-900 text-xs font-semibold text-white">{ci + 1}</span>
             <form action={renameChapter.bind(null, ch.id)} className="group flex min-w-[14rem] flex-1 items-center gap-2">
               <input
@@ -243,13 +273,13 @@ async function SyllabusTab({ course, lessonCount, quizCount }: { course: Course;
                 defaultValue={ch.title}
                 required
                 aria-label={t("courseEditor.chapterTitleAria")}
-                className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-[15px] font-semibold text-zinc-900 hover:border-zinc-200 focus:border-blue-500 focus:bg-white focus:outline-none"
+                className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-[15px] font-semibold text-ink hover:border-line focus:border-focus focus:bg-surface focus:outline-none"
               />
               <SubmitButton pendingLabel={t("action.saving")} className={`${btnSmall} opacity-0 group-focus-within:opacity-100`}>
                 {t("action.save")}
               </SubmitButton>
             </form>
-            <span className="whitespace-nowrap text-xs text-zinc-500">
+            <span className="whitespace-nowrap text-xs text-ink-subtle">
               {count(t, ch.lessons.length, "count.lesson", "count.lessons")} ·{" "}
               {count(t, ch._count.quizzes, "count.quiz", "count.quizzes")}
             </span>
@@ -261,14 +291,14 @@ async function SyllabusTab({ course, lessonCount, quizCount }: { course: Course;
                 <SubmitButton pendingLabel="" className={btnSmall} disabled={ci === last} aria-label={t("courseEditor.moveChapterDown")}>↓</SubmitButton>
               </form>
               {ch._count.quizzes > 0 ? (
-                <button className={`${btnSmall} text-zinc-400`} disabled title={t("courseEditor.deleteChapterBlocked")}>
+                <button className={`${btnSmall} text-ink-faint`} disabled title={t("courseEditor.deleteChapterBlocked")}>
                   {t("action.delete")}
                 </button>
               ) : (
                 <form action={deleteChapter.bind(null, ch.id)}>
                   <ConfirmButton
                     message={t("courseEditor.deleteChapterConfirm", { title: ch.title, n: ch.lessons.length })}
-                    className={`${btnSmall} text-red-600`}
+                    className={`${btnSmall} text-danger`}
                   >
                     {t("action.delete")}
                   </ConfirmButton>
@@ -277,23 +307,23 @@ async function SyllabusTab({ course, lessonCount, quizCount }: { course: Course;
             </div>
           </header>
 
-          {ch.lessons.length === 0 && ch.quizzes.length === 0 && <p className="px-4 py-4 text-sm text-zinc-500">{t("courseEditor.noLessons")}</p>}
+          {ch.lessons.length === 0 && ch.quizzes.length === 0 && <p className="px-4 py-4 text-sm text-ink-subtle">{t("courseEditor.noLessons")}</p>}
 
-          <ol className="divide-y divide-zinc-100">
+          <ol className="divide-y divide-line-soft">
             {ch.lessons.map((lesson, li) => (
               <li key={lesson.id}>
-                <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 hover:bg-zinc-50/70 sm:flex-nowrap">
-                  <span className="w-10 shrink-0 text-right text-xs tabular-nums text-zinc-400">
+                <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 hover:bg-surface-muted/70 sm:flex-nowrap">
+                  <span className="w-10 shrink-0 text-right text-xs tabular-nums text-ink-faint">
                     {ci + 1}.{li + 1}
                   </span>
-                  <Link href={`${base}/lessons/${lesson.id}`} className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-800 hover:text-blue-700">
+                  <Link href={`${base}/lessons/${lesson.id}`} className="min-w-0 flex-1 truncate text-sm font-medium text-ink hover:text-brand-ink">
                     {lesson.title}
                   </Link>
                   <form action={setLessonStatus.bind(null, lesson.id, lesson.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED")}>
                     <SubmitButton
                       pendingLabel="…"
                       className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                        lesson.status === "PUBLISHED" ? "bg-green-100 text-green-700 hover:bg-green-200" : "bg-amber-100 text-amber-800 hover:bg-amber-200"
+                        lesson.status === "PUBLISHED" ? "bg-success-soft text-success-ink hover:bg-green-200" : "bg-warning-soft text-warning-ink hover:bg-amber-200"
                       }`}
                     >
                       {lesson.status === "PUBLISHED" ? t("courseStatus.PUBLISHED") : t("status.draft")}
@@ -321,22 +351,61 @@ async function SyllabusTab({ course, lessonCount, quizCount }: { course: Course;
                             ? t("courseEditor.deleteLessonWithQuizzes", { title: lesson.title, n: lesson.quizzes.length })
                             : t("courseEditor.deleteLessonConfirm", { title: lesson.title })
                         }
-                        className={`${btnSmall} text-red-600`}
+                        className={`${btnSmall} text-danger`}
                       >
                         {t("action.delete")}
                       </ConfirmButton>
                     </form>
                   </div>
                 </div>
-                {lesson.quizzes.map((q) => (
-                  <QuizRow key={q.id} quiz={q} indent />
-                ))}
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-2 pb-3 pl-4 pr-4 sm:pl-[4.25rem]">
+                  {(["WARMUP", "CHECK"] as const).map((slot, si) => {
+                    const q = lesson.quizzes.find((x) => x.style === slot);
+                    return q ? (
+                      <Link
+                        key={slot}
+                        href={`/tutor/quizzes/${q.id}`}
+                        className={`flex flex-col gap-0.5 rounded-xl px-3 py-2.5 hover:brightness-[0.97] ${slot === "WARMUP" ? "bg-brand-soft" : "bg-surface-sunken"}`}
+                      >
+                        <span className={`text-xs font-bold ${slot === "WARMUP" ? "text-brand-ink" : "text-ink"}`}>
+                          {si + 1} · {t(slot === "WARMUP" ? "quizStyle.WARMUP" : "quizStyle.CHECK")}
+                          {q.status === "DRAFT" && <span className="ml-1.5 font-semibold text-warning-ink">· {t("status.draft")}</span>}
+                        </span>
+                        <span className={`text-[13px] ${slot === "WARMUP" && q.questions.filter((x) => x.hints.length === 0).length > 0 ? "text-warning-ink" : "text-ink-soft"}`}>
+                          {count(t, q._count.questions, "count.question", "count.questions")}
+                          {slot === "WARMUP"
+                            ? q.questions.some((x) => x.hints.length === 0)
+                              ? ` · ${t("courseEditor.hintless", { n: q.questions.filter((x) => x.hints.length === 0).length })}`
+                              : ` · ${t("courseEditor.allHinted")}`
+                            : q.timeLimitMinutes
+                              ? ` · ${t("count.minutes", { n: q.timeLimitMinutes })}`
+                              : ""}
+                        </span>
+                      </Link>
+                    ) : (
+                      <SlideOverButton
+                        key={slot}
+                        variant="slot"
+                        label={`+ ${t(slot === "WARMUP" ? "quizStyle.WARMUP" : "quizStyle.CHECK")}`}
+                        title={t(slot === "WARMUP" ? "courseEditor.addWarmup" : "courseEditor.addCheck")}
+                        description={lesson.title}
+                      >
+                        <NewQuizForm tree={tree} defaultCourseId={course.id} defaultChapterId={ch.id} defaultLessonId={lesson.id} defaultStyle={slot} />
+                      </SlideOverButton>
+                    );
+                  })}
+                </div>
+                {lesson.quizzes
+                  .filter((q) => q.style !== "WARMUP" && q.style !== "CHECK")
+                  .map((q) => (
+                    <QuizRow key={q.id} quiz={q} indent />
+                  ))}
               </li>
             ))}
           </ol>
 
           {ch.quizzes.length > 0 && (
-            <div className="border-t border-zinc-100 bg-violet-50/30">
+            <div className="border-t border-line-soft bg-violet-50/30">
               <p className="px-4 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-wide text-violet-700">{t("courseEditor.endOfChapter")}</p>
               {ch.quizzes.map((q) => (
                 <QuizRow key={q.id} quiz={q} />
@@ -344,7 +413,7 @@ async function SyllabusTab({ course, lessonCount, quizCount }: { course: Course;
             </div>
           )}
 
-          <footer className="flex flex-wrap items-center gap-2 border-t border-zinc-100 px-4 py-3">
+          <footer className="flex flex-wrap items-center gap-2 border-t border-line-soft px-4 py-3">
             <form action={createLesson.bind(null, ch.id)} className="flex min-w-0 flex-1 gap-2">
               <input
                 name="title"
@@ -369,7 +438,7 @@ async function SyllabusTab({ course, lessonCount, quizCount }: { course: Course;
         </section>
       ))}
 
-      <form action={createChapter.bind(null, course.id)} className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-zinc-300 bg-white p-4">
+      <form action={createChapter.bind(null, course.id)} className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-line-strong bg-surface p-4">
         <input
           name="title"
           required
@@ -423,7 +492,7 @@ async function StudentsTab({ courseId }: { courseId: string }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-ink-subtle">
           {t("courseEditor.enrolledCount", { n: rows.length })} ·{" "}
           {count(t, totalLessons, "count.publishedLesson", "count.publishedLessons")}
         </p>
@@ -448,7 +517,7 @@ async function SettingsTab({ course, quizCount }: { course: Course; quizCount: n
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <form action={updateCourse.bind(null, course.id)} className={`${cardCls} space-y-5 p-5`}>
-        <h2 className="text-sm font-semibold text-zinc-900">{t("courseEditor.details")}</h2>
+        <h2 className="text-sm font-semibold text-ink">{t("courseEditor.details")}</h2>
         <div>
           <label className={labelCls} htmlFor="settings-title">
             {t("courseEditor.title")}
@@ -471,11 +540,11 @@ async function SettingsTab({ course, quizCount }: { course: Course; quizCount: n
             {statuses.map(([value, label, sub]) => (
               <label
                 key={value}
-                className="cursor-pointer rounded-lg border border-zinc-200 px-3 py-2.5 hover:border-zinc-300 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/60 has-[:checked]:ring-1 has-[:checked]:ring-blue-500"
+                className="cursor-pointer rounded-lg border border-line px-3 py-2.5 hover:border-line-strong has-[:checked]:border-focus has-[:checked]:bg-brand-soft/60 has-[:checked]:ring-1 has-[:checked]:ring-focus"
               >
                 <input type="radio" name="status" value={value} defaultChecked={course.status === value} className="sr-only" />
-                <span className="block text-sm font-medium text-zinc-900">{label}</span>
-                <span className="block text-xs text-zinc-500">{sub}</span>
+                <span className="block text-sm font-medium text-ink">{label}</span>
+                <span className="block text-xs text-ink-subtle">{sub}</span>
               </label>
             ))}
           </div>
@@ -486,18 +555,18 @@ async function SettingsTab({ course, quizCount }: { course: Course; quizCount: n
             {(["ENROLLED", "OPEN"] as const).map((value) => (
               <label
                 key={value}
-                className="cursor-pointer rounded-lg border border-zinc-200 px-3 py-2.5 hover:border-zinc-300 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/60 has-[:checked]:ring-1 has-[:checked]:ring-blue-500"
+                className="cursor-pointer rounded-lg border border-line px-3 py-2.5 hover:border-line-strong has-[:checked]:border-focus has-[:checked]:bg-brand-soft/60 has-[:checked]:ring-1 has-[:checked]:ring-focus"
               >
                 <input type="radio" name="access" value={value} defaultChecked={course.access === value} className="sr-only" />
-                <span className="block text-sm font-medium text-zinc-900">{t(`course.access.${value}` as const)}</span>
-                <span className="block text-xs text-zinc-500">
+                <span className="block text-sm font-medium text-ink">{t(`course.access.${value}` as const)}</span>
+                <span className="block text-xs text-ink-subtle">
                   {value === "OPEN" ? t("course.access.OPEN.hint") : t("courseEditor.accessEnrolledHint")}
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
-        <div className="flex justify-end border-t border-zinc-100 pt-4">
+        <div className="flex justify-end border-t border-line-soft pt-4">
           <SubmitButton pendingLabel={t("action.saving")} className={btnPrimary}>
             {t("courseEditor.saveChanges")}
           </SubmitButton>
@@ -506,15 +575,15 @@ async function SettingsTab({ course, quizCount }: { course: Course; quizCount: n
 
       <div className="space-y-6">
         <section className={`${cardCls} p-5`}>
-          <h2 className="text-sm font-semibold text-zinc-900">{t("courseEditor.coverImage")}</h2>
+          <h2 className="text-sm font-semibold text-ink">{t("courseEditor.coverImage")}</h2>
           <p className={hintCls}>{t("courseEditor.coverHint")}</p>
           <div className="mt-3">
             <CourseCoverForm courseId={course.id} coverImagePath={course.coverImagePath} />
           </div>
         </section>
-        <section className={`${cardCls} border-red-200 p-5`}>
-          <h2 className="text-sm font-semibold text-red-700">{t("courseEditor.deleteCourse")}</h2>
-          <p className="mt-1 text-sm text-zinc-600">
+        <section className={`${cardCls} border-danger-line p-5`}>
+          <h2 className="text-sm font-semibold text-danger-ink">{t("courseEditor.deleteCourse")}</h2>
+          <p className="mt-1 text-sm text-ink-muted">
             {t("courseEditor.deleteCourseHint", { n: quizCount })}
           </p>
           <form action={deleteCourse.bind(null, course.id)} className="mt-3">

@@ -43,7 +43,7 @@ export function LoginScreen() {
   }
 
   return (
-    <main className="flex min-h-screen flex-1 flex-col bg-white lg:flex-row">
+    <main className="flex min-h-screen flex-1 flex-col bg-surface lg:flex-row">
       {/* Brand panel — the sidebar's slate, so signing in already looks like the app. */}
       <section className="relative overflow-hidden bg-slate-900 px-6 py-8 text-white sm:px-10 lg:flex lg:w-[46%] lg:flex-col lg:justify-between lg:px-14 lg:py-12">
         <div
@@ -54,11 +54,11 @@ export function LoginScreen() {
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.07)_1px,transparent_0)] bg-[size:22px_22px]"
         />
-        <div aria-hidden className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-blue-600/25 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-brand/25 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-brand-hover/10 blur-3xl" />
 
         <div className="relative flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-sm font-bold tracking-tight shadow-lg shadow-blue-900/40">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand text-sm font-bold tracking-tight shadow-lg shadow-blue-900/40">
             AE
           </span>
           <span className="text-lg font-semibold tracking-tight">AmbaraEdu</span>
@@ -71,7 +71,7 @@ export function LoginScreen() {
           <ul className="mt-8 hidden space-y-3 lg:block">
             {features(t).map((feature) => (
               <li key={feature} className="flex items-center gap-3 text-[15px] text-slate-300">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-blue-500/15 text-blue-300">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-hover/15 text-blue-300">
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-3.5 w-3.5" aria-hidden>
                     <path d="M5 10.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -92,16 +92,16 @@ export function LoginScreen() {
           <div className="mb-6 flex justify-end">
             <LanguageToggle />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t("login.welcome")}</h1>
-          <p className="mt-1.5 text-sm text-zinc-500">{t("login.subtitle")}</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">{t("login.welcome")}</h1>
+          <p className="mt-1.5 text-sm text-ink-subtle">{t("login.subtitle")}</p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
-              <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-zinc-700">
+              <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink-soft">
                 {t("createStudent.email")}
               </label>
-              <div className="flex items-stretch overflow-hidden rounded-lg border border-zinc-300 bg-white transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
-                <span className="flex items-center border-r border-zinc-200 bg-zinc-50 px-3 text-zinc-400">
+              <div className="flex items-stretch overflow-hidden rounded-lg border border-line-strong bg-surface transition focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/20">
+                <span className="flex items-center border-r border-line bg-surface-muted px-3 text-ink-faint">
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-[18px] w-[18px]" aria-hidden>
                     <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
                     <path d="M3 5.5l7 5 7-5" strokeLinecap="round" strokeLinejoin="round" />
@@ -115,17 +115,17 @@ export function LoginScreen() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="min-w-0 flex-1 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+                  className="min-w-0 flex-1 bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-zinc-700">
+              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink-soft">
                 {t("login.password")}
               </label>
-              <div className="flex items-stretch overflow-hidden rounded-lg border border-zinc-300 bg-white transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
-                <span className="flex items-center border-r border-zinc-200 bg-zinc-50 px-3 text-zinc-400">
+              <div className="flex items-stretch overflow-hidden rounded-lg border border-line-strong bg-surface transition focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/20">
+                <span className="flex items-center border-r border-line bg-surface-muted px-3 text-ink-faint">
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-[18px] w-[18px]" aria-hidden>
                     <rect x="4" y="9" width="12" height="8.5" rx="2" />
                     <path d="M6.75 9V6.5a3.25 3.25 0 016.5 0V9" strokeLinecap="round" />
@@ -138,13 +138,13 @@ export function LoginScreen() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="min-w-0 flex-1 bg-white px-3 py-2.5 text-sm text-zinc-900 focus:outline-none"
+                  className="min-w-0 flex-1 bg-surface px-3 py-2.5 text-sm text-ink focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
-                  className="px-3 text-zinc-400 transition hover:text-zinc-700 focus-visible:text-zinc-700 focus-visible:outline-none"
+                  className="px-3 text-ink-faint transition hover:text-ink-soft focus-visible:text-ink-soft focus-visible:outline-none"
                 >
                   {showPassword ? (
                     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-[18px] w-[18px]" aria-hidden>
@@ -161,7 +161,7 @@ export function LoginScreen() {
             </div>
 
             {error && (
-              <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+              <p role="alert" className="rounded-lg border border-danger-line bg-danger-wash px-3 py-2.5 text-sm text-danger-ink">
                 {error}
               </p>
             )}
@@ -169,7 +169,7 @@ export function LoginScreen() {
             <button
               type="submit"
               disabled={pending}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/40 focus-visible:ring-offset-2 disabled:opacity-60"
             >
               {pending && (
                 <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 animate-spin" aria-hidden>

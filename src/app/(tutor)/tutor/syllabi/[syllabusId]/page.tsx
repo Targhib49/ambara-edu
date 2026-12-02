@@ -35,7 +35,7 @@ export default async function SyllabusBuilderPage({ params }: { params: Promise<
     .map((c) => ({ value: c.id, label: c.title, hint: c.status === "DRAFT" ? t("status.draft") : undefined }));
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <div>
         <Breadcrumbs
           items={[
@@ -55,9 +55,9 @@ export default async function SyllabusBuilderPage({ params }: { params: Promise<
           </SlideOverButton>
         </div>
         {syllabus.courses.length === 0 ? (
-          <p className={`${cardCls} p-6 text-center text-sm text-zinc-500`}>{t("syllabus.noCourses")}</p>
+          <p className={`${cardCls} p-6 text-center text-sm text-ink-subtle`}>{t("syllabus.noCourses")}</p>
         ) : (
-          <ul className={`${cardCls} divide-y divide-zinc-100`}>
+          <ul className={`${cardCls} divide-y divide-line-soft`}>
             {syllabus.courses.map((row, i) => (
               <SyllabusCourseRow
                 key={row.id}
@@ -71,11 +71,11 @@ export default async function SyllabusBuilderPage({ params }: { params: Promise<
             ))}
           </ul>
         )}
-        <p className="text-xs text-zinc-500">{t("syllabus.builderHint")}</p>
+        <p className="text-xs text-ink-subtle">{t("syllabus.builderHint")}</p>
       </section>
 
       <section className={`${cardCls} space-y-4 p-4`}>
-        <h2 className="text-sm font-semibold text-zinc-900">{t("syllabus.settings")}</h2>
+        <h2 className="text-sm font-semibold text-ink">{t("syllabus.settings")}</h2>
         <SyllabusSettingsForm
           id={syllabus.id}
           title={syllabus.title}
@@ -87,7 +87,7 @@ export default async function SyllabusBuilderPage({ params }: { params: Promise<
       </section>
 
       <section className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-zinc-500">{t("syllabus.studentsIn", { n: syllabus._count.enrollments })}</p>
+        <p className="text-sm text-ink-subtle">{t("syllabus.studentsIn", { n: syllabus._count.enrollments })}</p>
         {syllabus._count.enrollments === 0 && (
           <form
             action={async () => {
@@ -98,7 +98,7 @@ export default async function SyllabusBuilderPage({ params }: { params: Promise<
           >
             <ConfirmButton
               message={t("quizDetail.deleteConfirm", { title: syllabus.title })}
-              className="rounded-md border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+              className="rounded-md border border-red-300 px-4 py-2 text-sm text-danger hover:bg-danger-wash"
             >
               {t("action.delete")}
             </ConfirmButton>
@@ -106,7 +106,7 @@ export default async function SyllabusBuilderPage({ params }: { params: Promise<
         )}
       </section>
 
-      <Link href="/explore" className="inline-block text-sm font-medium text-blue-700 hover:underline">
+      <Link href="/explore" className="inline-block text-sm font-medium text-brand-ink hover:underline">
         {t("syllabus.previewStudent")} →
       </Link>
     </div>

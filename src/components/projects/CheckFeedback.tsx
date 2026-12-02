@@ -32,7 +32,7 @@ export function CheckFeedback({ result }: { result: CheckResult }) {
   const inputFailure = result.runs.find((r) => r.kind === "input" && !r.passed);
 
   return (
-    <div className="space-y-3 rounded-md bg-red-50 p-2.5 text-xs text-red-800">
+    <div className="space-y-3 rounded-md bg-danger-wash p-2.5 text-xs text-red-800">
       <p className="font-semibold">{t("project.checkFailed")}</p>
 
       {!example.passed && <ExampleDiff run={example} />}
@@ -42,10 +42,10 @@ export function CheckFeedback({ result }: { result: CheckResult }) {
           <p>{t("project.functionChecksFailed", { n: scriptFailures.length })}</p>
           <ul className="mt-1 space-y-1">
             {scriptFailures.slice(0, MAX_SCRIPT_FAILURES).map((run, i) => (
-              <li key={i} className="rounded bg-white px-2 py-1 font-mono text-[11px] text-zinc-800 ring-1 ring-red-100">
-                <span className="text-red-700">✗ {run.label || t("project.functionCheck")}</span>
+              <li key={i} className="rounded bg-surface px-2 py-1 font-mono text-[11px] text-ink ring-1 ring-red-100">
+                <span className="text-danger-ink">✗ {run.label || t("project.functionCheck")}</span>
                 {run.error ? (
-                  <span className="block text-red-700">{lastLine(run.error)}</span>
+                  <span className="block text-danger-ink">{lastLine(run.error)}</span>
                 ) : (
                   <span className="block">
                     {t("project.gotButExpected", {
@@ -63,15 +63,15 @@ export function CheckFeedback({ result }: { result: CheckResult }) {
       {example.passed && scriptFailures.length === 0 && inputFailure && (
         <div>
           <p>{t("project.hiddenFailed", { n: result.runs.filter((r) => r.kind === "input" && !r.passed).length })}</p>
-          <p className="mt-1 text-red-700">{t("project.hiddenInput")}</p>
-          <pre className="mt-0.5 whitespace-pre-wrap rounded bg-white px-2 py-1 font-mono text-[11px] text-zinc-800 ring-1 ring-red-100">
+          <p className="mt-1 text-danger-ink">{t("project.hiddenInput")}</p>
+          <pre className="mt-0.5 whitespace-pre-wrap rounded bg-surface px-2 py-1 font-mono text-[11px] text-ink ring-1 ring-red-100">
             {inputFailure.input || t("project.noInput")}
           </pre>
-          <p className="mt-1 text-red-700">{t("project.hiddenGot")}</p>
-          <pre className="mt-0.5 whitespace-pre-wrap rounded bg-white px-2 py-1 font-mono text-[11px] text-zinc-800 ring-1 ring-red-100">
+          <p className="mt-1 text-danger-ink">{t("project.hiddenGot")}</p>
+          <pre className="mt-0.5 whitespace-pre-wrap rounded bg-surface px-2 py-1 font-mono text-[11px] text-ink ring-1 ring-red-100">
             {inputFailure.error ? lastLine(inputFailure.error) : inputFailure.output || t("project.noOutput")}
           </pre>
-          {isEofError(inputFailure.error) && <p className="mt-1 text-red-700">{t("project.eofCheck")}</p>}
+          {isEofError(inputFailure.error) && <p className="mt-1 text-danger-ink">{t("project.eofCheck")}</p>}
         </div>
       )}
     </div>
@@ -94,10 +94,10 @@ export function ExampleDiff({ run }: { run: CheckRun }) {
     return (
       <div>
         <p>{t("project.exampleError")}</p>
-        <pre className="mt-1 whitespace-pre-wrap rounded bg-white px-2 py-1 font-mono text-[11px] text-zinc-800 ring-1 ring-red-100">
+        <pre className="mt-1 whitespace-pre-wrap rounded bg-surface px-2 py-1 font-mono text-[11px] text-ink ring-1 ring-red-100">
           {lastLine(run.error)}
         </pre>
-        {isEofError(run.error) && <p className="mt-1 text-red-700">{t("project.eofCheck")}</p>}
+        {isEofError(run.error) && <p className="mt-1 text-danger-ink">{t("project.eofCheck")}</p>}
       </div>
     );
   }
@@ -105,10 +105,10 @@ export function ExampleDiff({ run }: { run: CheckRun }) {
   return (
     <div>
       <p>{firstDifference >= 0 ? t("project.firstDifference", { line: firstDifference + 1 }) : t("project.exampleMismatch")}</p>
-      <div className="mt-1 overflow-x-auto rounded bg-white ring-1 ring-red-100">
+      <div className="mt-1 overflow-x-auto rounded bg-surface ring-1 ring-red-100">
         <table className="w-full border-collapse font-mono text-[11px]">
           <thead>
-            <tr className="text-left text-[10px] uppercase tracking-wide text-zinc-400">
+            <tr className="text-left text-[10px] uppercase tracking-wide text-ink-faint">
               <th className="w-6 px-1.5 py-1 font-medium" />
               <th className="px-1.5 py-1 font-medium">{t("project.expectedOutput")}</th>
               <th className="px-1.5 py-1 font-medium">{t("project.yourOutput")}</th>
@@ -118,10 +118,10 @@ export function ExampleDiff({ run }: { run: CheckRun }) {
             {lines.map((line, i) => {
               const first = i === firstDifference;
               return (
-                <tr key={i} className={first ? "bg-amber-100" : line.same ? "" : "bg-red-50/60"}>
-                  <td className="px-1.5 py-0.5 text-right text-zinc-400">{i + 1}</td>
-                  <td className="whitespace-pre px-1.5 py-0.5 text-zinc-800">{show(line.expected, first)}</td>
-                  <td className="whitespace-pre px-1.5 py-0.5 text-zinc-800">{show(line.actual, first)}</td>
+                <tr key={i} className={first ? "bg-warning-soft" : line.same ? "" : "bg-danger-wash/60"}>
+                  <td className="px-1.5 py-0.5 text-right text-ink-faint">{i + 1}</td>
+                  <td className="whitespace-pre px-1.5 py-0.5 text-ink">{show(line.expected, first)}</td>
+                  <td className="whitespace-pre px-1.5 py-0.5 text-ink">{show(line.actual, first)}</td>
                 </tr>
               );
             })}

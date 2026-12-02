@@ -60,7 +60,7 @@ export default async function SessionSubjectsPage() {
     .sort((a, b) => a.label.localeCompare(b.label));
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <PageHeader
         crumbs={[
           { label: t("nav.home"), href: "/tutor" },

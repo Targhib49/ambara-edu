@@ -42,8 +42,8 @@ export function BookingPanel({ slots, subjects = [] }: { slots: OpenSlot[]; subj
 
   return (
     <section>
-      {state.error && <p className="mt-3 text-sm text-red-600">{state.error}</p>}
-      {state.success && <p className="mt-3 text-sm text-green-700">{state.success}</p>}
+      {state.error && <p className="mt-3 text-sm text-danger">{state.error}</p>}
+      {state.success && <p className="mt-3 text-sm text-success-ink">{state.success}</p>}
 
       {subjects.length > 0 && (
         <div className="mt-3 max-w-xs">
@@ -62,12 +62,12 @@ export function BookingPanel({ slots, subjects = [] }: { slots: OpenSlot[]; subj
       )}
 
       {days.length === 0 ? (
-        <p className="mt-4 text-sm text-zinc-500">{t("booking.noSlots")}</p>
+        <p className="mt-4 text-sm text-ink-subtle">{t("booking.noSlots")}</p>
       ) : (
         <div className="mt-4 space-y-4">
           {days.map(([day, daySlots]) => (
             <div key={day}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{day}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{day}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {daySlots.map((slot) => (
                   <form key={slot.startIso} action={formAction}>
@@ -76,10 +76,10 @@ export function BookingPanel({ slots, subjects = [] }: { slots: OpenSlot[]; subj
                     <input type="hidden" name="courseId" value={courseId} />
                     <SubmitButton
                       pendingLabel={t("sessionRow.booking")}
-                      className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-800 shadow-sm hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-50"
+                      className="rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink shadow-sm hover:border-focus hover:bg-brand-soft hover:text-brand-ink disabled:opacity-50"
                     >
                       {slot.timeLabel}
-                      <span className="text-zinc-400"> · {t("booking.minutesShort", { n: slot.durationMinutes })}</span>
+                      <span className="text-ink-faint"> · {t("booking.minutesShort", { n: slot.durationMinutes })}</span>
                     </SubmitButton>
                   </form>
                 ))}

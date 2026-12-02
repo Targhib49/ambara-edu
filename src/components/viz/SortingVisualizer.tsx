@@ -159,10 +159,10 @@ export function SortingVisualizer({ algorithm, values }: Props) {
   const barW = 100 / current.array.length;
 
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4">
+    <div className="rounded-lg border border-line bg-surface p-4">
       <div className="mb-2 flex items-baseline justify-between">
-        <span className="text-sm font-medium text-zinc-700">{ALGORITHM_LABELS[algorithm]}</span>
-        <span className="text-xs text-zinc-400">
+        <span className="text-sm font-medium text-ink-soft">{ALGORITHM_LABELS[algorithm]}</span>
+        <span className="text-xs text-ink-faint">
           {t("viz.stepOf", { n: stepIdx, total: steps.length })}
         </span>
       </div>
@@ -197,7 +197,7 @@ export function SortingVisualizer({ algorithm, values }: Props) {
           );
         })}
       </svg>
-      <p className="mt-1 min-h-5 text-center text-xs text-zinc-600">{t(current.note.key, current.note.vars)}</p>
+      <p className="mt-1 min-h-5 text-center text-xs text-ink-muted">{t(current.note.key, current.note.vars)}</p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
         <button
           className={vizBtn}

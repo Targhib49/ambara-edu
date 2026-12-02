@@ -62,21 +62,21 @@ export function QuizImportPanel({ tree, quizOptions }: { tree: PlacementCourse[]
   return (
     <div className="space-y-6">
       <section className="space-y-3">
-        <h3 className="text-sm font-semibold text-zinc-900">{t("quizImport.step1")}</h3>
+        <h3 className="text-sm font-semibold text-ink">{t("quizImport.step1")}</h3>
         <form action={handlePreview} className="flex flex-wrap items-center gap-2">
           <input
             type="file"
             name="file"
             accept=".csv,.xlsx,.xls"
             required
-            className="min-w-0 flex-1 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-700 hover:file:bg-zinc-200"
+            className="min-w-0 flex-1 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-surface-sunken file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink-soft hover:file:bg-zinc-200"
           />
           <button disabled={pending} className={btnSecondary}>
             {pending && !result ? t("quizImport.reading") : t("quizImport.preview")}
           </button>
         </form>
-        <details className="rounded-md bg-zinc-50 px-3 py-2 text-xs text-zinc-600">
-          <summary className="cursor-pointer font-medium text-zinc-700">{t("quizImport.sheetFormat")}</summary>
+        <details className="rounded-md bg-surface-muted px-3 py-2 text-xs text-ink-muted">
+          <summary className="cursor-pointer font-medium text-ink-soft">{t("quizImport.sheetFormat")}</summary>
           <p className="mt-2">
             {t("quizImport.formatIntro")} <code>question_type</code>, <code>question_text</code>, <code>option_a</code>…
             <code>option_d</code>, <code>correct_answer</code>, <code>points</code>, <code>explanation</code>.{" "}
@@ -89,13 +89,13 @@ export function QuizImportPanel({ tree, quizOptions }: { tree: PlacementCourse[]
 
       {result && (
         <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-zinc-900">{t("quizImport.step2")}</h3>
+          <h3 className="text-sm font-semibold text-ink">{t("quizImport.step2")}</h3>
           {result.errors.length > 0 && (
-            <div className="rounded-md border border-red-200 bg-red-50 p-3">
+            <div className="rounded-md border border-danger-line bg-danger-wash p-3">
               <p className="mb-1.5 text-sm font-medium text-red-800">
                 {t(result.errors.length > 1 ? "quizImport.fixRows" : "quizImport.fixRow", { n: result.errors.length })}
               </p>
-              <ul className="max-h-40 space-y-0.5 overflow-y-auto text-sm text-red-700">
+              <ul className="max-h-40 space-y-0.5 overflow-y-auto text-sm text-danger-ink">
                 {result.errors.map((e, i) => (
                   <li key={i}>{t("quizImport.rowError", { n: e.rowNumber, message: e.message })}</li>
                 ))}
@@ -103,9 +103,9 @@ export function QuizImportPanel({ tree, quizOptions }: { tree: PlacementCourse[]
             </div>
           )}
           {result.drafts.length > 0 && (
-            <div className="max-h-72 overflow-auto rounded-md border border-zinc-200">
+            <div className="max-h-72 overflow-auto rounded-md border border-line">
               <table className="w-full text-left text-sm">
-                <thead className="sticky top-0 border-b border-zinc-200 bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+                <thead className="sticky top-0 border-b border-line bg-surface-muted text-[11px] uppercase tracking-wide text-ink-subtle">
                   <tr>
                     <th className="px-3 py-2">{t("quizImport.row")}</th>
                     <th className="px-3 py-2">{t("quizImport.type")}</th>
@@ -113,13 +113,13 @@ export function QuizImportPanel({ tree, quizOptions }: { tree: PlacementCourse[]
                     <th className="px-3 py-2 text-right">{t("quizImport.points")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-line-soft">
                   {result.drafts.map((d) => (
                     <tr key={d.rowNumber}>
-                      <td className="px-3 py-2 tabular-nums text-zinc-500">{d.rowNumber}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-zinc-600">{TYPE_KEYS[d.type] ? t(TYPE_KEYS[d.type]) : d.type}</td>
+                      <td className="px-3 py-2 tabular-nums text-ink-subtle">{d.rowNumber}</td>
+                      <td className="whitespace-nowrap px-3 py-2 text-ink-muted">{TYPE_KEYS[d.type] ? t(TYPE_KEYS[d.type]) : d.type}</td>
                       <td className="max-w-md truncate px-3 py-2">{d.prompt}</td>
-                      <td className="px-3 py-2 text-right tabular-nums text-zinc-600">{d.points}</td>
+                      <td className="px-3 py-2 text-right tabular-nums text-ink-muted">{d.points}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -131,8 +131,8 @@ export function QuizImportPanel({ tree, quizOptions }: { tree: PlacementCourse[]
 
       {ready && (
         <section className="space-y-4">
-          <h3 className="text-sm font-semibold text-zinc-900">{t("quizImport.step3")}</h3>
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1">
+          <h3 className="text-sm font-semibold text-ink">{t("quizImport.step3")}</h3>
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-surface-sunken p-1">
             {(
               [
                 ["new", t("quizImport.modeNew")],
@@ -146,7 +146,7 @@ export function QuizImportPanel({ tree, quizOptions }: { tree: PlacementCourse[]
                 disabled={value === "update" && quizOptions.length === 0}
                 aria-pressed={mode === value}
                 className={`rounded-md px-2 py-1.5 text-sm font-medium disabled:opacity-40 ${
-                  mode === value ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800"
+                  mode === value ? "bg-surface text-ink shadow-sm" : "text-ink-subtle hover:text-ink"
                 }`}
               >
                 {label}
@@ -167,15 +167,15 @@ export function QuizImportPanel({ tree, quizOptions }: { tree: PlacementCourse[]
             <div>
               <label className={labelCls}>{t("quizImport.quiz")}</label>
               <Combobox options={quizOptions} value={existingQuizId} onChange={setExistingQuizId} placeholder={t("quizImport.searchQuizzes")} aria-label={t("quizImport.quizToReplace")} />
-              <p className="mt-1 text-xs text-amber-700">{t("quizImport.replaceWarning")}</p>
+              <p className="mt-1 text-xs text-warning-ink">{t("quizImport.replaceWarning")}</p>
             </div>
           )}
         </section>
       )}
 
-      {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">{error}</p>}
 
-      <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+      <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
         {panel && (
           <button type="button" onClick={panel.close} className={btnSecondary}>
             {t("action.cancel")}

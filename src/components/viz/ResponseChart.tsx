@@ -96,15 +96,15 @@ export function StepStats({
   const tr = useT();
   if (unstable) {
     return (
-      <p className="rounded-md bg-red-50 px-3 py-1.5 text-center text-xs font-medium text-red-700">
+      <p className="rounded-md bg-danger-wash px-3 py-1.5 text-center text-xs font-medium text-danger-ink">
         {tr("viz.resp.unstable")}
       </p>
     );
   }
   const stat = (label: string, value: string) => (
     <span>
-      <span className="text-zinc-400">{label} </span>
-      <span className="font-mono font-medium text-zinc-700">{value}</span>
+      <span className="text-ink-faint">{label} </span>
+      <span className="font-mono font-medium text-ink-soft">{value}</span>
     </span>
   );
   return (

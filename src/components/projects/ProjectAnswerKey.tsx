@@ -32,48 +32,48 @@ export function ProjectAnswerKey({ steps }: { steps: AnswerKeyStep[] }) {
 
   return (
     <div className="space-y-2">
-      {missing && <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">{t("projectKey.missing")}</p>}
-      <ol className="divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+      {missing && <p className="rounded-md bg-warning-wash px-3 py-2 text-sm text-warning-ink">{t("projectKey.missing")}</p>}
+      <ol className="divide-y divide-line-soft overflow-hidden rounded-xl border border-line bg-surface">
         {steps.map((step, i) => {
           const open = openId === step.id;
           const newStage = i === 0 || steps[i - 1].stage !== step.stage;
           return (
             <li key={step.id}>
-              {newStage && <p className="bg-zinc-50 px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">{step.stage}</p>}
+              {newStage && <p className="bg-surface-muted px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">{step.stage}</p>}
               <button
                 type="button"
                 onClick={() => setOpenId(open ? null : step.id)}
                 aria-expanded={open}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-zinc-50"
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-surface-muted"
               >
-                <span className="w-6 shrink-0 text-right text-xs tabular-nums text-zinc-400">{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-900">{step.title}</span>
-                <span className="hidden shrink-0 text-xs text-zinc-500 sm:inline">
+                <span className="w-6 shrink-0 text-right text-xs tabular-nums text-ink-faint">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{step.title}</span>
+                <span className="hidden shrink-0 text-xs text-ink-subtle sm:inline">
                   {t("projectKey.checks", { input: step.inputTests, functions: step.functionChecks })}
                 </span>
-                <span className="shrink-0 text-xs tabular-nums text-zinc-500">{t("quizTable.pts", { n: step.points })}</span>
-                <span aria-hidden className="text-[10px] text-zinc-400">{open ? "▲" : "▼"}</span>
+                <span className="shrink-0 text-xs tabular-nums text-ink-subtle">{t("quizTable.pts", { n: step.points })}</span>
+                <span aria-hidden className="text-[10px] text-ink-faint">{open ? "▲" : "▼"}</span>
               </button>
               {open && (
-                <div className="space-y-4 border-t border-zinc-100 bg-zinc-50/60 px-4 py-4">
+                <div className="space-y-4 border-t border-line-soft bg-surface-muted/60 px-4 py-4">
                   <div className="min-w-0 space-y-3">
                     <div className="prose prose-sm prose-zinc max-w-none prose-code:before:content-none prose-code:after:content-none">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>{step.instruction}</ReactMarkdown>
                     </div>
                     {step.example.input && (
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">{t("project.exampleInput")}</p>
-                        <pre className="mt-1 whitespace-pre-wrap rounded bg-white px-2 py-1.5 font-mono text-xs ring-1 ring-zinc-200">{step.example.input}</pre>
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">{t("project.exampleInput")}</p>
+                        <pre className="mt-1 whitespace-pre-wrap rounded bg-surface px-2 py-1.5 font-mono text-xs ring-1 ring-zinc-200">{step.example.input}</pre>
                       </div>
                     )}
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">{t("project.expectedOutput")}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">{t("project.expectedOutput")}</p>
                       <pre className="mt-1 overflow-x-auto rounded bg-zinc-900 px-2 py-1.5 font-mono text-xs text-zinc-100">
                         {step.example.expectedOutput || t("project.noOutput")}
                       </pre>
                     </div>
                     {step.hints.length > 0 && (
-                      <ol className="list-decimal space-y-1 pl-5 text-xs text-zinc-600">
+                      <ol className="list-decimal space-y-1 pl-5 text-xs text-ink-muted">
                         {step.hints.map((hint, n) => (
                           <li key={n}>{hint}</li>
                         ))}
@@ -81,10 +81,10 @@ export function ProjectAnswerKey({ steps }: { steps: AnswerKeyStep[] }) {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
                       {t("projectKey.title")}
                       {step.key && step.key.changed.length > 0 && (
-                        <span className="ml-2 font-normal normal-case tracking-normal text-zinc-500">
+                        <span className="ml-2 font-normal normal-case tracking-normal text-ink-subtle">
                           {t("projectKey.changed", { files: step.key.changed.join(", ") })}
                         </span>
                       )}
@@ -92,7 +92,7 @@ export function ProjectAnswerKey({ steps }: { steps: AnswerKeyStep[] }) {
                     {step.key ? (
                       <ProjectFilesViewer key={step.id} files={step.key.files} changed={step.key.changed} />
                     ) : (
-                      <p className="text-sm text-zinc-500">{t("projectKey.none")}</p>
+                      <p className="text-sm text-ink-subtle">{t("projectKey.none")}</p>
                     )}
                   </div>
                 </div>

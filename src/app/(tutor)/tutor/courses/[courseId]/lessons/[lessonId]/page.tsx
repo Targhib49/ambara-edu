@@ -21,7 +21,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { requireUuids } from "@/lib/params";
 
 const smallBtn =
-  "rounded border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-100 disabled:opacity-40";
+  "rounded border border-line-strong bg-surface px-2 py-1 text-xs text-ink-muted hover:bg-surface-sunken disabled:opacity-40";
 
 const BLOCK_LABEL_KEYS = {
   MARKDOWN: "blockType.MARKDOWN",
@@ -71,14 +71,14 @@ export default async function LessonEditorPage({
             { label: lesson.title },
           ]}
         />
-        <p className="mt-2 text-xs uppercase tracking-wide text-zinc-400">{lesson.chapter.title}</p>
+        <p className="mt-2 text-xs uppercase tracking-wide text-ink-faint">{lesson.chapter.title}</p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <form action={renameLesson.bind(null, lesson.id)} className="flex min-w-0 flex-1 gap-2">
             <input
               name="title"
               defaultValue={lesson.title}
               required
-              className="min-w-0 flex-1 rounded-md border border-zinc-300 px-3 py-2 text-lg font-semibold focus:border-zinc-500 focus:outline-none"
+              className="min-w-0 flex-1 rounded-md border border-line-strong px-3 py-2 text-lg font-semibold focus:border-zinc-500 focus:outline-none"
             />
             <SubmitButton pendingLabel={t("lessonEditor.renaming")} className={smallBtn}>
               {t("lessonEditor.rename")}
@@ -95,7 +95,7 @@ export default async function LessonEditorPage({
               pendingLabel={t("lessonEditor.updating")}
               className={`rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${
                 lesson.status === "PUBLISHED"
-                  ? "bg-amber-100 text-amber-800 hover:bg-amber-200"
+                  ? "bg-warning-soft text-warning-ink hover:bg-amber-200"
                   : "bg-green-600 text-white hover:bg-green-500"
               }`}
             >
@@ -107,9 +107,9 @@ export default async function LessonEditorPage({
 
       <div className="space-y-6">
         {lesson.blocks.map((block, i) => (
-          <div key={block.id} className="rounded-xl border border-zinc-200 bg-white shadow-sm">
-            <div className="flex items-center gap-2 border-b border-zinc-100 px-4 py-2">
-              <span className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+          <div key={block.id} className="rounded-xl border border-line bg-surface shadow-sm">
+            <div className="flex items-center gap-2 border-b border-line-soft px-4 py-2">
+              <span className="text-xs font-medium uppercase tracking-wide text-ink-faint">
                 {t(BLOCK_LABEL_KEYS[block.type])}
               </span>
               <div className="ml-auto flex gap-1.5">
@@ -120,7 +120,7 @@ export default async function LessonEditorPage({
                   <SubmitButton pendingLabel="" className={smallBtn} disabled={i === lesson.blocks.length - 1} title={t("lessonEditor.moveDown")}>↓</SubmitButton>
                 </form>
                 <form action={deleteBlock.bind(null, block.id)}>
-                  <ConfirmButton message={t("lessonEditor.deleteBlockConfirm")} className={`${smallBtn} text-red-600`}>
+                  <ConfirmButton message={t("lessonEditor.deleteBlockConfirm")} className={`${smallBtn} text-danger`}>
                     {t("action.delete")}
                   </ConfirmButton>
                 </form>
@@ -131,8 +131,8 @@ export default async function LessonEditorPage({
                 <SafeBlockEditor block={block} />
                 {block.type === "GUIDED_CODE" && <GuidedProgressList blockId={block.id} data={block.data} />}
               </div>
-              <div className="rounded-lg bg-zinc-50 p-4">
-                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-400">
+              <div className="rounded-lg bg-surface-muted p-4">
+                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-faint">
                   {t("lessonEditor.previewSaved")}
                 </p>
                 <BlockRenderer block={block} />
@@ -141,15 +141,15 @@ export default async function LessonEditorPage({
           </div>
         ))}
         {lesson.blocks.length === 0 && (
-          <p className="text-sm text-zinc-500">{t("lessonEditor.noContent")}</p>
+          <p className="text-sm text-ink-subtle">{t("lessonEditor.noContent")}</p>
         )}
       </div>
 
-      <section className="rounded-xl border border-zinc-200 bg-white shadow-sm">
+      <section className="rounded-xl border border-line bg-surface shadow-sm">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div>
-            <h2 className="text-sm font-semibold text-zinc-900">{t("lessonEditor.quizzesAfter")}</h2>
-            <p className="text-xs text-zinc-500">{t("lessonEditor.quizzesAfterHint")}</p>
+            <h2 className="text-sm font-semibold text-ink">{t("lessonEditor.quizzesAfter")}</h2>
+            <p className="text-xs text-ink-subtle">{t("lessonEditor.quizzesAfterHint")}</p>
           </div>
           <SlideOverButton
             variant="small"
@@ -161,15 +161,15 @@ export default async function LessonEditorPage({
           </SlideOverButton>
         </div>
         {lesson.quizzes.length > 0 && (
-          <ul className="divide-y divide-zinc-100 border-t border-zinc-100">
+          <ul className="divide-y divide-line-soft border-t border-line-soft">
             {lesson.quizzes.map((quiz) => (
               <li key={quiz.id}>
-                <Link href={`/tutor/quizzes/${quiz.id}`} className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-zinc-50">
+                <Link href={`/tutor/quizzes/${quiz.id}`} className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-surface-muted">
                   <ClipboardIcon className="h-4 w-4 shrink-0 text-violet-500" />
-                  <span className="min-w-0 flex-1 truncate text-zinc-800">{quiz.title}</span>
+                  <span className="min-w-0 flex-1 truncate text-ink">{quiz.title}</span>
                   <QuizStyleChip style={quiz.style} />
-                  {quiz.status === "DRAFT" && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">{t("status.draft")}</span>}
-                  <span className="text-xs tabular-nums text-zinc-500">
+                  {quiz.status === "DRAFT" && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-ink">{t("status.draft")}</span>}
+                  <span className="text-xs tabular-nums text-ink-subtle">
                     {quiz.style === "DRILL"
                       ? t(DRILL_SKILLS[parseDrillSkill(quiz.drillSkill)].labelKey)
                       : t(quiz._count.questions === 1 ? "lessonEditor.questionCount" : "lessonEditor.questionCountPlural", {
@@ -183,8 +183,8 @@ export default async function LessonEditorPage({
         )}
       </section>
 
-      <div className="rounded-xl border border-dashed border-zinc-300 p-4">
-        <p className="mb-3 text-sm font-medium text-zinc-600">{t("lessonEditor.addBlock")}</p>
+      <div className="rounded-xl border border-dashed border-line-strong p-4">
+        <p className="mb-3 text-sm font-medium text-ink-muted">{t("lessonEditor.addBlock")}</p>
         <div className="flex flex-wrap items-center gap-2">
           {(
             ["MARKDOWN", "EQUATION", "CODE_SNIPPET", "VIDEO_EMBED", "CODE_EDITOR", "VISUALIZATION"] as const
@@ -192,7 +192,7 @@ export default async function LessonEditorPage({
             <form key={type} action={addBlock.bind(null, lesson.id, type)}>
               <SubmitButton
                 pendingLabel={t("action.adding")}
-                className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-100 disabled:opacity-50"
+                className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm hover:bg-surface-sunken disabled:opacity-50"
               >
                 + {t(BLOCK_LABEL_KEYS[type])}
               </SubmitButton>
@@ -202,7 +202,7 @@ export default async function LessonEditorPage({
             <input type="file" name="file" required multiple className="text-sm" />
             <SubmitButton
               pendingLabel={t("action.uploading")}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-100 disabled:opacity-50"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm hover:bg-surface-sunken disabled:opacity-50"
             >
               + {t("blockType.FILE_ATTACHMENT")}
             </SubmitButton>
@@ -228,7 +228,7 @@ async function SafeBlockEditor({ block }: { block: { id: string; type: BlockType
     parsed = toAnyBlock(block);
   } catch {
     return (
-      <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+      <div className="rounded-lg border border-amber-300 bg-warning-wash p-4 text-sm text-warning-ink">
         <p className="font-medium">{t("lessonEditor.blockUneditable")}</p>
         <p className="mt-1 text-xs">
           {t("lessonEditor.blockUneditableHint1")} <code>{block.type}</code>{" "}
@@ -252,18 +252,18 @@ async function GuidedProgressList({ blockId, data }: { blockId: string; data: un
     select: { passedSteps: true, completedAt: true, updatedAt: true, student: { select: { id: true, name: true } } },
   });
   return (
-    <div className="rounded-lg border border-zinc-200">
-      <p className="border-b border-zinc-100 px-3 py-2 text-xs font-medium uppercase tracking-wide text-zinc-400">{t("guided.studentsTitle")}</p>
+    <div className="rounded-lg border border-line">
+      <p className="border-b border-line-soft px-3 py-2 text-xs font-medium uppercase tracking-wide text-ink-faint">{t("guided.studentsTitle")}</p>
       {rows.length === 0 ? (
-        <p className="px-3 py-2 text-xs text-zinc-500">{t("guided.noStudents")}</p>
+        <p className="px-3 py-2 text-xs text-ink-subtle">{t("guided.noStudents")}</p>
       ) : (
-        <ul className="divide-y divide-zinc-100">
+        <ul className="divide-y divide-line-soft">
           {rows.map((row) => (
             <li key={row.student.id} className="flex items-center gap-2 px-3 py-2 text-sm">
-              <Link href={`/tutor/students/${row.student.id}`} className="min-w-0 flex-1 truncate text-zinc-800 hover:text-blue-700">
+              <Link href={`/tutor/students/${row.student.id}`} className="min-w-0 flex-1 truncate text-ink hover:text-brand-ink">
                 {row.student.name}
               </Link>
-              <span className="text-xs tabular-nums text-zinc-500">{t("guided.progress", { n: Math.min(row.passedSteps, total), total })}</span>
+              <span className="text-xs tabular-nums text-ink-subtle">{t("guided.progress", { n: Math.min(row.passedSteps, total), total })}</span>
               {row.completedAt && (
                 <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800">{t("guided.studentDone")}</span>
               )}

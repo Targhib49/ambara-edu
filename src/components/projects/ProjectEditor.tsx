@@ -92,7 +92,7 @@ export function ProjectEditor({
   return (
     <div
       ref={hostRef}
-      className="h-full min-h-0 overflow-auto bg-white text-sm [&_.cm-editor]:h-full [&_.cm-editor]:outline-none [&_.cm-scroller]:font-mono"
+      className="h-full min-h-0 overflow-auto bg-surface text-sm [&_.cm-editor]:h-full [&_.cm-editor]:outline-none [&_.cm-scroller]:font-mono"
     />
   );
 }

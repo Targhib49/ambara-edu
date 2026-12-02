@@ -23,7 +23,7 @@ export function SidebarShell({
   return (
     <div className="flex w-full flex-1 items-stretch">
       <aside
-        className={`sticky top-14 hidden h-[calc(100vh-3.5rem)] shrink-0 self-start overflow-y-auto border-r border-zinc-200 bg-white transition-[width] duration-200 lg:block ${
+        className={`sticky top-14 hidden h-[calc(100vh-3.5rem)] shrink-0 self-start overflow-y-auto border-r border-line bg-surface transition-[width] duration-200 lg:block ${
           open ? "w-72" : "w-11"
         }`}
       >
@@ -37,7 +37,7 @@ export function SidebarShell({
                 onClick={() => setOpen(false)}
                 title={t("sidebar.collapse")}
                 aria-label={t("sidebar.collapse")}
-                className="rounded-md px-2 py-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                className="rounded-md px-2 py-1 text-ink-faint hover:bg-surface-sunken hover:text-ink-soft"
               >
                 «
               </button>
@@ -50,7 +50,7 @@ export function SidebarShell({
               onClick={() => setOpen(true)}
               title={t("sidebar.expand")}
               aria-label={t("sidebar.expand")}
-              className="rounded-md px-2 py-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+              className="rounded-md px-2 py-1 text-ink-faint hover:bg-surface-sunken hover:text-ink-soft"
             >
               »
             </button>

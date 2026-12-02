@@ -78,19 +78,19 @@ export function CodeAnswer({
   const passedCount = results?.filter((r) => r.passed).length ?? 0;
 
   return (
-    <div className="overflow-hidden rounded-lg border border-zinc-300">
-      <div ref={hostRef} className="max-h-72 overflow-auto bg-white text-sm [&_.cm-editor]:outline-none" />
+    <div className="overflow-hidden rounded-lg border border-line-strong">
+      <div ref={hostRef} className="max-h-72 overflow-auto bg-surface text-sm [&_.cm-editor]:outline-none" />
       {testCases.length > 0 && (
-        <div className="flex items-center gap-2 border-t border-zinc-200 bg-zinc-50 px-3 py-2">
+        <div className="flex items-center gap-2 border-t border-line bg-surface-muted px-3 py-2">
           <button
             type="button"
             onClick={runPreview}
             disabled={runState !== "idle"}
-            className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+            className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-50"
           >
             {runState === "idle" ? t("code.runTests") : t("code.running")}
           </button>
-          <span className="text-xs text-zinc-500">
+          <span className="text-xs text-ink-subtle">
             {results
               ? t(results.length === 1 ? "code.passedOne" : "code.passed", { passed: passedCount, total: results.length })
               : t(testCases.length === 1 ? "code.pendingOne" : "code.pending", { n: testCases.length })}
@@ -98,22 +98,22 @@ export function CodeAnswer({
         </div>
       )}
       {results && (
-        <div className="divide-y divide-zinc-100 border-t border-zinc-200 bg-white">
+        <div className="divide-y divide-line-soft border-t border-line bg-surface">
           {results.map((r, i) => (
             <div key={i} className="flex items-start gap-3 px-3 py-2 text-xs">
               <span
                 className={`mt-0.5 rounded-full px-2 py-0.5 font-medium ${
-                  r.passed ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                  r.passed ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink"
                 }`}
               >
                 {r.passed ? "✓" : "✗"}
               </span>
               <div className="min-w-0 flex-1 space-y-0.5 font-mono">
                 {testCases[i]?.input && (
-                  <p className="truncate text-zinc-500">{t("code.inputLabel", { value: testCases[i].input })}</p>
+                  <p className="truncate text-ink-subtle">{t("code.inputLabel", { value: testCases[i].input })}</p>
                 )}
-                <p className="truncate text-zinc-500">{t("code.expectedLabel", { value: testCases[i]?.expectedOutput ?? "" })}</p>
-                <p className={`truncate ${r.passed ? "text-zinc-700" : "text-red-600"}`}>
+                <p className="truncate text-ink-subtle">{t("code.expectedLabel", { value: testCases[i]?.expectedOutput ?? "" })}</p>
+                <p className={`truncate ${r.passed ? "text-ink-soft" : "text-danger"}`}>
                   {t("code.gotLabel", { value: r.actualOutput.trim() || t("code.noOutput") })}
                 </p>
               </div>

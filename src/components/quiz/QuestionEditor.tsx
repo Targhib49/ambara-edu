@@ -7,11 +7,11 @@ import { PART_LETTERS } from "@/lib/quiz/format";
 import type { QuestionType } from "@/generated/prisma/enums";
 
 const inputCls =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none";
-const labelCls = "mb-1 block text-xs font-medium text-zinc-500";
-const hintCls = "mt-1 text-xs text-zinc-500";
+  "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm focus:border-focus focus:outline-none";
+const labelCls = "mb-1 block text-xs font-medium text-ink-subtle";
+const hintCls = "mt-1 text-xs text-ink-subtle";
 const smallBtn =
-  "rounded border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-100 disabled:opacity-40";
+  "rounded border border-line-strong bg-surface px-2 py-1 text-xs text-ink-muted hover:bg-surface-sunken disabled:opacity-40";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -37,7 +37,7 @@ function SaveButton({ pending, saved }: { pending: boolean; saved: boolean }) {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+      className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-50"
     >
       {pending ? t("action.saving") : saved ? t("qEditor.saved") : t("action.save")}
     </button>
@@ -199,7 +199,7 @@ function ChoiceEditor({ question, multi }: { question: QuestionForEdit; multi: b
                 checked={correctIdx.has(i)}
                 onChange={() => toggleCorrect(i)}
               />
-              <span className="w-5 text-xs text-zinc-400">{LETTERS[i]}.</span>
+              <span className="w-5 text-xs text-ink-faint">{LETTERS[i]}.</span>
               <input
                 value={opt}
                 onChange={(e) => updateOption(i, e.target.value)}
@@ -223,7 +223,7 @@ function ChoiceEditor({ question, multi }: { question: QuestionForEdit; multi: b
           </button>
         )}
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );
@@ -278,7 +278,7 @@ function NumericEditor({ question }: { question: QuestionForEdit }) {
           />
         </div>
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );
@@ -355,7 +355,7 @@ function ShortTextEditor({ question }: { question: QuestionForEdit }) {
           </div>
         </div>
       )}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );
@@ -434,7 +434,7 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
           </button>
         )}
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );
@@ -477,7 +477,7 @@ function StepsEditor({ question }: { question: QuestionForEdit }) {
         <div className="space-y-2">
           {steps.map((step, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="w-5 shrink-0 text-xs text-zinc-400">{i + 1}.</span>
+              <span className="w-5 shrink-0 text-xs text-ink-faint">{i + 1}.</span>
               <input
                 value={step.prompt}
                 onChange={(e) => update(i, { prompt: e.target.value })}
@@ -508,7 +508,7 @@ function StepsEditor({ question }: { question: QuestionForEdit }) {
           </button>
         )}
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );
@@ -550,7 +550,7 @@ function MultiPartEditor({ question }: { question: QuestionForEdit }) {
         <div className="space-y-2">
           {parts.map((part, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="w-5 shrink-0 text-xs text-zinc-400">({PART_LETTERS[i] ?? i + 1})</span>
+              <span className="w-5 shrink-0 text-xs text-ink-faint">({PART_LETTERS[i] ?? i + 1})</span>
               <input
                 value={part.prompt}
                 onChange={(e) => update(i, { prompt: e.target.value })}
@@ -594,7 +594,7 @@ function MultiPartEditor({ question }: { question: QuestionForEdit }) {
           </button>
         )}
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );
@@ -645,7 +645,7 @@ function FindMistakeEditor({ question }: { question: QuestionForEdit }) {
                 onChange={() => setWrongIndex(i)}
                 aria-label={t("qEditor.lineN", { n: i + 1 })}
               />
-              <span className="w-5 shrink-0 text-xs text-zinc-400">#{i + 1}</span>
+              <span className="w-5 shrink-0 text-xs text-ink-faint">#{i + 1}</span>
               <input
                 value={line}
                 onChange={(e) => setLines((prev) => prev.map((l, j) => (j === i ? e.target.value : l)))}
@@ -675,9 +675,9 @@ function FindMistakeEditor({ question }: { question: QuestionForEdit }) {
       <div>
         <label className={labelCls}>{t("qEditor.correction")}</label>
         <input value={correction} onChange={(e) => setCorrection(e.target.value)} className={`${inputCls} max-w-sm`} />
-        <p className="mt-1 text-xs text-zinc-400">{t("qEditor.correctionHint")}</p>
+        <p className="mt-1 text-xs text-ink-faint">{t("qEditor.correctionHint")}</p>
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );
@@ -841,7 +841,7 @@ function WorkedEditor({ question }: { question: QuestionForEdit }) {
         <p className={hintCls}>{t("worked.solutionHint")}</p>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );

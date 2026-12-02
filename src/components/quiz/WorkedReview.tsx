@@ -48,32 +48,32 @@ export function WorkedReview({
 
   return (
     <div className="mt-3 space-y-3">
-      <div className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
-        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500">{t("worked.working")}</p>
-        {given?.working.trim() ? <Maths text={given.working} /> : <p className="text-sm text-zinc-400">{t("quiz.noAnswer")}</p>}
+      <div className="rounded-lg border border-line bg-surface-muted/60 p-3">
+        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-subtle">{t("worked.working")}</p>
+        {given?.working.trim() ? <Maths text={given.working} /> : <p className="text-sm text-ink-faint">{t("quiz.noAnswer")}</p>}
       </div>
 
       <div className="flex flex-wrap gap-4 text-sm">
         <p>
-          <span className="text-zinc-500">{t("worked.finalAnswer")}: </span>
-          <span className="font-medium text-zinc-900">{given?.finalAnswer.trim() || "—"}</span>
+          <span className="text-ink-subtle">{t("worked.finalAnswer")}: </span>
+          <span className="font-medium text-ink">{given?.finalAnswer.trim() || "—"}</span>
         </p>
         {scheme.finalAnswer.trim() && (
           <p>
-            <span className="text-zinc-500">{t("review.correctAnswer")}</span>
-            <span className="font-medium text-zinc-900">{scheme.finalAnswer}</span>
+            <span className="text-ink-subtle">{t("review.correctAnswer")}</span>
+            <span className="font-medium text-ink">{scheme.finalAnswer}</span>
           </p>
         )}
-        {autoAwarded > 0 && <p className="text-green-700">+{autoAwarded}</p>}
+        {autoAwarded > 0 && <p className="text-success-ink">+{autoAwarded}</p>}
       </div>
 
       {scheme.rubric.length > 0 && (
         <div>
-          <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500">{t("worked.markScheme")}</p>
+          <p className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-subtle">{t("worked.markScheme")}</p>
           <ul className="space-y-1">
             {scheme.rubric.map((item, i) => (
               <li key={i}>
-                <label className="flex cursor-pointer items-start gap-2 text-sm text-zinc-700">
+                <label className="flex cursor-pointer items-start gap-2 text-sm text-ink-soft">
                   <input
                     type="checkbox"
                     checked={ticked.has(i)}
@@ -88,18 +88,18 @@ export function WorkedReview({
                     className="mt-1"
                   />
                   <span className="min-w-0 flex-1">{item.point}</span>
-                  <span className="shrink-0 text-xs text-zinc-400">{t("answer.marks", { n: item.marks })}</span>
+                  <span className="shrink-0 text-xs text-ink-faint">{t("answer.marks", { n: item.marks })}</span>
                 </label>
               </li>
             ))}
           </ul>
-          <p className="mt-1.5 text-sm font-medium text-blue-700">{t("worked.suggested", { n: suggested })}</p>
+          <p className="mt-1.5 text-sm font-medium text-brand-ink">{t("worked.suggested", { n: suggested })}</p>
         </div>
       )}
 
       {scheme.solution.trim() && (
-        <details className="rounded-lg border border-zinc-200 p-3">
-          <summary className="cursor-pointer text-sm font-medium text-zinc-700">{t("worked.solution")}</summary>
+        <details className="rounded-lg border border-line p-3">
+          <summary className="cursor-pointer text-sm font-medium text-ink-soft">{t("worked.solution")}</summary>
           <div className="mt-2">
             <Maths text={scheme.solution} />
           </div>

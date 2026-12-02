@@ -21,7 +21,7 @@ export default async function TutorPlaygroundPage({ searchParams }: { searchPara
   const animationCount = courses.reduce((n, c) => n + c.count, 0);
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <PageHeader
         crumbs={[{ label: t("nav.home"), href: "/tutor" }, { label: t("playground.title") }]}
         title={t("playground.title")}
@@ -39,19 +39,19 @@ export default async function TutorPlaygroundPage({ searchParams }: { searchPara
 
       {tab === "games" && (
         <div className="space-y-3">
-          <p className="text-sm text-zinc-500">{t("playground.gamesHint")}</p>
+          <p className="text-sm text-ink-subtle">{t("playground.gamesHint")}</p>
           <GamesGrid basePath="/tutor/playground" />
         </div>
       )}
       {tab === "courses" && (
         <div className="space-y-3">
-          <p className="text-sm text-zinc-500">{t("playground.coursesHint")}</p>
+          <p className="text-sm text-ink-subtle">{t("playground.coursesHint")}</p>
           <CourseVizList courses={courses} basePath="/tutor/playground" emptyText={t("playground.noAnimationsYet")} />
         </div>
       )}
       {tab === "library" && (
         <div className="space-y-3">
-          <p className="text-sm text-zinc-500">{t("playground.libraryHint")}</p>
+          <p className="text-sm text-ink-subtle">{t("playground.libraryHint")}</p>
           <VizLibraryGrid basePath="/tutor/playground" usage={usage} />
         </div>
       )}

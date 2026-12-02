@@ -16,9 +16,9 @@ export function LoadingSpinner({ label }: { label?: string }) {
     <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 py-24">
       <div
         aria-hidden
-        className="h-8 w-8 animate-spin rounded-full border-[3px] border-zinc-200 border-t-blue-600"
+        className="h-8 w-8 animate-spin rounded-full border-[3px] border-line border-t-blue-600"
       />
-      <p className="text-sm text-zinc-500">{label ?? t("loading.label")}</p>
+      <p className="text-sm text-ink-subtle">{label ?? t("loading.label")}</p>
     </div>
   );
 }

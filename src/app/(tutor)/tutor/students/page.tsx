@@ -8,7 +8,8 @@ import { formatSessionShort, nowMs } from "@/lib/sessions/format";
 import { courseOptions } from "@/lib/courses/options";
 import { getLanguage, getT } from "@/lib/i18n/server";
 
-export default async function StudentsPage() {
+export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+  const openNew = (await searchParams).new === "1";
   const t = await getT();
   const language = await getLanguage();
   const now = new Date(nowMs());
@@ -47,7 +48,7 @@ export default async function StudentsPage() {
   const unenrolled = rows.filter((r) => r.courses.length === 0).length;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <PageHeader
         crumbs={[{ label: t("nav.home"), href: "/tutor" }, { label: t("tutorStudents.title") }]}
         title={t("tutorStudents.title")}
@@ -61,6 +62,7 @@ export default async function StudentsPage() {
         }
         actions={
           <SlideOverButton
+            defaultOpen={openNew}
             label={t("tutorStudents.add")}
             title={t("tutorStudents.add")}
             description={t("tutorStudents.addDescription")}

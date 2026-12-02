@@ -70,7 +70,7 @@ export function ScheduleSessionForm({
       {(
         <div>
           <span className={labelCls}>{t("schedule.howOften")}</span>
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-surface-sunken p-1">
             {(
               [
                 ["once", t("schedule.once")],
@@ -83,7 +83,7 @@ export function ScheduleSessionForm({
                 onClick={() => setMode(value)}
                 aria-pressed={mode === value}
                 className={`rounded-md py-1.5 text-sm font-medium ${
-                  mode === value ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800"
+                  mode === value ? "bg-surface text-ink shadow-sm" : "text-ink-subtle hover:text-ink"
                 }`}
               >
                 {label}
@@ -177,9 +177,9 @@ export function ScheduleSessionForm({
         </select>
       </div>
 
-      {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">{error}</p>}
 
-      <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+      <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
         {panel && (
           <button type="button" onClick={panel.close} className={btnSecondary}>
             {t("action.cancel")}

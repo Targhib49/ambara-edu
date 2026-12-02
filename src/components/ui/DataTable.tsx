@@ -48,7 +48,7 @@ export type Tab<T> = {
 const HIDE_BELOW = { lg: "hidden lg:table-cell", xl: "hidden xl:table-cell" } as const;
 
 const control =
-  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
+  "rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/20";
 
 function downloadCsv(name: string, headers: string[], body: string[][]) {
   const escape = (v: string) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
@@ -260,22 +260,22 @@ export function DataTable<T>({
                 className={`h-9 rounded-md px-3.5 text-[13px] font-medium transition-colors ${
                   active
                     ? "bg-slate-900 text-white"
-                    : "border border-zinc-200 bg-white text-zinc-600 hover:text-zinc-900"
+                    : "border border-line bg-surface text-ink-muted hover:text-ink"
                 }`}
               >
                 {t.label}
-                <span className={`ml-1.5 tabular-nums ${active ? "text-white/60" : "text-zinc-400"}`}>{n}</span>
+                <span className={`ml-1.5 tabular-nums ${active ? "text-white/60" : "text-ink-faint"}`}>{n}</span>
               </button>
             );
           })}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
         {hasFilterBar && (
           // Wraps rather than squeezing: search keeps a usable width and the
           // filters drop to a second line when the screen runs out.
-          <div className="flex flex-wrap items-center gap-3 border-b border-zinc-200 p-4">
+          <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
             {search && (
               <input
                 type="search"
@@ -288,7 +288,7 @@ export function DataTable<T>({
             {dateOf && (
               <div className="flex items-center gap-2">
                 <input type="date" value={from} onChange={(e) => changeFrom(e.target.value)} className={control} aria-label={t("table.from")} />
-                <span className="text-sm text-zinc-400">{t("table.rangeTo")}</span>
+                <span className="text-sm text-ink-faint">{t("table.rangeTo")}</span>
                 <input type="date" value={to} onChange={(e) => changeTo(e.target.value)} className={control} aria-label={t("table.to")} />
               </div>
             )}
@@ -300,7 +300,7 @@ export function DataTable<T>({
                   disabled={sorted.length === 0}
                   title={t("action.downloadCsv")}
                   aria-label={t("action.downloadCsv")}
-                  className="grid h-10 place-items-center rounded-md border border-zinc-300 px-3 text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="grid h-10 place-items-center rounded-md border border-line-strong px-3 text-ink-soft hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <DownloadIcon className="h-[18px] w-[18px]" />
                 </button>
@@ -311,10 +311,10 @@ export function DataTable<T>({
         )}
 
         {bulkActions && selectedRows.length > 0 && (
-          <div className="flex flex-wrap items-center gap-3 border-b border-blue-100 bg-blue-50 px-4 py-2.5">
+          <div className="flex flex-wrap items-center gap-3 border-b border-blue-100 bg-brand-soft px-4 py-2.5">
             <span className="text-sm font-medium text-blue-900">{t("table.selected", { n: selectedRows.length })}</span>
             <div className="flex flex-wrap items-center gap-2">{bulkActions(selectedRows, clearSelection)}</div>
-            <button onClick={clearSelection} className="ml-auto text-xs font-medium text-blue-700 hover:underline">
+            <button onClick={clearSelection} className="ml-auto text-xs font-medium text-brand-ink hover:underline">
               {t("table.clear")}
             </button>
           </div>
@@ -322,17 +322,17 @@ export function DataTable<T>({
 
         {sorted.length === 0 ? (
           <div className="px-5 py-10 text-center">
-            <p className="text-sm font-medium text-zinc-700">
+            <p className="text-sm font-medium text-ink-soft">
               {rows.length === 0 ? empty.title : t("table.noMatches")}
             </p>
-            <p className="mt-1 text-sm text-zinc-500">
+            <p className="mt-1 text-sm text-ink-subtle">
               {rows.length === 0 ? empty.hint : t("table.noMatchesHint")}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse" style={{ minWidth }}>
-              <thead className="bg-zinc-50">
+              <thead className="bg-surface-muted">
                 <tr>
                   {bulkActions && (
                     <th className="w-10 px-3 py-2.5">
@@ -341,21 +341,21 @@ export function DataTable<T>({
                         checked={allOnPageSelected}
                         onChange={togglePage}
                         aria-label={t("table.selectAllOnPage")}
-                        className="h-4 w-4 rounded border-zinc-300"
+                        className="h-4 w-4 rounded border-line-strong"
                       />
                     </th>
                   )}
                   {visibleColumns.map((c) => (
                     <th
                       key={c.key}
-                      className={`whitespace-nowrap px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 ${
+                      className={`whitespace-nowrap px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle ${
                         c.align === "right" ? "text-right" : "text-left"
                       } ${c.hideBelow ? HIDE_BELOW[c.hideBelow] : ""}`}
                     >
                       {c.sort ? (
-                        <button onClick={() => toggleSort(c.key)} className="inline-flex items-center gap-1 uppercase hover:text-zinc-800">
+                        <button onClick={() => toggleSort(c.key)} className="inline-flex items-center gap-1 uppercase hover:text-ink">
                           {c.header}
-                          <span className={sortKey === c.key ? "text-blue-600" : "text-transparent"} aria-hidden>
+                          <span className={sortKey === c.key ? "text-brand-ink" : "text-transparent"} aria-hidden>
                             {dir === "asc" ? "↑" : "↓"}
                           </span>
                         </button>
@@ -385,13 +385,13 @@ export function DataTable<T>({
                             }
                           : undefined
                       }
-                      className={`border-t border-zinc-100 align-top hover:bg-zinc-50/70 ${rowHref && !open ? "cursor-pointer" : ""} ${
-                        selectedKeys.has(key) ? "bg-blue-50/40" : ""
-                      } ${opening && openingKey === key ? "animate-pulse bg-blue-50/70" : ""}`}
+                      className={`border-t border-line-soft align-top hover:bg-surface-muted/70 ${rowHref && !open ? "cursor-pointer" : ""} ${
+                        selectedKeys.has(key) ? "bg-brand-soft/40" : ""
+                      } ${opening && openingKey === key ? "animate-pulse bg-brand-soft/70" : ""}`}
                       aria-busy={opening && openingKey === key ? true : undefined}
                     >
                       {open ? (
-                        <td colSpan={columnCount} className="bg-zinc-50/70 p-4">
+                        <td colSpan={columnCount} className="bg-surface-muted/70 p-4">
                           {/* Pinned to the left edge of the scroll area, so a panel opened from a
                               column scrolled into view on a narrow screen isn't half off-screen. */}
                           <div className="sticky left-4 max-w-[calc(100vw-3rem)]">{renderExpanded(row)}</div>
@@ -405,14 +405,14 @@ export function DataTable<T>({
                               checked={selectedKeys.has(key)}
                               onChange={() => toggleRow(key)}
                               aria-label={t("table.selectRow")}
-                              className="h-4 w-4 rounded border-zinc-300"
+                              className="h-4 w-4 rounded border-line-strong"
                             />
                           </td>
                         )}
                         {visibleColumns.map((c) => (
                           <td
                             key={c.key}
-                            className={`px-3 py-3 text-[13px] text-zinc-600 ${c.align === "right" ? "text-right" : ""} ${c.hideBelow ? HIDE_BELOW[c.hideBelow] : ""} ${c.className ?? ""}`}
+                            className={`px-3 py-3 text-[13px] text-ink-muted ${c.align === "right" ? "text-right" : ""} ${c.hideBelow ? HIDE_BELOW[c.hideBelow] : ""} ${c.className ?? ""}`}
                           >
                             {c.cell(row)}
                           </td>
@@ -428,12 +428,12 @@ export function DataTable<T>({
         )}
 
         {sorted.length > smallestPage && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
             <div className="flex items-center gap-3">
-              <span className="text-xs tabular-nums text-zinc-500">
+              <span className="text-xs tabular-nums text-ink-subtle">
                 {start + 1}–{Math.min(start + pageSize, sorted.length)} of {sorted.length}
               </span>
-              <label className="flex items-center gap-1.5 text-xs text-zinc-500">
+              <label className="flex items-center gap-1.5 text-xs text-ink-subtle">
                 {t("table.rows")}
                 <select
                   value={pageSize}
@@ -441,7 +441,7 @@ export function DataTable<T>({
                     setPageSize(Number(e.target.value));
                     setPage(1);
                   }}
-                  className="rounded-md border border-zinc-300 bg-white px-1.5 py-1 text-xs text-zinc-700"
+                  className="rounded-md border border-line-strong bg-surface px-1.5 py-1 text-xs text-ink-soft"
                 >
                   {[5, 10].map((n) => (
                     <option key={n} value={n}>
@@ -456,18 +456,18 @@ export function DataTable<T>({
                 onClick={() => setPage(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1}
                 aria-label={t("action.previousPage")}
-                className="grid h-9 place-items-center rounded-md border border-zinc-300 px-3 text-zinc-700 disabled:opacity-40"
+                className="grid h-9 place-items-center rounded-md border border-line-strong px-3 text-ink-soft disabled:opacity-40"
               >
                 <ChevronLeftIcon className="h-4 w-4" />
               </button>
-              <span className="text-xs tabular-nums text-zinc-500">
+              <span className="text-xs tabular-nums text-ink-subtle">
                 {currentPage} / {pages}
               </span>
               <button
                 onClick={() => setPage(Math.min(pages, currentPage + 1))}
                 disabled={currentPage >= pages}
                 aria-label={t("action.nextPage")}
-                className="grid h-9 place-items-center rounded-md border border-zinc-300 px-3 text-zinc-700 disabled:opacity-40"
+                className="grid h-9 place-items-center rounded-md border border-line-strong px-3 text-ink-soft disabled:opacity-40"
               >
                 <ChevronRightIcon className="h-4 w-4" />
               </button>

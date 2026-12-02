@@ -24,8 +24,8 @@ export function ErrorState({ error, retry }: { error: unknown; retry: () => void
 
   return (
     <div role="alert" className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">
-      <h1 className="text-lg font-semibold text-zinc-900">{t("error.title")}</h1>
-      <p className="mt-2 max-w-sm text-sm text-zinc-600">{t("error.body")}</p>
+      <h1 className="text-lg font-semibold text-ink">{t("error.title")}</h1>
+      <p className="mt-2 max-w-sm text-sm text-ink-muted">{t("error.body")}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <button type="button" className={btnPrimary} onClick={() => retry()}>
           {t("error.retry")}
@@ -36,7 +36,7 @@ export function ErrorState({ error, retry }: { error: unknown; retry: () => void
           {t("error.home")}
         </a>
       </div>
-      {digest && <p className="mt-6 font-mono text-xs text-zinc-400">{t("error.reference", { code: digest })}</p>}
+      {digest && <p className="mt-6 font-mono text-xs text-ink-faint">{t("error.reference", { code: digest })}</p>}
     </div>
   );
 }

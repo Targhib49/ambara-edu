@@ -109,7 +109,7 @@ export function MentalMathGame() {
   if (!playing) {
     return (
       <div className="space-y-5">
-        <p className="text-sm text-zinc-600">{t("game.rules")}</p>
+        <p className="text-sm text-ink-muted">{t("game.rules")}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {LEVELS.map((l) => (
             <button
@@ -117,12 +117,12 @@ export function MentalMathGame() {
               onClick={() => start(l.key)}
               className={`${cardCls} group flex flex-col items-start gap-1 p-4 text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md`}
             >
-              <span className="font-semibold text-zinc-900 group-hover:text-blue-700">{t(l.titleKey)}</span>
-              <span className="text-sm text-zinc-500">{t(l.blurbKey)}</span>
-              <span className="mt-2 text-xs text-zinc-500">
+              <span className="font-semibold text-ink group-hover:text-brand-ink">{t(l.titleKey)}</span>
+              <span className="text-sm text-ink-subtle">{t(l.blurbKey)}</span>
+              <span className="mt-2 text-xs text-ink-subtle">
                 {bests[l.key] ? (
                   <>
-                    {t("game.yourBestLabel")} <strong className="text-zinc-800">{bests[l.key]}</strong>
+                    {t("game.yourBestLabel")} <strong className="text-ink">{bests[l.key]}</strong>
                   </>
                 ) : (
                   t("game.notPlayed")
@@ -149,7 +149,7 @@ export function MentalMathGame() {
           <p className="mt-1 text-sm text-white/80">
             {t("game.resultLine", { accuracy, tried: answered.length })}
           </p>
-          <p className="mt-3 inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-medium">
+          <p className="mt-3 inline-block rounded-full bg-surface/15 px-3 py-1 text-sm font-medium">
             {newBest ? t("game.newBest") : t("game.yourBest", { n: Math.max(bestBefore, score) })}
           </p>
         </div>
@@ -163,16 +163,16 @@ export function MentalMathGame() {
         </div>
         {answered.length > 0 && (
           <div className={`${cardCls} overflow-hidden`}>
-            <p className="border-b border-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-900">{t("game.yourAnswers")}</p>
-            <ul className="max-h-72 divide-y divide-zinc-100 overflow-y-auto">
+            <p className="border-b border-line-soft px-4 py-2.5 text-sm font-semibold text-ink">{t("game.yourAnswers")}</p>
+            <ul className="max-h-72 divide-y divide-line-soft overflow-y-auto">
               {answered.map((a, i) => (
                 <li key={i} className="flex items-center gap-3 px-4 py-2 text-sm">
                   <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white ${a.correct ? "bg-green-500" : "bg-red-500"}`}>
                     {a.correct ? "✓" : "✕"}
                   </span>
-                  <span className="min-w-0 flex-1 truncate font-mono text-zinc-700">{a.prompt}</span>
-                  <span className={`font-mono ${a.correct ? "text-green-700" : "text-red-600 line-through"}`}>{displayAnswer(a.given)}</span>
-                  {!a.correct && <span className="font-mono text-zinc-800">{displayAnswer(a.answer)}</span>}
+                  <span className="min-w-0 flex-1 truncate font-mono text-ink-soft">{a.prompt}</span>
+                  <span className={`font-mono ${a.correct ? "text-success-ink" : "text-danger line-through"}`}>{displayAnswer(a.given)}</span>
+                  {!a.correct && <span className="font-mono text-ink">{displayAnswer(a.answer)}</span>}
                 </li>
               ))}
             </ul>
@@ -187,15 +187,15 @@ export function MentalMathGame() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="font-medium text-zinc-700">{t(levelInfo.titleKey)}</span>
-        <span className="tabular-nums text-zinc-500">
-          {t("game.scoreLabel")} <strong className="text-zinc-900">{score}</strong>
+        <span className="font-medium text-ink-soft">{t(levelInfo.titleKey)}</span>
+        <span className="tabular-nums text-ink-subtle">
+          {t("game.scoreLabel")} <strong className="text-ink">{score}</strong>
         </span>
-        <span className={`tabular-nums font-semibold ${seconds <= 10 ? "text-red-600" : "text-zinc-900"}`}>{seconds}s</span>
+        <span className={`tabular-nums font-semibold ${seconds <= 10 ? "text-danger" : "text-ink"}`}>{seconds}s</span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-zinc-100">
+      <div className="h-1.5 overflow-hidden rounded-full bg-surface-sunken">
         <div
-          className={`h-full rounded-full transition-[width] duration-200 ease-linear ${seconds <= 10 ? "bg-red-500" : "bg-blue-600"}`}
+          className={`h-full rounded-full transition-[width] duration-200 ease-linear ${seconds <= 10 ? "bg-red-500" : "bg-brand"}`}
           style={{ width: `${(remaining / ROUND_MS) * 100}%` }}
         />
       </div>
@@ -203,10 +203,10 @@ export function MentalMathGame() {
       <div
         aria-live="polite"
         className={`rounded-xl border-2 px-4 py-10 text-center transition-colors ${
-          flash === "right" ? "border-green-400 bg-green-50" : flash === "wrong" ? "border-red-300 bg-red-50" : "border-zinc-200 bg-zinc-50"
+          flash === "right" ? "border-green-400 bg-success-wash" : flash === "wrong" ? "border-red-300 bg-danger-wash" : "border-line bg-surface-muted"
         }`}
       >
-        <p className="font-mono text-4xl font-semibold tracking-tight text-zinc-900 sm:text-5xl">{question?.prompt} = ?</p>
+        <p className="font-mono text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{question?.prompt} = ?</p>
         <span className="sr-only">{flash === "right" ? t("quiz.correct") : flash === "wrong" ? t("game.notQuite") : ""}</span>
       </div>
 
@@ -245,7 +245,7 @@ export function MentalMathGame() {
             autoComplete="off"
             aria-label={t("game.yourAnswers")}
             placeholder={t("game.answerPlaceholder")}
-            className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-4 py-3 text-center font-mono text-2xl focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-4 py-3 text-center font-mono text-2xl focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/20"
           />
           <button type="submit" className={`${btnPrimary} px-6 text-base`}>
             {t("drill.submit")}
@@ -253,8 +253,8 @@ export function MentalMathGame() {
         </form>
       )}
 
-      <div className="flex justify-between text-xs text-zinc-500">
-        <button onClick={backToLevels} className="hover:text-zinc-800 hover:underline">
+      <div className="flex justify-between text-xs text-ink-subtle">
+        <button onClick={backToLevels} className="hover:text-ink hover:underline">
           {t("game.quitRound")}
         </button>
         <span>{t("game.pressEnter")}</span>

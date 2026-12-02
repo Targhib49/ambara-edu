@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { StudentSessionRow } from "./StudentSessionRow";
 import { SessionCalendar } from "./SessionCalendar";
+import { WeekCalendar } from "./WeekCalendar";
 import { TutorSessionsTable, type TutorSessionTableRow } from "./TutorSessionsTable";
 import type { OpenSlot } from "./BookingPanel";
 import { nowMs } from "@/lib/sessions/format";
@@ -33,19 +34,21 @@ const STUDENT_NEEDS_RESPONSE: SessionStatus[] = ["RESCHEDULE_REQUESTED_BY_TUTOR"
 const FINISHED: SessionStatus[] = ["CANCELLED", "COMPLETED"];
 
 const tabCls = (active: boolean) =>
-  `rounded px-3 py-1 text-sm font-medium ${active ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800"}`;
+  `rounded px-3 py-1 text-sm font-medium ${active ? "bg-surface text-ink shadow-sm" : "text-ink-subtle hover:text-ink"}`;
 
 export function SessionsBoard(props: BoardProps) {
   const t = useT();
-  const [view, setView] = useState<"calendar" | "list">("calendar");
-  const [pendingScrollId, setPendingScrollId] = useState<string | null>(null);
   const isTutor = props.role === "tutor";
+  // Tutors plan by the week; students keep the month at a glance.
+  const [view, setView] = useState<"week" | "calendar" | "list">(isTutor ? "week" : "calendar");
+  const [pendingScrollId, setPendingScrollId] = useState<string | null>(null);
 
   const calendarSessions = (props.sessions as (TutorSessionTableRow | StudentSessionBoardRow)[]).map((s) => ({
     id: s.id,
     label: "studentName" in s ? s.studentName : s.tutorName,
     startTime: s.startTime,
     status: s.status,
+    durationMinutes: s.durationMinutes,
   }));
 
   const now = nowMs();
@@ -83,7 +86,12 @@ export function SessionsBoard(props: BoardProps) {
 
   return (
     <div>
-      <div className="mb-4 inline-flex gap-0.5 rounded-lg bg-zinc-100 p-0.5">
+      <div className="mb-4 inline-flex gap-0.5 rounded-lg bg-surface-sunken p-0.5">
+        {isTutor && (
+          <button onClick={() => setView("week")} className={tabCls(view === "week")}>
+            {t("week.view")}
+          </button>
+        )}
         <button onClick={() => setView("calendar")} className={tabCls(view === "calendar")}>
           {t("sessions.viewCalendar")}
         </button>
@@ -91,6 +99,8 @@ export function SessionsBoard(props: BoardProps) {
           {t("sessions.viewList")}
         </button>
       </div>
+
+      {view === "week" && <WeekCalendar sessions={calendarSessions} onSelectSession={selectFromCalendar} />}
 
       {view === "calendar" && (
         <SessionCalendar
@@ -111,7 +121,7 @@ export function SessionsBoard(props: BoardProps) {
           <div className="space-y-8">
             {needsResponse.length > 0 && (
               <section className="space-y-3">
-                <h2 className="text-lg font-semibold text-amber-700">{t("studentSessions.needsResponse")}</h2>
+                <h2 className="text-lg font-semibold text-warning-ink">{t("studentSessions.needsResponse")}</h2>
                 {needsResponse.map((s) => (
                   <StudentSessionRow key={s.id} session={s} isPast={false} rescheduleSlots={props.rescheduleSlots} />
                 ))}
@@ -120,7 +130,7 @@ export function SessionsBoard(props: BoardProps) {
 
             <section className="space-y-3">
               <h2 className="text-lg font-semibold">{t("tutorSessions.tabUpcoming")}</h2>
-              {upcoming.length === 0 && <p className="text-sm text-zinc-500">{t("studentSessions.noUpcoming")}</p>}
+              {upcoming.length === 0 && <p className="text-sm text-ink-subtle">{t("studentSessions.noUpcoming")}</p>}
               {upcoming.map((s) => (
                 <StudentSessionRow key={s.id} session={s} isPast={false} rescheduleSlots={props.rescheduleSlots} />
               ))}
@@ -128,7 +138,7 @@ export function SessionsBoard(props: BoardProps) {
 
             <section className="space-y-3">
               <h2 className="text-lg font-semibold">{t("studentSessions.past")}</h2>
-              {past.length === 0 && <p className="text-sm text-zinc-500">{t("studentSessions.noPast")}</p>}
+              {past.length === 0 && <p className="text-sm text-ink-subtle">{t("studentSessions.noPast")}</p>}
               {past.map((s) => (
                 <StudentSessionRow key={s.id} session={s} isPast rescheduleSlots={props.rescheduleSlots} />
               ))}

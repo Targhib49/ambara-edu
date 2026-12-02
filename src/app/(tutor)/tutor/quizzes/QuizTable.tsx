@@ -55,11 +55,11 @@ const makeColumns = (t: Translate): Column<TutorQuizRow>[] => [
     className: "min-w-[220px]",
     cell: (q) => (
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Link href={`/tutor/quizzes/${q.id}`} className="font-medium text-zinc-900 hover:text-blue-700">
+        <Link href={`/tutor/quizzes/${q.id}`} className="font-medium text-ink hover:text-brand-ink">
           {q.title}
         </Link>
         <QuizStyleChip style={q.style} />
-        {q.isDraft && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">{t("status.draft")}</span>}
+        {q.isDraft && <span className="shrink-0 rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-ink">{t("status.draft")}</span>}
       </span>
     ),
   },
@@ -71,8 +71,8 @@ const makeColumns = (t: Translate): Column<TutorQuizRow>[] => [
     className: "min-w-[220px]",
     cell: (q) => (
       <span className="block max-w-[300px]">
-        <span className="block truncate text-zinc-800">{q.courseTitle ?? "—"}</span>
-        <span className="block truncate text-xs text-zinc-500">
+        <span className="block truncate text-ink">{q.courseTitle ?? "—"}</span>
+        <span className="block truncate text-xs text-ink-subtle">
           {q.chapterTitle}
           {" › "}
           {q.lessonTitle ? (
@@ -95,7 +95,7 @@ const makeColumns = (t: Translate): Column<TutorQuizRow>[] => [
         // A drill generates its questions, so show what it drills instead of a count.
         <span className="block">
           <span className="block">{t(DRILL_SKILLS[parseDrillSkill(q.drillSkill)].labelKey)}</span>
-          <span className="block text-xs text-zinc-500">
+          <span className="block text-xs text-ink-subtle">
             {t("drill.secondsLeft", { s: q.drillSeconds ?? DRILL_DEFAULTS.drillSeconds })}
           </span>
         </span>
@@ -103,9 +103,9 @@ const makeColumns = (t: Translate): Column<TutorQuizRow>[] => [
       <span className="block">
         <span className="block">
           {q.questionCount}
-          <span className="text-zinc-400"> · {t("quizTable.pts", { n: q.totalPoints })}</span>
+          <span className="text-ink-faint"> · {t("quizTable.pts", { n: q.totalPoints })}</span>
         </span>
-        <span className="block text-xs text-zinc-500">
+        <span className="block text-xs text-ink-subtle">
           {[
             q.timeLimitMinutes ? t("count.minutes", { n: q.timeLimitMinutes }) : null,
             q.maxAttempts ? t(q.maxAttempts === 1 ? "quizTable.attempt" : "quizTable.attempts", { n: q.maxAttempts }) : null,
@@ -145,7 +145,7 @@ const makeColumns = (t: Translate): Column<TutorQuizRow>[] => [
       <span className="flex items-center gap-2">
         <span className="tabular-nums">{q.submissionCount}</span>
         {q.pendingCount > 0 && (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">{t("quizTable.toReview", { n: q.pendingCount })}</span>
+          <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-ink">{t("quizTable.toReview", { n: q.pendingCount })}</span>
         )}
       </span>
       ),
@@ -217,7 +217,7 @@ export function QuizTable({
             onChange={(e) => setChapterId(e.target.value)}
             disabled={!course}
             aria-label={t("quizTable.filterChapter")}
-            className={`${controlCls} w-48 disabled:text-zinc-400`}
+            className={`${controlCls} w-48 disabled:text-ink-faint`}
           >
             <option value="">{course ? t("quizTable.allChapters") : t("quizTable.pickCourseFirst")}</option>
             {course?.chapters.map((ch) => (

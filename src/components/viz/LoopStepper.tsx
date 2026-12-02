@@ -84,30 +84,30 @@ export function LoopStepper(props: Props) {
   ];
 
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4">
+    <div className="rounded-lg border border-line bg-surface p-4">
       <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
         <pre className="overflow-x-auto rounded-md bg-zinc-900 py-3 text-xs leading-6">
           {codeLines.map((line, li) => (
             <div
               key={li}
-              className={`px-4 ${li === state.line ? "bg-blue-600/40 text-white" : "text-zinc-300"}`}
+              className={`px-4 ${li === state.line ? "bg-brand/40 text-white" : "text-zinc-300"}`}
             >
               {line}
             </div>
           ))}
         </pre>
         <div className="flex gap-3 sm:flex-col">
-          <div className="rounded-md border border-zinc-200 px-4 py-2 text-center">
-            <p className="text-[10px] uppercase tracking-wide text-zinc-400">i</p>
-            <p className="font-mono text-lg font-semibold text-blue-700">{state.i ?? "—"}</p>
+          <div className="rounded-md border border-line px-4 py-2 text-center">
+            <p className="text-[10px] uppercase tracking-wide text-ink-faint">i</p>
+            <p className="font-mono text-lg font-semibold text-brand-ink">{state.i ?? "—"}</p>
           </div>
-          <div className="rounded-md border border-zinc-200 px-4 py-2 text-center">
-            <p className="text-[10px] uppercase tracking-wide text-zinc-400">total</p>
-            <p className="font-mono text-lg font-semibold text-blue-700">{state.total}</p>
+          <div className="rounded-md border border-line px-4 py-2 text-center">
+            <p className="text-[10px] uppercase tracking-wide text-ink-faint">total</p>
+            <p className="font-mono text-lg font-semibold text-brand-ink">{state.total}</p>
           </div>
         </div>
       </div>
-      <p className="mt-2 min-h-5 text-center text-xs text-zinc-600">{t(state.note.key, state.note.vars)}</p>
+      <p className="mt-2 min-h-5 text-center text-xs text-ink-muted">{t(state.note.key, state.note.vars)}</p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
         <button
           className={vizBtn}
@@ -141,7 +141,7 @@ export function LoopStepper(props: Props) {
         >
           {t("viz.step")}
         </button>
-        <span className="text-xs text-zinc-400">
+        <span className="text-xs text-ink-faint">
           {idx} / {trace.length - 1}
         </span>
       </div>

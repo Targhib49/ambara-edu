@@ -23,9 +23,9 @@ function localDate(instant: Date) {
   return `${p.year}-${String(p.month + 1).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
 }
 
-export default async function TutorSessionsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+export default async function TutorSessionsPage({ searchParams }: { searchParams: Promise<{ tab?: string; new?: string }> }) {
   const tutor = await requireTutor();
-  const { tab: requestedTab } = await searchParams;
+  const { tab: requestedTab, new: newParam } = await searchParams;
   const tab = requestedTab === "availability" ? "availability" : "schedule";
   const t = await getT();
   const language = await getLanguage();
@@ -68,19 +68,20 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
   ).length;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <PageHeader
         crumbs={[{ label: t("nav.home"), href: "/tutor" }, { label: t("tutorSessions.title") }]}
         title={t("tutorSessions.title")}
         meta={
           <>
             {t("tutorSessions.meta", { n: thisWeek })}
-            {needsAction > 0 && <span className="text-amber-700"> · {t("tutorSessions.needAction", { n: needsAction })}</span>}
+            {needsAction > 0 && <span className="text-warning-ink"> · {t("tutorSessions.needAction", { n: needsAction })}</span>}
           </>
         }
         actions={
           students.length > 0 ? (
             <SlideOverButton
+              defaultOpen={newParam === "1"}
               label={t("tutorSessions.schedule")}
               title={t("tutorSessions.scheduleTitle")}
               description={t("tutorSessions.allTimesWib")}
@@ -134,7 +135,7 @@ async function AvailabilityTab({ tutorId }: { tutorId: string }) {
         }))}
       />
       <section className={`${cardCls} p-5`}>
-        <h2 className="text-sm font-semibold text-zinc-900">Calendar subscription</h2>
+        <h2 className="text-sm font-semibold text-ink">Calendar subscription</h2>
         <div className="mt-2">
           <CalendarFeedCard url={feedUrl} />
         </div>

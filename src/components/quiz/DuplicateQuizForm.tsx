@@ -51,9 +51,9 @@ export function DuplicateQuizForm({
       <QuizPlacementFields tree={tree} defaultChapterId={chapterId} defaultLessonId={lessonId} />
 
       <p className={hintCls}>{t("newQuiz.hint")}</p>
-      {state.error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
+      {state.error && <p className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">{state.error}</p>}
 
-      <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+      <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
         {panel && (
           <button type="button" onClick={panel.close} className={btnSecondary}>
             {t("action.cancel")}

@@ -17,7 +17,7 @@ export function LanguageToggle() {
     <div
       role="group"
       aria-label={t("language.switchTo", { language: current === "ID" ? "English" : "Bahasa Indonesia" })}
-      className="inline-flex overflow-hidden rounded-md border border-zinc-300 bg-white"
+      className="inline-flex overflow-hidden rounded-md border border-line-strong bg-surface"
     >
       {LANGUAGES.map((language: Language) => {
         const active = language === current;
@@ -37,7 +37,7 @@ export function LanguageToggle() {
               })
             }
             className={`px-2 py-1 text-xs font-semibold transition-colors ${
-              active ? "bg-slate-900 text-white" : "text-zinc-500 hover:text-zinc-900 disabled:opacity-60"
+              active ? "bg-slate-900 text-white" : "text-ink-subtle hover:text-ink disabled:opacity-60"
             }`}
           >
             {LANGUAGE_LABEL[language]}

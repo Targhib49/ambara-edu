@@ -75,65 +75,65 @@ export function CppEditorBlock({ starterCode, expectedOutput }: { starterCode: s
   const matches = result !== null && result.compiled && hasTarget && normalizeOutput(result.stdout) === normalizeOutput(expectedOutput!);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-zinc-300 bg-white">
+    <div className="overflow-hidden rounded-lg border border-line-strong bg-surface">
       <div ref={hostRef} className="max-h-[28rem] overflow-auto text-sm [&_.cm-editor]:outline-none" />
 
       {showInput && (
-        <div className="border-t border-zinc-200 bg-zinc-50 px-3 py-2">
-          <label className="block text-xs font-medium text-zinc-600">
+        <div className="border-t border-line bg-surface-muted px-3 py-2">
+          <label className="block text-xs font-medium text-ink-muted">
             {t("cpp.inputLabel")}
             <textarea
               value={stdin}
               onChange={(e) => setStdin(e.target.value)}
               rows={2}
               spellCheck={false}
-              className="mt-1 block w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 font-mono text-xs"
+              className="mt-1 block w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 font-mono text-xs"
             />
           </label>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-zinc-200 bg-zinc-50 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface-muted px-3 py-2">
         <button
           onClick={run}
           disabled={running}
-          className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+          className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-50"
         >
           {running ? t("cpp.compiling") : t("scratchpad.run")}
         </button>
         <button
           onClick={reset}
           disabled={running}
-          className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-600 hover:bg-zinc-100 disabled:opacity-50"
+          className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs text-ink-muted hover:bg-surface-sunken disabled:opacity-50"
         >
           {t("scratchpad.reset")}
         </button>
         <button
           onClick={() => setShowInput((v) => !v)}
           aria-expanded={showInput}
-          className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-600 hover:bg-zinc-100"
+          className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs text-ink-muted hover:bg-surface-sunken"
         >
           {t("cpp.inputToggle")}
         </button>
-        <span className="ml-auto text-xs text-zinc-400">{t("cpp.runsOnServer")}</span>
+        <span className="ml-auto text-xs text-ink-faint">{t("cpp.runsOnServer")}</span>
       </div>
 
       {hasTarget && (
-        <div className="border-t border-zinc-200 px-4 py-3">
-          <p className="text-xs font-medium text-zinc-500">{t("cpp.expected")}</p>
-          <pre className="mt-1 whitespace-pre-wrap font-mono text-xs text-zinc-800">{expectedOutput}</pre>
+        <div className="border-t border-line px-4 py-3">
+          <p className="text-xs font-medium text-ink-subtle">{t("cpp.expected")}</p>
+          <pre className="mt-1 whitespace-pre-wrap font-mono text-xs text-ink">{expectedOutput}</pre>
         </div>
       )}
 
       {outcome?.kind === "failed" && (
-        <p role="alert" className="border-t border-zinc-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+        <p role="alert" className="border-t border-line bg-warning-wash px-4 py-3 text-xs text-warning-ink">
           {t(outcome.reason === "cooldown" ? "cpp.cooldown" : "cpp.unavailable")}
         </p>
       )}
 
       {result && (
         <>
-          <pre className="max-h-72 overflow-auto border-t border-zinc-200 bg-zinc-900 px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap">
+          <pre className="max-h-72 overflow-auto border-t border-line bg-zinc-900 px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap">
             {!result.compiled ? (
               <>
                 <span className="font-semibold text-red-300">{t("cpp.compileError")}{"\n"}</span>
@@ -141,7 +141,7 @@ export function CppEditorBlock({ starterCode, expectedOutput }: { starterCode: s
               </>
             ) : (
               <>
-                {result.stdout === "" && result.stderr === "" && <span className="italic text-zinc-500">{t("code.noOutput")}</span>}
+                {result.stdout === "" && result.stderr === "" && <span className="italic text-ink-subtle">{t("code.noOutput")}</span>}
                 <span className="text-zinc-100">{result.stdout}</span>
                 {result.stderr && <span className="text-red-400">{result.stderr}</span>}
                 {result.signal && <span className="text-red-400">{"\n"}{t("cpp.crashed", { signal: result.signal })}</span>}
@@ -154,7 +154,7 @@ export function CppEditorBlock({ starterCode, expectedOutput }: { starterCode: s
             <p
               role="status"
               className={`border-t px-4 py-2.5 text-xs font-medium ${
-                matches ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"
+                matches ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-warning-line bg-warning-wash text-warning-ink"
               }`}
             >
               {t(matches ? "cpp.match" : "cpp.noMatch")}

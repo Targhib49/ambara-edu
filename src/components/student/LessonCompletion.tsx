@@ -39,27 +39,27 @@ export function LessonCompletion({
     });
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 bg-white px-5 py-4">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-5 py-4">
       {complete ? (
         <>
-          <span className="inline-flex items-center gap-2 text-sm font-medium text-green-700">
+          <span className="inline-flex items-center gap-2 text-sm font-medium text-success-ink">
             <CheckCircle /> {t("lesson.completed")}
           </span>
           <button
             onClick={toggle}
             disabled={pending}
-            className="ml-auto text-xs text-zinc-500 hover:text-zinc-800 hover:underline disabled:opacity-50"
+            className="ml-auto text-xs text-ink-subtle hover:text-ink hover:underline disabled:opacity-50"
           >
             {pending ? t("action.saving") : t("lesson.markNotComplete")}
           </button>
         </>
       ) : (
         <>
-          <span className="text-sm text-zinc-600">{t("lesson.finished")}</span>
+          <span className="text-sm text-ink-muted">{t("lesson.finished")}</span>
           <button
             onClick={toggle}
             disabled={pending}
-            className="ml-auto rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+            className="ml-auto rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
           >
             {pending ? t("action.saving") : t("lesson.markComplete")}
           </button>

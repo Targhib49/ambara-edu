@@ -177,13 +177,13 @@ export function PdfFlipViewer({ blockId, fileName }: { blockId: string; fileName
 
   if (error) {
     return (
-      <div className="flex flex-col items-center gap-2 bg-zinc-50 px-4 py-8 text-sm text-zinc-600">
+      <div className="flex flex-col items-center gap-2 bg-surface-muted px-4 py-8 text-sm text-ink-muted">
         <p>{error}</p>
         <a
           href={`/api/files/${blockId}?inline=1`}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-blue-700"
+          className="font-medium text-brand-ink"
         >
           {t("pdf.openTab")}
         </a>
@@ -199,11 +199,11 @@ export function PdfFlipViewer({ blockId, fileName }: { blockId: string; fileName
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       aria-label={fileName}
-      className={`flex flex-col items-center gap-3 px-2 py-3 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:px-4 ${
-        fullscreen ? "fixed inset-0 z-50 h-dvh w-screen justify-center bg-zinc-900 sm:px-8" : "relative bg-zinc-100"
+      className={`flex flex-col items-center gap-3 px-2 py-3 outline-none focus-visible:ring-2 focus-visible:ring-focus sm:px-4 ${
+        fullscreen ? "fixed inset-0 z-50 h-dvh w-screen justify-center bg-zinc-900 sm:px-8" : "relative bg-surface-sunken"
       }`}
     >
-      {!doc && <div className="flex h-64 items-center text-sm text-zinc-500">{t("pdf.loading")}</div>}
+      {!doc && <div className="flex h-64 items-center text-sm text-ink-subtle">{t("pdf.loading")}</div>}
 
       {doc && aspect !== null && (
         <>
@@ -232,11 +232,11 @@ export function PdfFlipViewer({ blockId, fileName }: { blockId: string; fileName
               onClick={goPrev}
               disabled={!canPrev}
               aria-label={t("pdf.previous")}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 font-medium text-ink-soft hover:bg-surface-muted disabled:opacity-40"
             >
               ←
             </button>
-            <span className="min-w-28 text-center tabular-nums text-zinc-600">
+            <span className="min-w-28 text-center tabular-nums text-ink-muted">
               {visible.length > 1
                 ? t("pdf.pagesOf", { a: visible[0], b: visible[1], total: numPages })
                 : t("pdf.pageOf", { n: visible[0], total: numPages })}
@@ -246,7 +246,7 @@ export function PdfFlipViewer({ blockId, fileName }: { blockId: string; fileName
               onClick={goNext}
               disabled={!canNext}
               aria-label={t("pdf.next")}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 font-medium text-ink-soft hover:bg-surface-muted disabled:opacity-40"
             >
               →
             </button>
@@ -255,7 +255,7 @@ export function PdfFlipViewer({ blockId, fileName }: { blockId: string; fileName
             <button
               type="button"
               onClick={() => setZoomed((z) => !z)}
-              className="ml-1 hidden rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 sm:inline-block"
+              className="ml-1 hidden rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs font-medium text-ink-muted hover:bg-surface-muted sm:inline-block"
             >
               {zoomed ? t("pdf.fitPage") : t("pdf.fitWidth")}
             </button>
@@ -264,12 +264,12 @@ export function PdfFlipViewer({ blockId, fileName }: { blockId: string; fileName
               onClick={() => setFullscreen((f) => !f)}
               title={t(fullscreen ? "pdf.exitFullscreen" : "pdf.fullscreen")}
               aria-label={t(fullscreen ? "pdf.exitFullscreen" : "pdf.fullscreen")}
-              className="rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+              className="rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs font-medium text-ink-muted hover:bg-surface-muted"
             >
               {fullscreen ? "\u2715" : "\u26f6"}
             </button>
           </div>
-          <p className="hidden text-[11px] text-zinc-400 sm:block print:hidden">{t(isSlides ? "pdf.hintSlides" : "pdf.hintBook")}</p>
+          <p className="hidden text-[11px] text-ink-faint sm:block print:hidden">{t(isSlides ? "pdf.hintSlides" : "pdf.hintBook")}</p>
         </>
       )}
     </div>
@@ -354,7 +354,7 @@ function PageCanvas({
       <canvas
         ref={canvasRef}
         style={{ width: width ? `${width}px` : "100%", aspectRatio: String(aspect) }}
-        className="max-w-full rounded bg-white shadow-md"
+        className="max-w-full rounded bg-surface shadow-md"
       />
     </div>
   );

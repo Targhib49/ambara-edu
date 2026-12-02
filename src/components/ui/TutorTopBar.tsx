@@ -9,11 +9,11 @@ import { useT } from "@/lib/i18n/client";
 export function TutorTopBar({ userName, email }: { userName: string; email: string }) {
   const t = useT();
   return (
-    <header className="flex h-14 shrink-0 items-center gap-4 border-b border-zinc-200 bg-white px-4 sm:px-6">
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-surface px-3 sm:px-6 lg:border-b-0 lg:bg-transparent">
       <button
         onClick={() => mobileNav.setOpen(true)}
         aria-label={t("nav.openMenu")}
-        className="text-zinc-500 hover:text-zinc-800 lg:hidden"
+        className="text-ink-subtle hover:text-ink lg:hidden"
       >
         <MenuIcon className="h-6 w-6" />
       </button>

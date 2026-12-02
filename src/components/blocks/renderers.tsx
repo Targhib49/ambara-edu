@@ -19,7 +19,7 @@ import { PdfFlipViewer } from "./PdfFlipViewer";
 
 function MarkdownRenderer({ markdown }: { markdown: string }) {
   return (
-    <div className="prose prose-zinc max-w-none prose-code:rounded prose-code:bg-zinc-100 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-[0.85em] prose-code:before:content-none prose-code:after:content-none [&_pre_code]:bg-transparent [&_pre_code]:p-0">
+    <div className="prose prose-zinc max-w-none prose-code:rounded prose-code:bg-surface-sunken prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-[0.85em] prose-code:before:content-none prose-code:after:content-none [&_pre_code]:bg-transparent [&_pre_code]:p-0">
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
         {markdown}
       </ReactMarkdown>
@@ -33,7 +33,7 @@ function EquationRenderer({ latex, display }: { latex: string; display: boolean 
     html = katex.renderToString(latex, { displayMode: display, throwOnError: true });
   } catch {
     return (
-      <p className="rounded bg-red-50 px-3 py-2 font-mono text-sm text-red-700">
+      <p className="rounded bg-danger-wash px-3 py-2 font-mono text-sm text-danger-ink">
         Invalid LaTeX: {latex}
       </p>
     );
@@ -64,7 +64,7 @@ function formatBytes(bytes: number) {
 }
 
 const fileBtn =
-  "items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-sm hover:bg-zinc-100";
+  "items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft shadow-sm hover:bg-surface-sunken";
 
 /** Compact download row — the shape used for anything we don't preview in place. */
 async function FileDownloadRow({
@@ -80,18 +80,18 @@ async function FileDownloadRow({
   return (
     <a
       href={`/api/files/${blockId}`}
-      className="group flex items-center gap-3 rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm transition hover:border-blue-300 hover:bg-zinc-50"
+      className="group flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 shadow-sm transition hover:border-blue-300 hover:bg-surface-muted"
       target="_blank"
       rel="noopener noreferrer"
     >
       <span aria-hidden className="text-lg">📎</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-zinc-900 group-hover:text-blue-700">
+        <span className="block truncate text-sm font-medium text-ink group-hover:text-brand-ink">
           {fileName}
         </span>
-        <span className="block text-xs text-zinc-500">{formatBytes(sizeBytes)}</span>
+        <span className="block text-xs text-ink-subtle">{formatBytes(sizeBytes)}</span>
       </span>
-      <span className="shrink-0 text-xs font-medium text-blue-700">{t("file.download")}</span>
+      <span className="shrink-0 text-xs font-medium text-brand-ink">{t("file.download")}</span>
     </a>
   );
 }
@@ -112,12 +112,12 @@ function PdfViewer({
   sizeBytes: number;
 }) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
-      <figcaption className="flex flex-wrap items-center gap-2 border-b border-zinc-100 px-4 py-2.5">
+    <figure className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+      <figcaption className="flex flex-wrap items-center gap-2 border-b border-line-soft px-4 py-2.5">
         <span aria-hidden>📄</span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-zinc-900">{fileName}</span>
-          <span className="block text-xs whitespace-nowrap text-zinc-500">
+          <span className="block truncate text-sm font-medium text-ink">{fileName}</span>
+          <span className="block text-xs whitespace-nowrap text-ink-subtle">
             PDF · {formatBytes(sizeBytes)}
           </span>
         </span>
@@ -155,13 +155,13 @@ function ImagePreview({
   sizeBytes: number;
 }) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+    <figure className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
       {/* Signed, short-lived storage URL behind a redirect — not a static asset
           next/image can optimize, so a plain img is the right call here. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/api/files/${blockId}?inline=1`} alt={fileName} className="max-h-[70vh] w-full bg-zinc-50 object-contain" />
-      <figcaption className="flex flex-wrap items-center gap-2 border-t border-zinc-100 px-4 py-2.5">
-        <span className="min-w-0 flex-1 truncate text-xs text-zinc-500">
+      <img src={`/api/files/${blockId}?inline=1`} alt={fileName} className="max-h-[70vh] w-full bg-surface-muted object-contain" />
+      <figcaption className="flex flex-wrap items-center gap-2 border-t border-line-soft px-4 py-2.5">
+        <span className="min-w-0 flex-1 truncate text-xs text-ink-subtle">
           {fileName} · {formatBytes(sizeBytes)}
         </span>
         <a
@@ -197,14 +197,14 @@ async function VideoEmbedRenderer({ url, caption }: { url: string; caption: stri
   const video = url ? parseVideoUrl(url) : null;
   if (!video) {
     return (
-      <p className="rounded-lg border border-dashed border-zinc-300 px-4 py-6 text-center text-sm text-zinc-500">
+      <p className="rounded-lg border border-dashed border-line-strong px-4 py-6 text-center text-sm text-ink-subtle">
         {url ? t("video.unrecognised") : t("video.none")}
       </p>
     );
   }
   return (
     <figure className="space-y-2">
-      <div className="relative aspect-video overflow-hidden rounded-xl border border-zinc-200 bg-black shadow-sm">
+      <div className="relative aspect-video overflow-hidden rounded-xl border border-line bg-black shadow-sm">
         <iframe
           src={video.embedUrl}
           title={caption || t("video.iframeTitle")}
@@ -215,7 +215,7 @@ async function VideoEmbedRenderer({ url, caption }: { url: string; caption: stri
           className="absolute inset-0 h-full w-full"
         />
       </div>
-      {caption && <figcaption className="text-sm text-zinc-500">{caption}</figcaption>}
+      {caption && <figcaption className="text-sm text-ink-subtle">{caption}</figcaption>}
     </figure>
   );
 }
@@ -251,7 +251,7 @@ export async function BlockRenderer({
     parsed = toAnyBlock(block);
   } catch {
     return (
-      <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">{(await getT())("block.invalid")}</p>
+      <p className="rounded bg-warning-wash px-3 py-2 text-sm text-warning-ink">{(await getT())("block.invalid")}</p>
     );
   }
 

@@ -120,7 +120,8 @@ pre.shiki {
  * canvas, a brighter blue and rounder cards. Scoped to the student shell so the
  * tutor side keeps its denser look.
  */
-.student-theme {
+.student-theme,
+.tutor-theme {
   --color-brand: #2a5cf0;
   --color-brand-hover: #1f4fdc;
   --color-brand-ink: #1d4fd8;
@@ -139,4 +140,10 @@ pre.shiki {
   --color-ink-subtle: #5a6478;
   --radius-control: 0.75rem;
   --radius-card: 1.5rem;
+}
+
+/* The tutor side shares the palette but stays a little tighter: denser screens. */
+.tutor-theme {
+  --radius-card: 1.125rem;
+  --radius-control: 0.625rem;
 }

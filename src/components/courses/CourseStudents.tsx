@@ -37,8 +37,8 @@ export function CourseStudentsTable({ courseId, students }: { courseId: string; 
             {initialsFor(s.name)}
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-medium text-zinc-900">{s.name}</span>
-            <span className="block truncate text-xs text-zinc-500">{s.email}</span>
+            <span className="block truncate font-medium text-ink">{s.name}</span>
+            <span className="block truncate text-xs text-ink-subtle">{s.email}</span>
           </span>
         </div>
       ),
@@ -52,10 +52,10 @@ export function CourseStudentsTable({ courseId, students }: { courseId: string; 
       className: "min-w-[200px]",
       cell: (s) => (
         <div className="flex items-center gap-3">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100">
-            <div className="h-full rounded-full bg-blue-600" style={{ width: `${s.pct}%` }} />
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunken">
+            <div className="h-full rounded-full bg-brand" style={{ width: `${s.pct}%` }} />
           </div>
-          <span className="w-20 shrink-0 text-right text-xs tabular-nums text-zinc-500">
+          <span className="w-20 shrink-0 text-right text-xs tabular-nums text-ink-subtle">
             {s.completed}/{s.total} · {s.pct}%
           </span>
         </div>
@@ -75,7 +75,7 @@ export function CourseStudentsTable({ courseId, students }: { courseId: string; 
               startTransition(() => setEnrollment(courseId, s.id, false));
             }
           }}
-          className={`${btnSmall} text-red-600`}
+          className={`${btnSmall} text-danger`}
         >
           {pending && removingId === s.id ? t("action.removing") : t("action.remove")}
         </button>
@@ -112,7 +112,7 @@ export function EnrollStudentsForm({ courseId, students }: { courseId: string; s
     return needle ? students.filter((s) => `${s.label} ${s.hint ?? ""}`.toLowerCase().includes(needle)) : students;
   }, [students, q]);
 
-  if (students.length === 0) return <p className="text-sm text-zinc-500">{t("courseStudents.allEnrolled")}</p>;
+  if (students.length === 0) return <p className="text-sm text-ink-subtle">{t("courseStudents.allEnrolled")}</p>;
 
   const toggle = (id: string) =>
     setPicked((prev) => {
@@ -125,22 +125,22 @@ export function EnrollStudentsForm({ courseId, students }: { courseId: string; s
   return (
     <div className="space-y-4">
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("courseStudents.searchPlaceholder")} className={inputCls} aria-label={t("courseStudents.searchAria")} />
-      <ul className="max-h-[50vh] divide-y divide-zinc-100 overflow-y-auto rounded-md border border-zinc-200">
-        {matches.length === 0 && <li className="px-3 py-3 text-sm text-zinc-500">{t("courseStudents.noMatches")}</li>}
+      <ul className="max-h-[50vh] divide-y divide-line-soft overflow-y-auto rounded-md border border-line">
+        {matches.length === 0 && <li className="px-3 py-3 text-sm text-ink-subtle">{t("courseStudents.noMatches")}</li>}
         {matches.map((s) => (
           <li key={s.value}>
-            <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-zinc-50">
-              <input type="checkbox" checked={picked.has(s.value)} onChange={() => toggle(s.value)} className="h-4 w-4 rounded border-zinc-300" />
+            <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-surface-muted">
+              <input type="checkbox" checked={picked.has(s.value)} onChange={() => toggle(s.value)} className="h-4 w-4 rounded border-line-strong" />
               <span className="min-w-0">
-                <span className="block truncate text-sm font-medium text-zinc-900">{s.label}</span>
-                {s.hint && <span className="block truncate text-xs text-zinc-500">{s.hint}</span>}
+                <span className="block truncate text-sm font-medium text-ink">{s.label}</span>
+                {s.hint && <span className="block truncate text-xs text-ink-subtle">{s.hint}</span>}
               </span>
             </label>
           </li>
         ))}
       </ul>
-      {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      <div className="flex items-center justify-end gap-2 border-t border-zinc-100 pt-4">
+      {error && <p className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">{error}</p>}
+      <div className="flex items-center justify-end gap-2 border-t border-line-soft pt-4">
         {panel && (
           <button type="button" onClick={panel.close} className={btnSecondary}>
             Cancel

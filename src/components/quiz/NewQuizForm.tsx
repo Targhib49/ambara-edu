@@ -20,15 +20,18 @@ export function NewQuizForm({
   defaultCourseId,
   defaultChapterId,
   defaultLessonId,
+  defaultStyle = "CLASSIC",
 }: {
   tree: PlacementCourse[];
   defaultCourseId?: string;
   defaultChapterId?: string;
   defaultLessonId?: string;
+  /** Which style the picker starts on, e.g. the after-lesson slot being filled. */
+  defaultStyle?: QuizStyle;
 }) {
   const t = useT();
   const panel = useSlideOver();
-  const [style, setStyle] = useState<QuizStyle>("CLASSIC");
+  const [style, setStyle] = useState<QuizStyle>(defaultStyle);
   const [state, formAction, pending] = useActionState<CreateQuizState, FormData>(createQuiz, {});
 
   return (
@@ -45,9 +48,9 @@ export function NewQuizForm({
       <QuizStyleField value={style} onChange={setStyle} />
 
       <p className={hintCls}>{t("newQuiz.hint")}</p>
-      {state.error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
+      {state.error && <p className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">{state.error}</p>}
 
-      <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+      <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
         {panel && (
           <button type="button" onClick={panel.close} className={btnSecondary}>
             {t("action.cancel")}

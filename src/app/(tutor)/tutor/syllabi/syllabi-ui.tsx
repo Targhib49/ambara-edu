@@ -24,7 +24,7 @@ import type { CourseStatus, SyllabusAccess } from "@/generated/prisma/enums";
 const empty = {} as SyllabusResult;
 
 function Problem({ state }: { state: SyllabusResult }) {
-  return state.error ? <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p> : null;
+  return state.error ? <p className="rounded-md bg-danger-wash px-3 py-2 text-sm text-danger-ink">{state.error}</p> : null;
 }
 
 /** Creating one: a name is enough, the rest is set on its own page. */
@@ -99,12 +99,12 @@ export function SyllabusSettingsForm({
           {(["OPEN", "REQUEST"] as SyllabusAccess[]).map((option) => (
             <label
               key={option}
-              className={`flex cursor-pointer gap-2 rounded-md border p-2.5 ${chosen === option ? "border-blue-400 bg-blue-50/50" : "border-zinc-200"}`}
+              className={`flex cursor-pointer gap-2 rounded-md border p-2.5 ${chosen === option ? "border-focus bg-brand-soft/50" : "border-line"}`}
             >
               <input type="radio" name="access" value={option} checked={chosen === option} onChange={() => setChosen(option)} className="mt-0.5" />
               <span className="min-w-0">
-                <span className="block text-sm font-medium text-zinc-900">{t(`syllabus.access.${option}` as never)}</span>
-                <span className="block text-xs text-zinc-500">{t(`syllabus.access.${option}.hint` as never)}</span>
+                <span className="block text-sm font-medium text-ink">{t(`syllabus.access.${option}` as never)}</span>
+                <span className="block text-xs text-ink-subtle">{t(`syllabus.access.${option}.hint` as never)}</span>
               </span>
             </label>
           ))}
@@ -189,26 +189,26 @@ export function SyllabusCourseRow({
   };
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3">
-      <span className="w-5 shrink-0 text-right text-xs tabular-nums text-zinc-400">{index + 1}</span>
+      <span className="w-5 shrink-0 text-right text-xs tabular-nums text-ink-faint">{index + 1}</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-zinc-900">{title}</span>
-        <span className="block text-xs text-zinc-500">{index === 0 ? t("syllabus.first") : t("syllabus.passScoreShort", { n: passScore })}</span>
+        <span className="block truncate text-sm font-medium text-ink">{title}</span>
+        <span className="block text-xs text-ink-subtle">{index === 0 ? t("syllabus.first") : t("syllabus.passScoreShort", { n: passScore })}</span>
       </span>
 
       <form action={action} className="flex items-center gap-2">
         <input type="hidden" name="id" value={id} />
-        <label className="flex items-center gap-1.5 text-xs text-zinc-600">
+        <label className="flex items-center gap-1.5 text-xs text-ink-muted">
           <input
             name="passScore"
             defaultValue={passScore}
             inputMode="numeric"
             aria-label={t("syllabus.passScore")}
-            className="w-14 rounded border border-zinc-300 px-2 py-1 text-sm"
+            className="w-14 rounded border border-line-strong px-2 py-1 text-sm"
           />
           %
         </label>
         {index > 0 && (
-          <label className="flex items-center gap-1.5 text-xs text-zinc-600" title={t("syllabus.requiresPrevious")}>
+          <label className="flex items-center gap-1.5 text-xs text-ink-muted" title={t("syllabus.requiresPrevious")}>
             <input type="checkbox" name="requiresPrevious" defaultChecked={requiresPrevious} />
             🔒
           </label>
@@ -219,10 +219,10 @@ export function SyllabusCourseRow({
       </form>
 
       <div className="flex items-center gap-1">
-        <button type="button" disabled={pending || index === 0} onClick={() => move("up")} aria-label="↑" className="rounded px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 disabled:opacity-30">
+        <button type="button" disabled={pending || index === 0} onClick={() => move("up")} aria-label="↑" className="rounded px-1.5 py-1 text-xs text-ink-subtle hover:bg-surface-sunken disabled:opacity-30">
           ↑
         </button>
-        <button type="button" disabled={pending || index === count - 1} onClick={() => move("down")} aria-label="↓" className="rounded px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 disabled:opacity-30">
+        <button type="button" disabled={pending || index === count - 1} onClick={() => move("down")} aria-label="↓" className="rounded px-1.5 py-1 text-xs text-ink-subtle hover:bg-surface-sunken disabled:opacity-30">
           ↓
         </button>
         <button
@@ -230,12 +230,12 @@ export function SyllabusCourseRow({
           disabled={pending}
           onClick={() => confirm(t("quizDetail.deleteConfirm", { title })) && removeSyllabusCourse(id)}
           aria-label={t("action.delete")}
-          className="rounded px-1.5 py-1 text-xs text-zinc-400 hover:text-red-600 disabled:opacity-30"
+          className="rounded px-1.5 py-1 text-xs text-ink-faint hover:text-danger disabled:opacity-30"
         >
           ✕
         </button>
       </div>
-      {state.error && <p className="w-full text-xs text-red-700">{state.error}</p>}
+      {state.error && <p className="w-full text-xs text-danger-ink">{state.error}</p>}
     </li>
   );
 }
@@ -263,14 +263,14 @@ export function RequestRow({
   return (
     <li className="space-y-2 px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm text-zinc-900">
+        <p className="text-sm text-ink">
           <span className="font-medium">{studentName}</span> · {syllabusTitle}
         </p>
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-ink-subtle">
           {createdLabel} · {price > 0 ? formatIDR(price) : t("syllabus.free")}
         </p>
       </div>
-      {message && <p className="rounded-md bg-zinc-50 px-3 py-2 text-sm text-zinc-600">{message}</p>}
+      {message && <p className="rounded-md bg-surface-muted px-3 py-2 text-sm text-ink-muted">{message}</p>}
       <input
         value={reply}
         onChange={(e) => setReply(e.target.value)}

@@ -32,9 +32,9 @@ type Panel =
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
 const proseCls =
-  "prose prose-sm prose-zinc max-w-none text-zinc-700 prose-code:rounded prose-code:bg-zinc-100 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-[0.8em] prose-code:before:content-none prose-code:after:content-none prose-pre:bg-zinc-900 prose-pre:text-xs [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-zinc-100";
+  "prose prose-sm prose-zinc max-w-none text-ink-soft prose-code:rounded prose-code:bg-surface-sunken prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-[0.8em] prose-code:before:content-none prose-code:after:content-none prose-pre:bg-zinc-900 prose-pre:text-xs [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-zinc-100";
 
-const btn = "rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-600 hover:bg-zinc-100 disabled:opacity-50";
+const btn = "rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs text-ink-muted hover:bg-surface-sunken disabled:opacity-50";
 
 const AUTOSAVE_MS = 2500;
 
@@ -206,7 +206,7 @@ export function GuidedCodeBlock({
 
   return (
     <div
-      className="overflow-hidden rounded-xl border border-blue-200 bg-white shadow-sm"
+      className="overflow-hidden rounded-xl border border-brand-line bg-surface shadow-sm"
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
           e.preventDefault();
@@ -215,33 +215,33 @@ export function GuidedCodeBlock({
       }}
     >
       {/* Header: what this is and how far along. */}
-      <div className="space-y-2 border-b border-blue-100 bg-blue-50/60 px-4 py-3">
+      <div className="space-y-2 border-b border-blue-100 bg-brand-soft/60 px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white">{t("guided.badge")}</span>
-          <span className="ml-auto text-xs tabular-nums text-zinc-500">{t("guided.progress", { n: passed, total })}</span>
+          <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-white">{t("guided.badge")}</span>
+          <span className="ml-auto text-xs tabular-nums text-ink-subtle">{t("guided.progress", { n: passed, total })}</span>
         </div>
-        <h3 className="text-base font-semibold text-zinc-900">{data.title}</h3>
+        <h3 className="text-base font-semibold text-ink">{data.title}</h3>
         <div className="flex gap-1" aria-hidden>
           {data.steps.map((_, i) => (
-            <span key={i} className={`h-1.5 flex-1 rounded-full ${i < passed ? "bg-emerald-500" : i === passed ? "bg-blue-500" : "bg-zinc-200"}`} />
+            <span key={i} className={`h-1.5 flex-1 rounded-full ${i < passed ? "bg-emerald-500" : i === passed ? "bg-brand-hover" : "bg-zinc-200"}`} />
           ))}
         </div>
       </div>
 
       {data.intro && (
-        <div className={`border-b border-zinc-100 px-4 py-3 ${proseCls}`}>
+        <div className={`border-b border-line-soft px-4 py-3 ${proseCls}`}>
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{data.intro}</ReactMarkdown>
         </div>
       )}
 
       {/* The steps: done ones reopen to reread, the current one is open, later ones show their titles. */}
-      <ol ref={stepsRef} className="max-h-[32rem] divide-y divide-zinc-100 overflow-y-auto">
+      <ol ref={stepsRef} className="max-h-[32rem] divide-y divide-line-soft overflow-y-auto">
         {data.steps.map((step, i) => {
           const done = i < passed;
           const isCurrent = i === passed;
           const open = isCurrent || openDone === i;
           return (
-            <li key={i} data-current={isCurrent || undefined} className={isCurrent ? "bg-white" : "bg-zinc-50/50"}>
+            <li key={i} data-current={isCurrent || undefined} className={isCurrent ? "bg-surface" : "bg-surface-muted/50"}>
               <button
                 type="button"
                 disabled={!done}
@@ -251,15 +251,15 @@ export function GuidedCodeBlock({
               >
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
-                    done ? "bg-emerald-500 text-white" : isCurrent ? "bg-blue-600 text-white" : "bg-zinc-200 text-zinc-500"
+                    done ? "bg-emerald-500 text-white" : isCurrent ? "bg-brand text-white" : "bg-zinc-200 text-ink-subtle"
                   }`}
                 >
                   {done ? "✓" : i + 1}
                 </span>
-                <span className={`min-w-0 flex-1 text-sm ${isCurrent ? "font-semibold text-zinc-900" : done ? "text-zinc-700" : "text-zinc-400"}`}>
+                <span className={`min-w-0 flex-1 text-sm ${isCurrent ? "font-semibold text-ink" : done ? "text-ink-soft" : "text-ink-faint"}`}>
                   {step.title}
                 </span>
-                {done && <span className="text-xs text-zinc-400">{open ? "▴" : "▾"}</span>}
+                {done && <span className="text-xs text-ink-faint">{open ? "▴" : "▾"}</span>}
               </button>
               {open && (
                 <div className="space-y-3 px-4 pb-4 pl-11">
@@ -267,12 +267,12 @@ export function GuidedCodeBlock({
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{step.instructions}</ReactMarkdown>
                   </div>
                   {step.stdin && (
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-ink-subtle">
                       {t("guided.useInput", { input: step.stdin.trim().split("\n").join(" ⏎ ") })}
                     </p>
                   )}
                   <div>
-                    <p className="text-xs font-medium text-zinc-500">{t("cpp.expected")}</p>
+                    <p className="text-xs font-medium text-ink-subtle">{t("cpp.expected")}</p>
                     <pre className="mt-1 overflow-x-auto rounded-md bg-zinc-900 px-3 py-2 font-mono text-xs leading-relaxed text-zinc-100">
                       {step.expectedOutput || t("project.noOutput")}
                     </pre>
@@ -280,12 +280,12 @@ export function GuidedCodeBlock({
                   {isCurrent && step.hints.length > 0 && (
                     <div className="space-y-1.5">
                       {step.hints.slice(0, hintsShown).map((hint, h) => (
-                        <div key={h} className={`rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900 ${proseCls} prose-p:my-0`}>
+                        <div key={h} className={`rounded-md bg-warning-wash px-3 py-2 text-xs text-warning-ink ${proseCls} prose-p:my-0`}>
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>{`**${t("project.hintN", { n: h + 1 })}** ${hint}`}</ReactMarkdown>
                         </div>
                       ))}
                       {hintsShown < step.hints.length && (
-                        <button type="button" onClick={() => setHintsShown(hintsShown + 1)} className="text-xs font-medium text-amber-700 hover:underline">
+                        <button type="button" onClick={() => setHintsShown(hintsShown + 1)} className="text-xs font-medium text-warning-ink hover:underline">
                           💡 {hintsShown === 0 ? t("guided.showHint") : t("project.nextHint")}
                         </button>
                       )}
@@ -305,9 +305,9 @@ export function GuidedCodeBlock({
       )}
 
       {/* The one file. */}
-      <div className="border-t border-zinc-200">
-        <div className="flex items-center gap-2 border-b border-zinc-100 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-500">
-          <span className="font-mono text-zinc-700">{fileName}</span>
+      <div className="border-t border-line">
+        <div className="flex items-center gap-2 border-b border-line-soft bg-surface-muted px-3 py-1.5 text-xs text-ink-subtle">
+          <span className="font-mono text-ink-soft">{fileName}</span>
           <span className="ml-auto">
             {preview ? t("guided.previewNote") : t(`project.save.${saveState}`)}
           </span>
@@ -316,27 +316,27 @@ export function GuidedCodeBlock({
       </div>
 
       {showInput && (
-        <div className="border-t border-zinc-200 bg-zinc-50 px-3 py-2">
-          <label className="block text-xs font-medium text-zinc-600">
+        <div className="border-t border-line bg-surface-muted px-3 py-2">
+          <label className="block text-xs font-medium text-ink-muted">
             {t(isPython ? "guided.inputLabelPy" : "cpp.inputLabel")}
             <textarea
               value={stdin}
               onChange={(e) => setStdin(e.target.value)}
               rows={2}
               spellCheck={false}
-              className="mt-1 block w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 font-mono text-xs"
+              className="mt-1 block w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 font-mono text-xs"
             />
           </label>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-zinc-200 bg-zinc-50 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface-muted px-3 py-2">
         {!finished && (
           <button
             onClick={check}
             disabled={busy !== null}
             title={t(isPython ? "guided.checkTitlePy" : "guided.checkTitle")}
-            className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+            className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-50"
           >
             {busy === "check" ? t("project.checking") : t("guided.check")}
           </button>
@@ -350,7 +350,7 @@ export function GuidedCodeBlock({
         <button onClick={() => setShowInput((v) => !v)} aria-expanded={showInput} className={btn}>
           {t("cpp.inputToggle")}
         </button>
-        <span className="ml-auto text-xs text-zinc-400">{t(isPython ? "guided.runsInBrowser" : "cpp.runsOnServer")}</span>
+        <span className="ml-auto text-xs text-ink-faint">{t(isPython ? "guided.runsInBrowser" : "cpp.runsOnServer")}</span>
       </div>
 
       {panel && <ResultPanel panel={panel} />}
@@ -362,7 +362,7 @@ function ResultPanel({ panel }: { panel: Panel }) {
   const t = useT();
   if (panel.kind === "failed") {
     return (
-      <p role="alert" className="border-t border-zinc-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+      <p role="alert" className="border-t border-line bg-warning-wash px-4 py-3 text-xs text-warning-ink">
         {panel.reason === "timeout" ? panel.message : t(panel.reason === "cooldown" ? "cpp.cooldown" : "cpp.unavailable")}
       </p>
     );
@@ -379,7 +379,7 @@ function ResultPanel({ panel }: { panel: Panel }) {
   // A failed check: say why, most useful first.
   const { result } = panel;
   return (
-    <div role="alert" className="border-t border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
+    <div role="alert" className="border-t border-danger-line bg-danger-wash px-4 py-3 text-xs text-red-800">
       <p className="font-semibold">{t("project.checkFailed")}</p>
       <div className="mt-2">
         {!result.compiled ? (
@@ -415,7 +415,7 @@ function ResultPanel({ panel }: { panel: Panel }) {
 function RunOutput({ result }: { result: RunResult }) {
   const t = useT();
   return (
-    <pre className="max-h-72 overflow-auto border-t border-zinc-200 bg-zinc-900 px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap">
+    <pre className="max-h-72 overflow-auto border-t border-line bg-zinc-900 px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap">
       {!result.compiled ? (
         <>
           <span className="font-semibold text-red-300">
@@ -426,7 +426,7 @@ function RunOutput({ result }: { result: RunResult }) {
         </>
       ) : (
         <>
-          {result.stdout === "" && result.stderr === "" && !result.error && <span className="italic text-zinc-500">{t("code.noOutput")}</span>}
+          {result.stdout === "" && result.stderr === "" && !result.error && <span className="italic text-ink-subtle">{t("code.noOutput")}</span>}
           <span className="text-zinc-100">{result.stdout}</span>
           {result.stderr && <span className="text-red-400">{result.stderr}</span>}
           {result.error && (

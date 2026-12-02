@@ -27,6 +27,9 @@ export type CatalogCourse = {
   students: number;
   updatedAt: string;
   updatedLabel: string;
+  /** Lessons missing one of the after-lesson pair; drives the card's note. */
+  missingWarmup: number;
+  missingCheck: number;
 };
 
 type StatusTab = "active" | "PUBLISHED" | "DRAFT" | "ARCHIVED";
@@ -55,7 +58,7 @@ function StatusPill({ status, tr }: { status: CourseStatus; tr: Translate }) {
   return (
     <span
       className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-        status === "DRAFT" ? "bg-amber-100 text-amber-800" : "bg-zinc-200 text-zinc-700"
+        status === "DRAFT" ? "bg-warning-soft text-warning-ink" : "bg-zinc-200 text-ink-soft"
       }`}
     >
       {status === "DRAFT" ? tr("status.draft") : tr("status.archived")}
@@ -88,10 +91,10 @@ const makeListColumns = (tr: Translate): Column<CatalogCourse>[] => [
         <Cover course={c} className="h-10 w-16 shrink-0 rounded-md" />
         <span className="min-w-0">
           <span className="flex items-center gap-2">
-            <span className="truncate font-medium text-zinc-900">{c.title}</span>
+            <span className="truncate font-medium text-ink">{c.title}</span>
             <StatusPill status={c.status} tr={tr} />
           </span>
-          <span className="block truncate text-xs text-zinc-500">{facetsOf(c) || tr("tutorCourses.noSubject")}</span>
+          <span className="block truncate text-xs text-ink-subtle">{facetsOf(c) || tr("tutorCourses.noSubject")}</span>
         </span>
       </div>
     ),
@@ -161,7 +164,7 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
       value={value}
       onChange={(e) => reset(set)(e.target.value)}
       aria-label={label}
-      className={`${controlCls} min-w-[9rem] ${value ? "border-blue-400 bg-blue-50/50 text-blue-900" : ""}`}
+      className={`${controlCls} min-w-[9rem] ${value ? "border-focus bg-brand-soft/50 text-blue-900" : ""}`}
     >
       <option value="">{tr("tutorCourses.filter.any", { facet: label })}</option>
       {options.map((o) => (
@@ -182,11 +185,11 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
             onClick={() => reset(setTab)(t.key)}
             aria-pressed={tab === t.key}
             className={`h-9 rounded-md px-3.5 text-[13px] font-medium ${
-              tab === t.key ? "bg-slate-900 text-white" : "border border-zinc-200 bg-white text-zinc-600 hover:text-zinc-900"
+              tab === t.key ? "bg-slate-900 text-white" : "border border-line bg-surface text-ink-muted hover:text-ink"
             }`}
           >
             {tr(t.labelKey)}
-            <span className={`ml-1.5 tabular-nums ${tab === t.key ? "text-white/60" : "text-zinc-400"}`}>{counts[t.key]}</span>
+            <span className={`ml-1.5 tabular-nums ${tab === t.key ? "text-white/60" : "text-ink-faint"}`}>{counts[t.key]}</span>
           </button>
         ))}
       </div>
@@ -195,7 +198,7 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
           shrinks to an icon. */}
       <div className={`${cardCls} flex flex-col gap-3 p-3 xl:flex-row xl:items-center`}>
         <div className="relative min-w-0 flex-1 xl:min-w-[18rem]">
-          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
           <input
             type="search"
             value={q}
@@ -213,7 +216,7 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
             <option value="title">{tr("tutorCourses.sort.title")}</option>
             <option value="students">{tr("tutorCourses.sort.students")}</option>
           </select>
-          <div className="flex rounded-md border border-zinc-300 bg-white p-0.5">
+          <div className="flex rounded-md border border-line-strong bg-surface p-0.5">
             {(
               [
                 ["grid", GridIcon, tr("tutorCourses.gridView")],
@@ -225,7 +228,7 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
                 onClick={() => setView(key)}
                 aria-label={label}
                 aria-pressed={view === key}
-                className={`grid h-8 w-8 place-items-center rounded ${view === key ? "bg-slate-900 text-white" : "text-zinc-500 hover:text-zinc-800"}`}
+                className={`grid h-8 w-8 place-items-center rounded ${view === key ? "bg-slate-900 text-white" : "text-ink-subtle hover:text-ink"}`}
               >
                 <Icon className="h-4 w-4" />
               </button>
@@ -235,7 +238,7 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
       </div>
 
       {filtersOn && (
-        <div className="flex items-center gap-3 text-sm text-zinc-500">
+        <div className="flex items-center gap-3 text-sm text-ink-subtle">
           {tr("tutorCourses.matches", { n: visible.length })}
           <button
             onClick={() => {
@@ -245,7 +248,7 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
               setLevel("");
               setPage(1);
             }}
-            className="font-medium text-blue-700 hover:underline"
+            className="font-medium text-brand-ink hover:underline"
           >
             {tr("tutorCourses.clearFilters")}
           </button>
@@ -265,8 +268,8 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
         />
       ) : visible.length === 0 ? (
         <div className={`${cardCls} px-5 py-14 text-center`}>
-          <p className="text-sm font-medium text-zinc-700">{tr("tutorCourses.empty")}</p>
-          <p className="mt-1 text-sm text-zinc-500">{filtersOn ? tr("tutorCourses.emptyFiltered") : tr("tutorCourses.emptyHint")}</p>
+          <p className="text-sm font-medium text-ink-soft">{tr("tutorCourses.empty")}</p>
+          <p className="mt-1 text-sm text-ink-subtle">{filtersOn ? tr("tutorCourses.emptyFiltered") : tr("tutorCourses.emptyHint")}</p>
         </div>
       ) : (
         <>
@@ -275,7 +278,7 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
               <li key={c.id}>
                 <Link
                   href={`/tutor/courses/${c.id}`}
-                  className={`${cardCls} group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md`}
+                  className={`${cardCls} group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-brand-line hover:shadow-md`}
                 >
                   <div className="relative">
                     <Cover course={c} className="aspect-[16/9] w-full" />
@@ -284,11 +287,20 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-4">
-                    <p className="truncate text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                    <p className="truncate text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
                       {facetsOf(c) || tr("tutorCourses.noSubject")}
                     </p>
-                    <h2 className="mt-1 line-clamp-2 font-semibold text-zinc-900 group-hover:text-blue-700">{c.title}</h2>
-                    <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs text-zinc-500">
+                    <h2 className="mt-1 line-clamp-2 font-semibold text-ink group-hover:text-brand-ink">{c.title}</h2>
+                    {c.lessons > 0 && (
+                      <p className={`mt-1.5 text-xs font-semibold ${c.missingWarmup + c.missingCheck > 0 ? "text-warning-ink" : "text-success-ink"}`}>
+                        {c.missingWarmup > 0
+                          ? tr("tutorCourses.missingWarmup", { n: c.missingWarmup })
+                          : c.missingCheck > 0
+                            ? tr("tutorCourses.missingCheck", { n: c.missingCheck })
+                            : tr("tutorCourses.complete")}
+                      </p>
+                    )}
+                    <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs text-ink-subtle">
                       <span className="truncate">{contentOf(c, tr)}</span>
                       <span className="flex shrink-0 items-center gap-1">
                         <UsersIcon className="h-3.5 w-3.5" />
@@ -302,17 +314,17 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
           </ul>
           {visible.length > GRID_PAGE && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs tabular-nums text-zinc-500">
+              <span className="text-xs tabular-nums text-ink-subtle">
                 {(current - 1) * GRID_PAGE + 1}–{Math.min(current * GRID_PAGE, visible.length)} of {visible.length}
               </span>
               <div className="flex items-center gap-2">
-                <button onClick={() => setPage(Math.max(1, current - 1))} disabled={current === 1} aria-label={tr("pagination.previous")} className="grid h-9 place-items-center rounded-md border border-zinc-300 bg-white px-3 text-zinc-700 disabled:opacity-40">
+                <button onClick={() => setPage(Math.max(1, current - 1))} disabled={current === 1} aria-label={tr("pagination.previous")} className="grid h-9 place-items-center rounded-md border border-line-strong bg-surface px-3 text-ink-soft disabled:opacity-40">
                   <ChevronLeftIcon className="h-4 w-4" />
                 </button>
-                <span className="text-xs tabular-nums text-zinc-500">
+                <span className="text-xs tabular-nums text-ink-subtle">
                   {current} / {pages}
                 </span>
-                <button onClick={() => setPage(Math.min(pages, current + 1))} disabled={current >= pages} aria-label={tr("pagination.next")} className="grid h-9 place-items-center rounded-md border border-zinc-300 bg-white px-3 text-zinc-700 disabled:opacity-40">
+                <button onClick={() => setPage(Math.min(pages, current + 1))} disabled={current >= pages} aria-label={tr("pagination.next")} className="grid h-9 place-items-center rounded-md border border-line-strong bg-surface px-3 text-ink-soft disabled:opacity-40">
                   <ChevronRightIcon className="h-4 w-4" />
                 </button>
               </div>

@@ -27,13 +27,13 @@ export function ReviewForm({
   const [saved, setSaved] = useState(false);
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-5">
+    <div className="rounded-xl border border-line bg-surface p-5">
       <h2 className="mb-3 font-medium">{t("review.title")}</h2>
-      <p className="mb-3 text-sm text-zinc-600">
+      <p className="mb-3 text-sm text-ink-muted">
         {t("reviewForm.autoSoFar", { score: autoScore, total: totalPoints })}
         {status === "REVIEWED" && ` ${t("reviewForm.alreadyReviewed")}`}
       </p>
-      <label className="mb-1 block text-xs font-medium text-zinc-500">
+      <label className="mb-1 block text-xs font-medium text-ink-subtle">
         {t("reviewForm.additionalPoints")}
       </label>
       <input
@@ -45,9 +45,9 @@ export function ReviewForm({
         }}
         min={0}
         step="any"
-        className="w-32 rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+        className="w-32 rounded-md border border-line-strong px-3 py-2 text-sm focus:border-focus focus:outline-none"
       />
-      <label className="mb-1 mt-3 block text-xs font-medium text-zinc-500">{t("review.feedback")}</label>
+      <label className="mb-1 mt-3 block text-xs font-medium text-ink-subtle">{t("review.feedback")}</label>
       <textarea
         value={note}
         onChange={(e) => {
@@ -55,7 +55,7 @@ export function ReviewForm({
           setSaved(false);
         }}
         rows={3}
-        className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+        className="w-full rounded-md border border-line-strong px-3 py-2 text-sm focus:border-focus focus:outline-none"
       />
       <button
         disabled={pending}
@@ -65,7 +65,7 @@ export function ReviewForm({
             setSaved(true);
           })
         }
-        className="mt-3 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+        className="mt-3 rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
       >
         {pending ? t("action.saving") : saved ? t("qEditor.saved") : t("review.save")}
       </button>

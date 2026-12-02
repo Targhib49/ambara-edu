@@ -70,7 +70,7 @@ export function NewCourseForm({ suggestions }: { suggestions: FacetSuggestions }
       </div>
       <CourseFacetFields suggestions={suggestions} />
       <p className={hintCls}>{t("courseForm.hint")}</p>
-      <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+      <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
         {panel && (
           <button type="button" onClick={panel.close} className={btnSecondary}>
             {t("action.cancel")}

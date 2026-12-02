@@ -14,7 +14,7 @@ export function QuestionCard({ bg, scale, viewerIsTutor }: { bg: QuestionBackgro
   const t = useT();
   return (
     <div
-      className="pointer-events-none select-none overflow-hidden text-zinc-900"
+      className="pointer-events-none select-none overflow-hidden text-ink"
       style={{
         width: QUESTION_CARD.w,
         height: QUESTION_CARD.h,
@@ -35,7 +35,7 @@ export function QuestionCard({ bg, scale, viewerIsTutor }: { bg: QuestionBackgro
       {bg.choices.length > 0 && (
         <ul className="mt-6 space-y-3">
           {bg.choices.map((c, i) => (
-            <li key={i} className="rounded-lg border border-zinc-200 px-4 py-2">
+            <li key={i} className="rounded-lg border border-line px-4 py-2">
               <MathText text={c} />
             </li>
           ))}
@@ -57,7 +57,7 @@ export function QuestionCard({ bg, scale, viewerIsTutor }: { bg: QuestionBackgro
           {viewerIsTutor ? t("board.qStudentAnswer") : t("board.qYourAnswer")}
         </p>
         {bg.answer.length === 0 ? (
-          <p className="mt-1 italic text-zinc-500">{t("board.qNoAnswer")}</p>
+          <p className="mt-1 italic text-ink-subtle">{t("board.qNoAnswer")}</p>
         ) : bg.code ? (
           <pre className="mt-2 overflow-hidden whitespace-pre-wrap font-mono" style={{ fontSize: 20 }}>
             {bg.answer.join("\n")}
