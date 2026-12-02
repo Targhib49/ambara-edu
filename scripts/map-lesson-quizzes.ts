@@ -6,6 +6,7 @@
  *
  *   npx tsx scripts/map-lesson-quizzes.ts plan    read-only: what apply would change
  *   npx tsx scripts/map-lesson-quizzes.ts apply   changes them
+ *   … --keep "Uji Naik Level" --keep "Uji Tuntas"  leave quizzes whose title starts with these as they are
  *
  * For the live site:  npm run prod -- npx tsx scripts/map-lesson-quizzes.ts plan
  *
@@ -24,6 +25,13 @@ if (mode !== "plan" && mode !== "apply") {
   process.exit(1);
 }
 
+// Title prefixes to leave alone — the olympiad level tests sit on lessons but
+// are level tests, not an after-lesson check (Targhib, 2026-12-02).
+const keep: string[] = [];
+process.argv.forEach((arg, i) => {
+  if (arg === "--keep" && process.argv[i + 1]) keep.push(process.argv[i + 1]);
+});
+
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
 async function main() {
@@ -33,17 +41,18 @@ async function main() {
   ] as const;
   for (const m of moves) {
     const quizzes = await db.quiz.findMany({
-      where: { style: m.from, lessonId: { not: null } },
+      where: { style: m.from, lessonId: { not: null }, NOT: keep.map((prefix) => ({ title: { startsWith: prefix } })) },
       select: { id: true, title: true, chapter: { select: { course: { select: { title: true } } } } },
       orderBy: { title: "asc" },
     });
     console.log(`\n${m.from} on a lesson → ${m.to} (${m.label}): ${quizzes.length}`);
     for (const q of quizzes) console.log(`  · ${q.chapter.course.title} — ${q.title}`);
     if (mode === "apply" && quizzes.length > 0) {
-      const { count } = await db.quiz.updateMany({ where: { style: m.from, lessonId: { not: null } }, data: { style: m.to } });
+      const { count } = await db.quiz.updateMany({ where: { id: { in: quizzes.map((q) => q.id) } }, data: { style: m.to } });
       console.log(`  changed ${count}`);
     }
   }
+  if (keep.length) console.log(`\nleft as they are: titles starting with ${keep.map((k) => `"${k}"`).join(", ")}`);
   if (mode === "plan") console.log("\nplan only: nothing changed. Run with apply to make these changes.");
 }
 
