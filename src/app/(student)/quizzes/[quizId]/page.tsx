@@ -2,7 +2,7 @@ import Link from "next/link";
 import { MathText } from "@/components/quiz/MathText";
 import { DrillPlayer } from "./DrillPlayer";
 import { DRILL_DEFAULTS, parseDrillSkill } from "@/lib/drills/registry";
-import { isGradedStyle, isTimedStyle } from "@/lib/quiz/styles";
+import { isArenaStyle, isGradedStyle, isTimedQuiz, quizStyleKey } from "@/lib/quiz/styles";
 import { toQuestionForForm } from "@/lib/quiz/forms";
 import { ReviewPlayer } from "./ReviewPlayer";
 import { ProjectView } from "./ProjectView";
@@ -16,20 +16,18 @@ import { gradeQuestion } from "@/lib/quiz/grading";
 import { formatResponse } from "@/lib/quiz/format";
 import { seededPermutation } from "@/lib/quiz/shuffle";
 import { submissionAnswersSchema } from "@/lib/quiz/schema";
-import { startTimedAttempt } from "@/lib/actions/quizzes";
 import { CodeSubmissionView } from "@/components/quiz/CodeSubmissionView";
 import { WorkedResult } from "@/components/quiz/WorkedResult";
 import { ScoreHistory } from "@/components/quiz/ScoreHistory";
 import { ScoreRing } from "@/components/quiz/ScoreRing";
-import { SubmitButton } from "@/components/ui/SubmitButton";
-import { QuizTakeForm } from "./QuizTakeForm";
-import { TimedQuizTakeForm } from "./TimedQuizTakeForm";
+import { ExamForm } from "./ExamForm";
+import { QuizStart } from "./QuizStart";
+import { FocusShell } from "@/components/student/FocusShell";
+import { getLanguage } from "@/lib/i18n/server";
 import { MasteryPractice } from "./MasteryPractice";
 import { liveSessionForStudent } from "@/lib/board/access";
 import { isPracticable } from "@/lib/quiz/practice";
 import { type Crumb } from "@/components/ui/Breadcrumbs";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { btnSecondary } from "@/components/ui/styles";
 import type { Question } from "@/generated/prisma/client";
 import { requireUuids } from "@/lib/params";
 
@@ -38,11 +36,12 @@ export default async function StudentQuizPage({
   searchParams,
 }: {
   params: Promise<{ quizId: string }>;
-  searchParams: Promise<{ retake?: string }>;
+  searchParams: Promise<{ retake?: string; start?: string; intro?: string }>;
 }) {
   const { quizId } = await params;
   requireUuids(quizId);
-  const { retake } = await searchParams;
+  const { retake, start, intro } = await searchParams;
+  const started = start === "1" || retake === "1";
   const student = await requireStudent();
 
   const t = await getT();
@@ -80,7 +79,7 @@ export default async function StudentQuizPage({
       where: { studentId: student.id, quizId },
       orderBy: { attemptNumber: "desc" },
     }),
-    isTimedStyle(quiz.style)
+    isTimedQuiz(quiz)
       ? db.timedQuizSession.findUnique({ where: { studentId_quizId: { studentId: student.id, quizId } } })
       : null,
     isPractice
@@ -89,19 +88,13 @@ export default async function StudentQuizPage({
   ]);
 
   const totalPoints = quiz.questions.reduce((n, q) => n + q.points, 0);
-  const isTimed = isTimedStyle(quiz.style);
+  const isTimed = isTimedQuiz(quiz);
   // A try-out that shuffles also shuffles each question's options — which is
   // why its results can't show letters: the student saw different ones.
   const shuffleOptions = isTimed && quiz.randomizeQuestionOrder;
   const attemptsUsed = attempts.length + (submission ? 1 : 0);
   const attemptsRemaining = quiz.maxAttempts !== null ? quiz.maxAttempts - attemptsUsed : null;
   const outOfAttempts = attemptsRemaining !== null && attemptsRemaining <= 0 && !timedSession;
-
-  // Untimed quizzes (every quiz today, minus the two try-outs) keep the
-  // exact behavior they've always had: instant form, ?retake=1 to redo.
-  // Timed quizzes route entirely through the start/session/blocked states
-  // below instead — no query-param retake, no form until a session exists.
-  const showForm = isTimed ? !!timedSession : !submission || retake === "1";
 
   // A timed quiz shows its questions in the order frozen at session start
   // (possibly shuffled); everything else uses authoring order.
@@ -114,18 +107,23 @@ export default async function StudentQuizPage({
 
   // The access filter guarantees a chapter; the fallbacks only keep types honest.
   const courseHref = quiz.chapter ? `/courses/${quiz.chapter.courseId}` : "/courses";
-  const crumbs: Crumb[] = [
-    { label: t("nav.home"), href: "/dashboard" },
-    { label: t("nav.myCourses"), href: "/courses" },
-    ...(quiz.chapter ? [{ label: quiz.chapter.course.title, href: courseHref }] : []),
-    ...(quiz.lesson ? [{ label: quiz.lesson.title, href: `${courseHref}/lessons/${quiz.lesson.id}` }] : []),
-    { label: quiz.title },
-  ];
+  const arena = isArenaStyle(quiz.style);
+  const crumbs: Crumb[] = arena
+    ? [{ label: t("nav.playground"), href: "/playground" }, { label: t("playground.arena"), href: "/playground/arena" }, { label: quiz.title }]
+    : [
+        ...(quiz.chapter ? [{ label: quiz.chapter.course.title, href: courseHref }] : []),
+        ...(quiz.lesson ? [{ label: quiz.lesson.title, href: `${courseHref}/lessons/${quiz.lesson.id}` }] : []),
+        { label: quiz.title },
+      ];
 
-  const backHref = quiz.lesson ? `${courseHref}/lessons/${quiz.lesson.id}` : courseHref;
-  const backLabel = quiz.lesson
-    ? t("quizPage.backToLesson", { title: quiz.lesson.title })
-    : t("quizPage.backToCourse", { title: quiz.chapter?.course.title ?? t("quizPage.courseFallback") });
+  const backHref = arena ? "/playground/arena" : quiz.lesson ? `${courseHref}/lessons/${quiz.lesson.id}` : courseHref;
+  const backLabel = arena
+    ? t("playground.arena")
+    : quiz.lesson
+      ? t("quizPage.backToLesson", { title: quiz.lesson.title })
+      : t("quizPage.backToCourse", { title: quiz.chapter?.course.title ?? t("quizPage.courseFallback") });
+  const focusSubtitle = [quiz.chapter?.course.title, quiz.lesson?.title ?? quiz.chapter?.title].filter(Boolean).join(" · ");
+  const styleName = t(quizStyleKey(quiz.style));
 
   // A guided project has its own, wider page around the editor.
   if (quiz.style === "PROJECT") {
@@ -142,140 +140,158 @@ export default async function StudentQuizPage({
     );
   }
 
-  return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
-      <PageHeader
-        crumbs={crumbs}
+  // 1. A timed attempt in progress: straight back into it, clock running.
+  if (isTimed && timedSession) {
+    return (
+      <ExamForm
+        quizId={quiz.id}
         title={quiz.title}
-        meta={
-          quiz.style === "DRILL"
-            ? t("drill.meta", {
-                seconds: quiz.drillSeconds ?? DRILL_DEFAULTS.drillSeconds,
-                target: quiz.drillTarget ?? DRILL_DEFAULTS.drillTarget,
-              })
-            : quiz.style === "REVIEW"
-              ? t("review.meta", { n: reviewSet.length })
-              : isPractice
-                ? t(quiz.questions.length === 1 ? "practice.metaOne" : "practice.meta", { n: quiz.questions.length })
-              : t("quizPage.metaCounts", { q: quiz.questions.length, p: totalPoints })
-        }
-        actions={
-          <Link href={backHref} className={`${btnSecondary} max-w-full`}>
-            <span className="truncate">← {backLabel}</span>
-          </Link>
-        }
-      />
-
-      {quiz.style === "REVIEW" ? (
-        <ReviewPlayer
-          quizId={quiz.id}
-          questions={reviewSet.map(toQuestionForForm)}
-          sourceTitles={reviewSet.map((q) => q.quiz.title)}
-          initialBest={practice?.bestScore ?? null}
-          boardSessionId={boardSessionId}
-        />
-      ) : quiz.style === "DRILL" ? (
-        <DrillPlayer
-          quizId={quiz.id}
-          skill={parseDrillSkill(quiz.drillSkill)}
-          seconds={quiz.drillSeconds ?? DRILL_DEFAULTS.drillSeconds}
-          target={quiz.drillTarget ?? DRILL_DEFAULTS.drillTarget}
-          initialBest={practice?.bestScore ?? null}
-        />
-      ) : isPractice ? (
-        <MasteryPractice
-          quizId={quiz.id}
-          // No correct answers leave the server: practice is checked there.
-          questions={quiz.questions.filter(isPracticable).map(toQuestionForForm)}
-          initialMasteredIds={practice?.masteredIds ?? []}
-          runs={practice?.runs ?? 0}
-          boardSessionId={boardSessionId}
-          quizTitle={quiz.title}
-        />
-      ) : isTimed ? (
-        <>
-          {outOfAttempts && <NoAttemptsLeftCard maxAttempts={quiz.maxAttempts!} isExam={quiz.style === "EXAM"} />}
-          {/* The marked paper is shown once the attempt is in, whether or not
-              another attempt is left — an exam only ever has the one. */}
-          {submission && !timedSession && (
-            <QuizResults
-              quiz={quiz}
-              submission={submission}
-              totalPoints={totalPoints}
-              hideRetakeLink
-              showOptionLetters={!shuffleOptions}
-            />
-          )}
-          {!outOfAttempts && !timedSession && (
-            <StartAttemptCard
-              quizId={quiz.id}
-              questionCount={quiz.questions.length}
-              timeLimitMinutes={quiz.timeLimitMinutes!}
-              attemptsRemaining={attemptsRemaining}
-              isRetry={!!submission}
-              isExam={quiz.style === "EXAM"}
-              shuffled={quiz.randomizeQuestionOrder}
-            />
-          )}
-          {timedSession && (
-            <TimedQuizTakeForm
-              quizId={quiz.id}
-              startedAt={timedSession.startedAt.toISOString()}
-              timeLimitMinutes={quiz.timeLimitMinutes!}
-              questions={orderedQuestions.map((q) => ({
-                ...toQuestionForForm(q),
-                // Seeded by the attempt, so a reload keeps the order and a retake reshuffles.
-                optionOrder:
-                  shuffleOptions && q.options.length > 1
-                    ? seededPermutation(`${timedSession.id}:${q.id}`, q.options.length)
-                    : undefined,
-              }))}
-            />
-          )}
-        </>
-      ) : showForm ? (
-        <QuizTakeForm
-          quizId={quiz.id}
-          questions={quiz.questions.map(toQuestionForForm)}
-        />
-      ) : submission ? (
-        <QuizResults quiz={quiz} submission={submission} totalPoints={totalPoints} showOptionLetters />
-      ) : null}
-
-      <ScoreHistory
-        totalPoints={totalPoints}
-        attempts={attempts.map((a) => ({
-          attemptNumber: a.attemptNumber,
-          autoScore: a.autoScore,
-          manualScore: a.manualScore,
-          status: a.status,
-          submittedAt: a.submittedAt.toISOString(),
+        subtitle={`${styleName} · ${focusSubtitle}`}
+        exitHref={backHref}
+        startedAt={timedSession.startedAt.toISOString()}
+        timeLimitMinutes={quiz.timeLimitMinutes!}
+        questions={orderedQuestions.map((q) => ({
+          ...toQuestionForForm(q),
+          // Seeded by the attempt, so a reload keeps the order and a retake reshuffles.
+          optionOrder:
+            shuffleOptions && q.options.length > 1 ? seededPermutation(`${timedSession.id}:${q.id}`, q.options.length) : undefined,
         }))}
-        current={
-          submission
-            ? {
-                attemptNumber: attempts.length + 1,
-                autoScore: submission.autoScore,
-                manualScore: submission.manualScore,
-                status: submission.status,
-                submittedAt: submission.updatedAt.toISOString(),
-              }
-            : null
-        }
       />
-    </div>
+    );
+  }
+
+  // 2. An untimed graded quiz the student chose to start.
+  if (!isTimed && !isPractice && started) {
+    return (
+      <ExamForm
+        quizId={quiz.id}
+        title={quiz.title}
+        subtitle={`${styleName} · ${focusSubtitle}`}
+        exitHref={`/quizzes/${quiz.id}`}
+        questions={quiz.questions.map(toQuestionForForm)}
+      />
+    );
+  }
+
+  // 3. Practice, once started: the matching player in focus mode.
+  if (isPractice && started) {
+    const practiceQuestions = quiz.questions.filter(isPracticable);
+    return (
+      <FocusShell title={quiz.title} subtitle={`${styleName} · ${focusSubtitle}`} exitHref={backHref}>
+        <div className="w-full max-w-[720px] space-y-4">
+          {quiz.style === "REVIEW" ? (
+            <ReviewPlayer
+              quizId={quiz.id}
+              questions={reviewSet.map(toQuestionForForm)}
+              sourceTitles={reviewSet.map((q) => q.quiz.title)}
+              initialBest={practice?.bestScore ?? null}
+              boardSessionId={boardSessionId}
+            />
+          ) : quiz.style === "DRILL" ? (
+            <DrillPlayer
+              quizId={quiz.id}
+              skill={parseDrillSkill(quiz.drillSkill)}
+              seconds={quiz.drillSeconds ?? DRILL_DEFAULTS.drillSeconds}
+              target={quiz.drillTarget ?? DRILL_DEFAULTS.drillTarget}
+              initialBest={practice?.bestScore ?? null}
+            />
+          ) : (
+            <MasteryPractice
+              quizId={quiz.id}
+              // No correct answers leave the server: practice is checked there.
+              questions={practiceQuestions.map(toQuestionForForm)}
+              initialMasteredIds={practice?.masteredIds ?? []}
+              runs={practice?.runs ?? 0}
+              boardSessionId={boardSessionId}
+              quizTitle={quiz.title}
+              hints={quiz.style === "WARMUP" ? Object.fromEntries(practiceQuestions.map((q) => [q.id, q.hints])) : undefined}
+            />
+          )}
+        </div>
+      </FocusShell>
+    );
+  }
+
+  const language = await getLanguage();
+  const lastScore = submission && !isPractice
+    ? {
+        pct: totalPoints > 0 ? Math.round((((submission.autoScore ?? 0) + (submission.status === "REVIEWED" ? (submission.manualScore ?? 0) : 0)) / totalPoints) * 100) : 0,
+        pending: submission.status === "PENDING_REVIEW",
+        when: new Intl.DateTimeFormat(language === "EN" ? "en-GB" : "id-ID", { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Jakarta" }).format(submission.updatedAt),
+      }
+    : null;
+
+  const startPage = (
+    <QuizStart
+      quizId={quiz.id}
+      title={quiz.title}
+      style={quiz.style}
+      crumbs={crumbs}
+      questionCount={quiz.style === "REVIEW" ? reviewSet.length : isPractice ? quiz.questions.filter(isPracticable).length : quiz.questions.length}
+      timeLimitMinutes={quiz.timeLimitMinutes}
+      timed={isTimed}
+      attemptsRemaining={attemptsRemaining}
+      outOfAttempts={outOfAttempts}
+      isRetry={!!submission}
+      hintCount={quiz.questions.filter((q) => q.hints.length > 0).length}
+      drill={quiz.style === "DRILL" ? { seconds: quiz.drillSeconds ?? DRILL_DEFAULTS.drillSeconds, target: quiz.drillTarget ?? DRILL_DEFAULTS.drillTarget } : null}
+      practiceDone={isPractice && practice?.completedAt != null}
+      lastScore={lastScore}
+    />
   );
+
+  // 4. Handed in: the result first, with the start card for another go below.
+  if (!isPractice && submission && intro !== "1") {
+    return (
+      <div className="mx-auto w-full max-w-[760px] space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
+        <QuizResults
+          quiz={quiz}
+          submission={submission}
+          totalPoints={totalPoints}
+          showOptionLetters={!shuffleOptions}
+          backHref={backHref}
+          backLabel={backLabel}
+          canRetake={!outOfAttempts}
+          retakeHref={`/quizzes/${quiz.id}?intro=1`}
+        />
+        <ScoreHistory
+          totalPoints={totalPoints}
+          attempts={attempts.map((a) => ({
+            attemptNumber: a.attemptNumber,
+            autoScore: a.autoScore,
+            manualScore: a.manualScore,
+            status: a.status,
+            submittedAt: a.submittedAt.toISOString(),
+          }))}
+          current={{
+            attemptNumber: attempts.length + 1,
+            autoScore: submission.autoScore,
+            manualScore: submission.manualScore,
+            status: submission.status,
+            submittedAt: submission.updatedAt.toISOString(),
+          }}
+        />
+      </div>
+    );
+  }
+
+  // 5. Not started yet: the start page.
+  return startPage;
 }
 
 async function QuizResults({
   quiz,
   submission,
   totalPoints,
-  hideRetakeLink,
   showOptionLetters,
+  backHref,
+  backLabel,
+  canRetake,
+  retakeHref,
 }: {
   quiz: {
     id: string;
+    title: string;
     questions: {
       id: string;
       type: import("@/generated/prisma/enums").QuestionType;
@@ -288,182 +304,137 @@ async function QuizResults({
   };
   submission: NonNullable<Awaited<ReturnType<typeof db.submission.findUnique>>>;
   totalPoints: number;
-  /** Timed quizzes render their own "start next attempt" card instead. */
-  hideRetakeLink?: boolean;
   /** False when the student answered with shuffled options. */
   showOptionLetters: boolean;
+  backHref: string;
+  backLabel: string;
+  canRetake: boolean;
+  retakeHref: string;
 }) {
   const t = await getT();
   // A submission whose stored answers don't parse shouldn't take the whole page
   // down — show the questions with nothing filled in rather than an error.
   const parsedAnswers = submissionAnswersSchema.safeParse(submission.answers);
   const answers = parsedAnswers.success ? parsedAnswers.data : [];
-  const pendingCount = quiz.questions.filter((q) => {
+  const rows = quiz.questions.map((q, i) => {
     const answer = answers.find((a) => a.questionId === q.id);
-    return gradeQuestion(q, answer?.response ?? null).status === "PENDING_REVIEW";
-  }).length;
+    return { q, i, answer, grade: gradeQuestion(q, answer?.response ?? null) };
+  });
+  const pendingCount = rows.filter((r) => r.grade.status === "PENDING_REVIEW").length;
+  const correctCount = rows.filter((r) => r.grade.status === "AUTO_GRADED" && r.grade.correct).length;
   const displayScore =
     submission.status === "REVIEWED"
       ? (submission.autoScore ?? 0) + (submission.manualScore ?? 0)
       : (submission.autoScore ?? 0);
-  const scorePct = totalPoints > 0 ? (displayScore / totalPoints) * 100 : 0;
+  const scorePct = totalPoints > 0 ? Math.round((displayScore / totalPoints) * 100) : 0;
+  const toReview = rows.filter((r) => !(r.grade.status === "AUTO_GRADED" && r.grade.correct));
+  const correct = rows.filter((r) => r.grade.status === "AUTO_GRADED" && r.grade.correct);
 
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-4 rounded-xl border border-blue-200 bg-blue-50 p-5">
-        <ScoreRing pct={scorePct} size={64} />
-        <div>
-          <p className="text-sm font-medium text-blue-800">
-            {submission.status === "PENDING_REVIEW" &&
-              t(pendingCount > 1 ? "quizPage.provisionalPlural" : "quizPage.provisional", { n: pendingCount })}
-            {submission.status === "AUTO_GRADED" && t("quizPage.autoGraded")}
-            {submission.status === "REVIEWED" && t("quizPage.finalScore")}
-          </p>
-          <p className="text-lg font-semibold text-blue-900">
-            {displayScore} / {totalPoints}
-          </p>
-          {submission.feedback && <p className="mt-1 text-sm text-blue-700">{submission.feedback}</p>}
+  const renderRow = ({ q, i, answer, grade }: (typeof rows)[number]) => (
+    <div key={q.id} className="space-y-3 border-b border-line-soft px-5 py-4 last:border-b-0">
+      <div className="flex items-start gap-3">
+        <span
+          className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+            grade.status !== "AUTO_GRADED"
+              ? submission.status === "REVIEWED"
+                ? "bg-brand-soft text-brand-ink"
+                : "bg-warning-soft text-warning-ink"
+              : grade.correct
+                ? "bg-[#e2f5e9] text-[#157a3c]"
+                : grade.earnedPoints > 0
+                  ? "bg-warning-soft text-warning-ink"
+                  : "bg-danger-soft text-danger-ink"
+          }`}
+          aria-hidden
+        >
+          {grade.status === "AUTO_GRADED" ? (grade.correct ? "✓" : grade.earnedPoints > 0 ? "½" : "✕") : "…"}
+        </span>
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-xs font-semibold text-ink-subtle">{t("exam.question", { n: i + 1 })}</p>
+          <div className="font-medium text-ink">
+            <MathText text={q.prompt} />
+          </div>
         </div>
       </div>
+      <div className="space-y-2 pl-10">
+        {q.type === "WORKED" ? (
+          <WorkedResult correctAnswer={q.correctAnswer} response={answer?.response} reviewed={submission.status === "REVIEWED"} />
+        ) : q.type === "CODE" ? (
+          <CodeSubmissionView correctAnswer={q.correctAnswer} response={answer?.response} />
+        ) : (
+          <p className="text-sm text-ink-soft">
+            {t("quizPage.yourAnswer", {
+              answer: formatResponse(q.type, answer?.response, q.options, { letters: showOptionLetters, noAnswer: t("quiz.noAnswer") }),
+            })}
+          </p>
+        )}
+        <span className="inline-block text-xs font-semibold text-ink-subtle">
+          {grade.status === "AUTO_GRADED"
+            ? grade.correct
+              ? t("quiz.correct")
+              : grade.earnedPoints > 0
+                ? t("quiz.partial", { earned: grade.earnedPoints, total: q.points })
+                : t("quiz.incorrect")
+            : submission.status === "REVIEWED"
+              ? t("quizPage.reviewedByTutor")
+              : t("quizPage.awaitingReview")}
+        </span>
+        {(grade.status === "AUTO_GRADED" || submission.status === "REVIEWED") && q.explanation && (
+          <p className="text-sm leading-relaxed text-ink-soft">
+            <MathText text={q.explanation} />
+          </p>
+        )}
+      </div>
+    </div>
+  );
 
-      {quiz.questions.map((q, i) => {
-        const answer = answers.find((a) => a.questionId === q.id);
-        const grade = gradeQuestion(q, answer?.response ?? null);
-        return (
-          <div key={q.id} className="rounded-xl border border-zinc-200 bg-white p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-              {t(q.points === 1 ? "quizPage.questionLabel" : "quizPage.questionLabelPlural", { i: i + 1, p: q.points })}
-            </p>
-            <p className="mt-1 text-sm font-medium text-zinc-900"><MathText text={q.prompt} /></p>
-            {q.type === "WORKED" ? (
-              <WorkedResult
-                correctAnswer={q.correctAnswer}
-                response={answer?.response}
-                reviewed={submission?.status === "REVIEWED"}
-              />
-            ) : q.type === "CODE" ? (
-              <div className="mt-2">
-                <CodeSubmissionView correctAnswer={q.correctAnswer} response={answer?.response} />
-              </div>
-            ) : (
-              <p className="mt-2 text-sm text-zinc-600">
-                {t("quizPage.yourAnswer", {
-                  answer: formatResponse(q.type, answer?.response, q.options, {
-                    letters: showOptionLetters,
-                    noAnswer: t("quiz.noAnswer"),
-                  }),
-                })}
-              </p>
-            )}
-            <div className="mt-2">
-              {grade.status === "AUTO_GRADED" ? (
-                // A step, part or correction can be right on its own, so a wrong
-                // answer that still earned something says so rather than "wrong".
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    grade.correct
-                      ? "bg-green-100 text-green-700"
-                      : grade.earnedPoints > 0
-                        ? "bg-amber-100 text-amber-800"
-                        : "bg-red-100 text-red-700"
-                  }`}
-                >
-                  {grade.correct
-                    ? t("quiz.correct")
-                    : grade.earnedPoints > 0
-                      ? t("quiz.partial", { earned: grade.earnedPoints, total: q.points })
-                      : t("quiz.incorrect")}
-                </span>
-              ) : submission.status === "REVIEWED" ? (
-                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                  {t("quizPage.reviewedByTutor")}
-                </span>
-              ) : (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
-                  {t("quizPage.awaitingReview")}
-                </span>
-              )}
-            </div>
-            {(grade.status === "AUTO_GRADED" || submission.status === "REVIEWED") && q.explanation && (
-              <p className="mt-2 text-sm text-zinc-500"><MathText text={q.explanation} /></p>
+  return (
+    <div className="space-y-6">
+      <section className="flex flex-wrap items-center gap-6 rounded-[28px] bg-brand-soft p-6 sm:p-8">
+        <ScoreRing pct={scorePct} size={120} />
+        <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-ink">{quiz.title}</p>
+          <h1 className="font-display text-[26px] font-extrabold tracking-tight text-ink">
+            {t("results.correctOf", { n: correctCount, total: quiz.questions.length })}
+          </h1>
+          <p className="text-ink-soft">
+            {submission.status === "PENDING_REVIEW"
+              ? t(pendingCount > 1 ? "quizPage.provisionalPlural" : "quizPage.provisional", { n: pendingCount })
+              : submission.status === "REVIEWED"
+                ? `${t("quizPage.finalScore")} · ${displayScore} / ${totalPoints}`
+                : `${t("quizPage.autoGraded")} · ${displayScore} / ${totalPoints}`}
+          </p>
+          {submission.feedback && <p className="rounded-xl bg-surface px-3 py-2 text-sm text-ink-soft">{submission.feedback}</p>}
+          <div className="mt-1 flex flex-wrap gap-2.5">
+            <Link href={backHref} className="inline-flex h-12 max-w-full items-center rounded-full bg-brand px-6 font-semibold text-white hover:bg-brand-hover">
+              <span className="truncate">{backLabel}</span>
+            </Link>
+            {canRetake && (
+              <Link href={retakeHref} className="inline-flex h-12 items-center rounded-full bg-surface px-6 font-semibold text-ink hover:bg-surface-muted">
+                {t("quizPage.retakeQuiz")}
+              </Link>
             )}
           </div>
-        );
-      })}
+        </div>
+      </section>
 
-      {!hideRetakeLink && (
-        <Link
-          href={`/quizzes/${quiz.id}?retake=1`}
-          className="inline-block rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm hover:bg-zinc-100"
-        >
-          {t("quizPage.retakeQuiz")}
-        </Link>
+      {toReview.length > 0 && (
+        <section aria-labelledby="review-title" className="space-y-3">
+          <h2 id="review-title" className="font-display text-lg font-bold text-ink">
+            {t("results.toReview")}
+          </h2>
+          <div className="overflow-hidden rounded-[22px] border border-line bg-surface">{toReview.map(renderRow)}</div>
+        </section>
       )}
-    </div>
-  );
-}
-
-async function NoAttemptsLeftCard({ maxAttempts, isExam }: { maxAttempts: number; isExam: boolean }) {
-  const t = await getT();
-  return (
-    <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 text-center">
-      <p className="text-sm font-medium text-zinc-700">
-        {isExam
-          ? t("quizPage.noAttemptsExam")
-          : t(maxAttempts === 1 ? "quizPage.noAttemptsLeftOne" : "quizPage.noAttemptsLeft", { n: maxAttempts })}
-      </p>
-      <p className="mt-1 text-sm text-zinc-500">{t("quizPage.noAttemptsHint")}</p>
-    </div>
-  );
-}
-
-async function StartAttemptCard({
-  quizId,
-  questionCount,
-  timeLimitMinutes,
-  attemptsRemaining,
-  isRetry,
-  isExam,
-  shuffled,
-}: {
-  quizId: string;
-  questionCount: number;
-  timeLimitMinutes: number;
-  attemptsRemaining: number | null;
-  isRetry: boolean;
-  isExam: boolean;
-  shuffled: boolean;
-}) {
-  const t = await getT();
-  return (
-    <div className="rounded-xl border border-blue-200 bg-blue-50 p-6 text-center">
-      <p className="text-lg font-semibold text-blue-900">
-        {isRetry ? t("quizPage.readyAnother") : t(isExam ? "quizPage.readyStartExam" : "quizPage.readyStart")}
-      </p>
-      <p className="mx-auto mt-2 max-w-sm text-sm text-blue-800">
-        {t(shuffled ? "quizPage.startBlurbBefore" : "quizPage.startBlurbBeforeFixed", { n: questionCount })}{" "}
-        <strong>{t("schedule.minutesOption", { n: timeLimitMinutes })}</strong>{" "}
-        {t("quizPage.startBlurbAfter")}
-        {/* An exam says what it is rather than counting down from one. */}
-        {isExam ? (
-          <> {t("quizPage.examOneGo")}</>
-        ) : (
-          attemptsRemaining !== null && (
-            <>
-              {" "}
-              {t(attemptsRemaining === 1 ? "quizPage.attemptRemaining" : "quizPage.attemptsRemaining", { n: attemptsRemaining })}
-            </>
-          )
-        )}
-      </p>
-      <form action={startTimedAttempt.bind(null, quizId)} className="mt-4">
-        <SubmitButton
-          pendingLabel={t("quizPage.starting")}
-          className="rounded-md bg-blue-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
-        >
-          {isRetry ? t("quizPage.startNext") : t(isExam ? "quizPage.startExam" : "quizPage.startTryout")}
-        </SubmitButton>
-      </form>
+      {correct.length > 0 && (
+        <details className="group overflow-hidden rounded-[22px] border border-line bg-surface">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 font-semibold text-[#157a3c] [&::-webkit-details-marker]:hidden">
+            <span className="flex-1">{t("results.correctCount", { n: correct.length })}</span>
+            <span className="text-sm text-ink-subtle group-open:hidden">{t("results.show")}</span>
+          </summary>
+          <div className="border-t border-line-soft">{correct.map(renderRow)}</div>
+        </details>
+      )}
     </div>
   );
 }

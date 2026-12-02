@@ -11,10 +11,10 @@ import { useLanguage, useT } from "@/lib/i18n/client";
 import type { SessionStatus } from "@/generated/prisma/enums";
 
 const smallBtn =
-  "rounded border border-zinc-300 bg-white px-2.5 py-1 text-xs text-zinc-600 hover:bg-zinc-100 disabled:opacity-40";
+  "rounded border border-line-strong bg-surface px-2.5 py-1 text-xs text-ink-muted hover:bg-surface-sunken disabled:opacity-40";
 const primaryBtn =
-  "rounded bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-40";
-const dateInputCls = "rounded-md border border-zinc-300 px-2 py-1 text-sm";
+  "rounded bg-brand px-2.5 py-1 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-40";
+const dateInputCls = "rounded-md border border-line-strong px-2 py-1 text-sm";
 
 /** Enough to choose from without turning the card into a month of buttons. */
 const MAX_RESCHEDULE_SLOTS = 12;
@@ -68,7 +68,7 @@ export function StudentSessionRow({
   return (
     <div
       id={`session-${session.id}`}
-      className="scroll-mt-24 rounded-xl border border-zinc-200 bg-white p-4 transition-shadow"
+      className="scroll-mt-24 rounded-xl border border-line bg-surface p-4 transition-shadow"
     >
       <div className="flex flex-wrap items-center gap-3">
         <span
@@ -77,8 +77,8 @@ export function StudentSessionRow({
           {initialsFor(session.tutorName)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-zinc-900">{session.tutorName}</p>
-          <p className="text-sm text-zinc-500">
+          <p className="font-medium text-ink">{session.tutorName}</p>
+          <p className="text-sm text-ink-subtle">
             {formatSessionTime(session.startTime, language)} · {t("count.minutes", { n: session.durationMinutes })}
           </p>
         </div>
@@ -102,7 +102,7 @@ export function StudentSessionRow({
               {t("sessionRow.pickOnSessionsPage")}
             </Link>
           ) : slotsByDay.length === 0 ? (
-            <p className="text-sm text-zinc-600">{t("sessionRow.noOpenTimes")}</p>
+            <p className="text-sm text-ink-muted">{t("sessionRow.noOpenTimes")}</p>
           ) : (
             <div className="space-y-2">
               {slotsByDay.map(([day, daySlots]) => (
@@ -121,7 +121,7 @@ export function StudentSessionRow({
                             if (result.error) setPickError(result.error);
                           })
                         }
-                        className="rounded-md border border-violet-300 bg-white px-2.5 py-1 text-sm text-violet-900 hover:border-violet-500 hover:bg-violet-100 disabled:opacity-50"
+                        className="rounded-md border border-violet-300 bg-surface px-2.5 py-1 text-sm text-violet-900 hover:border-violet-500 hover:bg-violet-100 disabled:opacity-50"
                       >
                         {pending && pickedSlot === slot.startIso ? t("sessionRow.booking") : slot.timeLabel}
                       </button>
@@ -131,16 +131,16 @@ export function StudentSessionRow({
               ))}
             </div>
           )}
-          {pickError && <p className="text-sm text-red-600">{pickError}</p>}
+          {pickError && <p className="text-sm text-danger">{pickError}</p>}
         </div>
       )}
 
       {session.status === "CANCELLED" && session.statusReason && (
-        <p className="mt-3 text-sm text-zinc-500">{t("tutorSessions.reasonPrefix", { reason: session.statusReason })}</p>
+        <p className="mt-3 text-sm text-ink-subtle">{t("tutorSessions.reasonPrefix", { reason: session.statusReason })}</p>
       )}
 
       {session.status === "RESCHEDULE_REQUESTED_BY_STUDENT" && (
-        <p className="mt-3 text-sm text-zinc-500">
+        <p className="mt-3 text-sm text-ink-subtle">
           {t("sessionRow.waitingTutor")}
           {session.proposedAltTime && (
             <>
@@ -186,7 +186,7 @@ export function StudentSessionRow({
 
       {!isPast && session.status === "RESCHEDULE_REQUESTED_BY_TUTOR" && (
         <div className="mt-3 space-y-2">
-          <div className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <div className="rounded-md bg-warning-wash px-3 py-2 text-sm text-warning-ink">
             {t("sessionRow.tutorProposed")}{" "}
             <strong>{session.proposedAltTime && formatSessionTime(session.proposedAltTime, language)}</strong>
           </div>
@@ -232,9 +232,9 @@ export function StudentSessionRow({
       )}
 
       {session.notes && (
-        <div className="mt-3 border-t border-zinc-100 pt-3">
-          <p className="mb-1 text-xs font-medium text-zinc-500">{t("sessionRow.sessionNotes")}</p>
-          <p className="whitespace-pre-line text-sm text-zinc-700">{session.notes}</p>
+        <div className="mt-3 border-t border-line-soft pt-3">
+          <p className="mb-1 text-xs font-medium text-ink-subtle">{t("sessionRow.sessionNotes")}</p>
+          <p className="whitespace-pre-line text-sm text-ink-soft">{session.notes}</p>
         </div>
       )}
     </div>

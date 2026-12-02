@@ -35,8 +35,8 @@ export function StudentCourseGrid({ courses }: { courses: StudentCourseCard[] })
   if (courses.length === 0) {
     return (
       <div className={`${cardCls} px-5 py-12 text-center`}>
-        <p className="text-sm font-medium text-zinc-700">{t("courses.empty")}</p>
-        <p className="mt-1 text-sm text-zinc-500">{t("courses.emptyHint")}</p>
+        <p className="text-sm font-medium text-ink-soft">{t("courses.empty")}</p>
+        <p className="mt-1 text-sm text-ink-subtle">{t("courses.emptyHint")}</p>
       </div>
     );
   }
@@ -45,7 +45,7 @@ export function StudentCourseGrid({ courses }: { courses: StudentCourseCard[] })
     <div className="space-y-4">
       {courses.length >= SEARCH_FROM && (
         <div className="relative max-w-sm">
-          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
           <input
             type="search"
             value={query}
@@ -57,7 +57,7 @@ export function StudentCourseGrid({ courses }: { courses: StudentCourseCard[] })
       )}
 
       {shown.length === 0 ? (
-        <p className={`${cardCls} px-5 py-10 text-center text-sm text-zinc-500`}>{t("courses.noMatch")}</p>
+        <p className={`${cardCls} px-5 py-10 text-center text-sm text-ink-subtle`}>{t("courses.noMatch")}</p>
       ) : (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {shown.map((course) => (
@@ -77,21 +77,21 @@ export function StudentCourseGrid({ courses }: { courses: StudentCourseCard[] })
                 )}
                 <div className="flex flex-1 flex-col p-3">
                   {course.subject && (
-                    <p className="truncate text-[11px] font-medium uppercase tracking-wide text-zinc-500">{course.subject}</p>
+                    <p className="truncate text-[11px] font-medium uppercase tracking-wide text-ink-subtle">{course.subject}</p>
                   )}
-                  <h2 className="mt-0.5 line-clamp-2 text-sm font-semibold text-zinc-900 group-hover:text-blue-700">{course.title}</h2>
-                  {course.description && <p className="mt-1 line-clamp-2 text-xs text-zinc-500">{course.description}</p>}
+                  <h2 className="mt-0.5 line-clamp-2 text-sm font-semibold text-ink group-hover:text-brand-ink">{course.title}</h2>
+                  {course.description && <p className="mt-1 line-clamp-2 text-xs text-ink-subtle">{course.description}</p>}
                   <div className="mt-auto pt-3">
                     {course.pct === null ? (
-                      <p className="text-xs text-zinc-400">{t("courses.lessonsCount", { n: course.lessonCount })}</p>
+                      <p className="text-xs text-ink-faint">{t("courses.lessonsCount", { n: course.lessonCount })}</p>
                     ) : (
                       <>
-                        <div className="flex items-baseline justify-between gap-2 text-[11px] text-zinc-500">
+                        <div className="flex items-baseline justify-between gap-2 text-[11px] text-ink-subtle">
                           <span>{t("courses.lessonsProgress", { done: course.completed ?? 0, total: course.lessonCount })}</span>
-                          <span className="font-medium text-zinc-700">{course.pct}%</span>
+                          <span className="font-medium text-ink-soft">{course.pct}%</span>
                         </div>
-                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-zinc-100">
-                          <div className="h-full rounded-full bg-blue-600" style={{ width: `${course.pct}%` }} />
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-sunken">
+                          <div className="h-full rounded-full bg-brand" style={{ width: `${course.pct}%` }} />
                         </div>
                       </>
                     )}

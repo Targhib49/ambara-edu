@@ -103,6 +103,8 @@ enum QuizStyle {
   REVIEW  // practice: a mixed set drawn from earlier chapters, for spaced revision
   EXAM    // graded: a try-out you only get one go at
   PROJECT // graded: a guided project in a mini editor, one PROJECT_STEP question per step
+  WARMUP  // "Pemanasan": after a lesson, one question at a time with step hints, checked instantly, ungraded
+  CHECK   // "Uji pemahaman": after a lesson, graded, optional timer, question navigator
 }
 
 enum SubmissionStatus {
@@ -134,6 +136,7 @@ model User {
   invoices          Invoice[]
   timedQuizSessions TimedQuizSession[]
   practiceProgress  PracticeProgress[]
+  dailyQuizRuns     DailyQuizRun[]
   projectProgress   ProjectProgress[]
   guidedCodeProgress GuidedCodeProgress[]
   verificationTokens EmailVerificationToken[]
@@ -569,6 +572,9 @@ model Question {
   // Shape depends on `type` — validated by Zod in src/lib/quiz/schema.ts
   // (mirrors the ContentBlock.data pattern from the content model).
   correctAnswer Json
+  // Step-by-step hints a Pemanasan (WARMUP) shows one at a time on request.
+  // Other styles ignore them.
+  hints         String[]     @default([])
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
@@ -832,4 +838,18 @@ model SyllabusRequest {
 
   @@unique([studentId, syllabusId])
   @@index([status])
+}
+
+// One row per student per day they finished the daily quiz (Arena latihan).
+// The questions themselves are drawn fresh from published quizzes, seeded by
+// student + day, so only the result needs keeping — it drives the streak.
+model DailyQuizRun {
+  studentId   String   @db.Uuid
+  student     User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  day         String   // YYYY-MM-DD in Asia/Jakarta
+  correct     Int
+  total       Int
+  completedAt DateTime @default(now())
+
+  @@id([studentId, day])
 }

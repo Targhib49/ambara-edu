@@ -31,6 +31,7 @@ export function MasteryPractice({
   runs,
   boardSessionId,
   quizTitle,
+  hints = {},
 }: {
   quizId: string;
   /** Only questions that can be checked instantly, in authored order. */
@@ -40,6 +41,8 @@ export function MasteryPractice({
   /** The live session's board, when there is one: shows "Ask tutor". */
   boardSessionId: string | null;
   quizTitle: string;
+  /** Pemanasan: step hints per question id, revealed one at a time. */
+  hints?: Record<string, string[]>;
 }) {
   const t = useT();
   const [pending, startTransition] = useTransition();
@@ -52,6 +55,7 @@ export function MasteryPractice({
   // Bumped on every fresh try, so the answer control (the code editor keeps its
   // own text) remounts empty.
   const [tryKey, setTryKey] = useState(0);
+  const [hintsShown, setHintsShown] = useState(0);
 
   const current = questions.find((q) => q.id === queue[0]) ?? null;
   const total = questions.length;
@@ -105,6 +109,7 @@ export function MasteryPractice({
     // A mastered question leaves the queue; one whose solution was read goes
     // to the back, to be met again once it's no longer fresh.
     setQueue(([head, ...rest]) => (phase.kind === "revealed" ? [...rest, head] : rest));
+    setHintsShown(0);
     freshTry();
   }
 
@@ -153,6 +158,31 @@ export function MasteryPractice({
                 />
               </fieldset>
             </div>
+            {(hints[current.id]?.length ?? 0) > 0 && phase.kind !== "correct" && (
+              <div className="mt-4 space-y-2 rounded-card border border-warning-line bg-warning-wash px-4 py-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="flex-1 text-sm font-semibold text-warning-ink">
+                    {hintsShown === 0
+                      ? t("warmup.hintsAvailable", { n: hints[current.id].length })
+                      : t("warmup.hintOf", { n: hintsShown, total: hints[current.id].length })}
+                  </span>
+                  {hintsShown < hints[current.id].length && (
+                    <button
+                      type="button"
+                      onClick={() => setHintsShown((n) => n + 1)}
+                      className="min-h-10 rounded-control border border-warning-line bg-surface px-3 text-sm font-semibold text-warning-ink hover:bg-warning-soft"
+                    >
+                      {hintsShown === 0 ? t("warmup.showHint") : t("warmup.nextHint")}
+                    </button>
+                  )}
+                </div>
+                {hints[current.id].slice(0, hintsShown).map((h, i) => (
+                  <p key={i} className="text-sm leading-relaxed text-ink-soft">
+                    <strong>{t("warmup.step", { n: i + 1 })}</strong> <MathText text={h} />
+                  </p>
+                ))}
+              </div>
+            )}
             {boardSessionId && phase.kind !== "correct" && (
               <div className="mt-3">
                 <ShareQuestionButton

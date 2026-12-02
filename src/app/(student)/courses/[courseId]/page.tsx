@@ -5,68 +5,21 @@ import { StartOpenCourseButton } from "@/app/(student)/explore/explore-ui";
 import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth";
 import { nowMs, formatSessionTime } from "@/lib/sessions/format";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { summarizeCourseProgress } from "@/lib/progress";
-import { buildChapterItems, chapterStatus } from "@/lib/courseItems";
-import { ChapterSection } from "@/components/student/ChapterSection";
-import { btnPrimary, cardCls } from "@/components/ui/styles";
 import { getLanguage, getT } from "@/lib/i18n/server";
 import { requireUuids } from "@/lib/params";
+import { loadCourseOutline, type OutlineChapter } from "@/lib/student/courseOutline";
+import { QuizChip } from "@/components/student/QuizChip";
+import { courseTone } from "@/lib/ui/courseTone";
+import { ArrowRightIcon } from "@/components/student/art";
 
-const UPCOMING_LIMIT = 5;
-
-export default async function StudentTrackPage({
-  params,
-}: {
-  params: Promise<{ courseId: string }>;
-}) {
+export default async function StudentCoursePage({ params }: { params: Promise<{ courseId: string }> }) {
   const { courseId } = await params;
   requireUuids(courseId);
   const student = await requireStudent();
   const t = await getT();
   const language = await getLanguage();
 
-  const course = await db.course.findFirst({
-    where: { id: courseId, status: "PUBLISHED", enrollments: { some: { studentId: student.id } } },
-    include: {
-      chapters: {
-        orderBy: { order: "asc" },
-        include: {
-          lessons: {
-            where: { status: "PUBLISHED" },
-            orderBy: { order: "asc" },
-            select: {
-              id: true,
-              title: true,
-              // Types only — enough to label the row, without pulling every
-              // block's JSON payload for the whole course.
-              blocks: { select: { type: true } },
-              progress: {
-                where: { studentId: student.id },
-                select: { completedAt: true, lastViewedAt: true },
-              },
-              quizzes: {
-                where: { status: "PUBLISHED" },
-                orderBy: { createdAt: "asc" },
-                select: {
-                  id: true,
-                  title: true,
-                  style: true,
-                  questions: { select: { points: true } },
-                  submissions: {
-                    where: { studentId: student.id },
-                    select: { status: true, autoScore: true, manualScore: true },
-                  },
-                  practiceProgress: { where: { studentId: student.id }, select: { completedAt: true } },
-                  projectProgress: { where: { studentId: student.id }, select: { passedIds: true } },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
+  const course = await loadCourseOutline(courseId, student.id);
   // Not enrolled isn't always "no such course": it can be behind a gate they
   // haven't passed, or open to everyone and simply not started yet.
   if (!course) {
@@ -74,13 +27,12 @@ export default async function StudentTrackPage({
     if (admission.allowed === false && admission.reason === "locked") {
       return (
         <div className="mx-auto w-full max-w-lg px-4 py-16 text-center">
-          <p aria-hidden className="text-3xl">🔒</p>
-          <h1 className="mt-3 text-xl font-semibold text-zinc-900">{t("course.locked")}</h1>
-          <p className="mt-2 text-sm text-zinc-600">
+          <h1 className="font-display text-2xl font-extrabold text-ink">{t("course.locked")}</h1>
+          <p className="mt-2 text-sm text-ink-muted">
             {t("syllabus.locked", { course: admission.afterTitle, needed: admission.needed })} ·{" "}
             {t("syllabus.lockedNow", { have: admission.have })}
           </p>
-          <Link href="/explore" className="mt-4 inline-block text-sm font-medium text-blue-700 hover:underline">
+          <Link href="/explore" className="mt-4 inline-block text-sm font-semibold text-brand-ink hover:underline">
             {admission.syllabusTitle} →
           </Link>
         </div>
@@ -90,9 +42,9 @@ export default async function StudentTrackPage({
       const open = await db.course.findUniqueOrThrow({ where: { id: courseId }, select: { title: true, description: true } });
       return (
         <div className="mx-auto w-full max-w-lg px-4 py-16 text-center">
-          <h1 className="text-xl font-semibold text-zinc-900">{open.title}</h1>
-          {open.description && <p className="mt-2 text-sm text-zinc-600">{open.description}</p>}
-          <p className="mt-2 text-sm text-zinc-500">{t("course.access.OPEN.hint")}</p>
+          <h1 className="font-display text-2xl font-extrabold text-ink">{open.title}</h1>
+          {open.description && <p className="mt-2 text-sm text-ink-muted">{open.description}</p>}
+          <p className="mt-2 text-sm text-ink-subtle">{t("course.access.OPEN.hint")}</p>
           <div className="mt-4 flex justify-center">
             <StartOpenCourseButton courseId={courseId} />
           </div>
@@ -102,145 +54,238 @@ export default async function StudentTrackPage({
     notFound();
   }
 
-  // The chapters' own tests — quizzes not tied to one lesson — shown after each
-  // chapter's last lesson.
-  const chapterTests = await db.quiz.findMany({
-    where: { lessonId: null, status: "PUBLISHED", chapter: { courseId: course.id } },
-    orderBy: { createdAt: "asc" },
-    select: {
-      id: true,
-      title: true,
-      chapterId: true,
-      style: true,
-      questions: { select: { points: true } },
-      submissions: { where: { studentId: student.id }, select: { status: true, autoScore: true, manualScore: true } },
-      practiceProgress: { where: { studentId: student.id }, select: { completedAt: true } },
-      projectProgress: { where: { studentId: student.id }, select: { passedIds: true } },
-    },
-  });
-  const testsByChapter = new Map<string, typeof chapterTests>();
-  for (const test of chapterTests) {
-    if (!test.chapterId) continue;
-    testsByChapter.set(test.chapterId, [...(testsByChapter.get(test.chapterId) ?? []), test]);
-  }
-
-  const upcomingSessions = await db.session.findMany({
-    where: {
-      studentId: student.id,
-      status: { not: "CANCELLED" },
-      startTime: { gte: new Date(nowMs()) },
-    },
+  const nextSession = await db.session.findFirst({
+    where: { studentId: student.id, status: { in: ["CONFIRMED", "PROPOSED"] }, startTime: { gte: new Date(nowMs()) } },
     include: { tutor: { select: { name: true } } },
     orderBy: { startTime: "asc" },
-    take: UPCOMING_LIMIT,
   });
 
-  const orderedLessons = course.chapters.flatMap((m) => m.lessons);
-  const progress = summarizeCourseProgress(orderedLessons);
-  const resumeLesson = progress.resumeLessonId
-    ? orderedLessons.find((l) => l.id === progress.resumeLessonId)
-    : null;
-
-  // Chapters as interleaved item lists, plus the single item the student should
-  // pick up next — the first unfinished thing in course order.
-  const chapterViews = course.chapters
-    .filter((c) => c.lessons.length > 0 || testsByChapter.has(c.id))
-    .map((chapter) => {
-      const items = buildChapterItems(course.id, chapter.lessons, testsByChapter.get(chapter.id) ?? []);
-      return { id: chapter.id, title: chapter.title, items, status: chapterStatus(items) };
-    });
-  const nextItemKey =
-    // Practice is optional, so it's never the suggested next step.
-    chapterViews.flatMap((c) => c.items).find((i) => !i.complete && !i.optional)?.key ?? null;
+  const tone = courseTone(course.title);
+  const lessons = course.chapters.flatMap((c) => c.lessons);
+  const resume = lessons.find((l) => !l.complete);
+  const pct = course.lessonCount ? Math.round((course.lessonsDone / course.lessonCount) * 100) : 0;
+  // The chapter that holds the next lesson stays open; the others fold.
+  const currentChapterId = course.chapters.find((c) => !c.complete)?.id ?? null;
 
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_280px]">
-      <div className="min-w-0 space-y-6">
-        <Breadcrumbs
-          items={[
-            { label: t("nav.home"), href: "/dashboard" },
-            { label: t("nav.myCourses"), href: "/courses" },
-            { label: course.title },
-          ]}
-        />
-        <div className={`${cardCls} overflow-hidden p-6 lg:p-8`}>
-          {course.coverImagePath && (
-            // Signed URL behind a redirect — not something next/image can optimise.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={`/api/courses/${course.id}/cover?v=${encodeURIComponent(course.coverImagePath)}`}
-              alt=""
-              className="-mx-6 -mt-6 mb-6 aspect-[16/6] w-[calc(100%+3rem)] max-w-none object-cover lg:-mx-8 lg:-mt-8 lg:w-[calc(100%+4rem)]"
-            />
-          )}
-          <h1 className="text-2xl font-semibold">{course.title}</h1>
-          {course.description && <p className="mt-2 text-sm text-zinc-600">{course.description}</p>}
-          {progress.total > 0 && (
-            <div className="mt-5 space-y-1.5">
-              <div className="flex items-baseline justify-between gap-3 text-xs text-zinc-500">
-                <span>{t("studentCourse.lessonsComplete", { done: progress.completed, total: progress.total })}</span>
-                <span className="font-medium text-zinc-700">{progress.pct}%</span>
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-zinc-100">
-                <div
-                  className="h-full rounded-full bg-blue-600 transition-[width]"
-                  style={{ width: `${progress.pct}%` }}
-                />
-              </div>
-            </div>
-          )}
-          {resumeLesson ? (
-            <Link
-              href={`/courses/${course.id}/lessons/${resumeLesson.id}`}
-              className={`${btnPrimary} mt-5 max-w-full`}
-            >
-              <span className="truncate">
-                {progress.started ? t("studentCourse.continue") : t("studentCourse.startLearning")}: {resumeLesson.title} →
-              </span>
-            </Link>
-          ) : progress.total > 0 ? (
-            <p className="mt-5 inline-block rounded-md bg-green-50 px-4 py-2 text-sm font-medium text-green-700">
-              {t("studentCourse.allComplete")}
-            </p>
-          ) : null}
-        </div>
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
+      <nav aria-label={t("nav.breadcrumb")} className="flex gap-2 text-[13px] text-ink-subtle">
+        <Link href="/courses" className="font-medium text-brand-ink hover:underline">
+          {t("nav.myCourses")}
+        </Link>
+        <span aria-hidden>›</span>
+        <span className="truncate">{course.title}</span>
+      </nav>
 
-        <div className={`${cardCls} overflow-hidden`}>
-          {chapterViews.map((chapter) => (
-            <ChapterSection
+      <section className={`flex flex-wrap items-center gap-6 rounded-[28px] p-6 sm:p-8 ${tone.soft}`}>
+        <span className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[22px] ${tone.solid}`} aria-hidden>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z" />
+            <path d="M22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" />
+          </svg>
+        </span>
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5">
+          <div className="space-y-1">
+            <h1 className="font-display text-[28px] font-extrabold leading-tight tracking-tight text-ink sm:text-[32px]">{course.title}</h1>
+            <p className="text-[15px] text-ink-soft">
+              {t("course.facts", { chapters: course.chapters.length, lessons: course.lessonCount })}
+              {course.description ? ` · ${course.description}` : ""}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="flex max-w-sm flex-[1_1_240px] items-center gap-2.5">
+              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface">
+                <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
+              </div>
+              <span className="text-[13px] font-semibold tabular-nums text-ink-soft">
+                {t("dash.lessonsOf", { n: course.lessonsDone, total: course.lessonCount })}
+              </span>
+            </div>
+            {course.average !== null && (
+              <span className="text-[13px] text-ink-soft">
+                {t("course.avgScore")} <strong className="text-ink">{course.average}</strong>
+              </span>
+            )}
+          </div>
+        </div>
+        {resume && (
+          <Link
+            href={`/courses/${course.id}/lessons/${resume.id}`}
+            className="inline-flex h-12 max-w-full items-center gap-2.5 rounded-full bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover"
+          >
+            <span className="truncate">
+              {t(resume.viewed || course.lessonsDone > 0 ? "course.continueAt" : "course.startAt", { title: resume.title })}
+            </span>
+            <ArrowRightIcon className="h-[18px] w-[18px] shrink-0" />
+          </Link>
+        )}
+      </section>
+
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <section aria-labelledby="contents-title" className="min-w-0 space-y-3">
+          <h2 id="contents-title" className="font-display text-lg font-bold text-ink">
+            {t("course.contents")}
+          </h2>
+          {course.chapters.length === 0 && <p className="text-sm text-ink-subtle">{t("studentCourse.noPublishedLessons")}</p>}
+          {course.chapters.map((chapter, i) => (
+            <ChapterCard
               key={chapter.id}
-              title={chapter.title}
-              items={chapter.items}
-              status={chapter.status}
-              nextItemKey={nextItemKey}
+              courseId={course.id}
+              chapter={chapter}
+              number={i + 1}
+              open={chapter.id === currentChapterId}
+              nextLessonId={resume?.id ?? null}
             />
           ))}
-          {course.chapters.every((m) => m.lessons.length === 0) && (
-            <p className="px-6 py-5 text-sm text-zinc-500">{t("studentCourse.noPublishedLessons")}</p>
+        </section>
+
+        <div className="space-y-5">
+          <section aria-labelledby="arena-title" className="space-y-3 rounded-[24px] border border-[#f7dcaa] bg-[#fff4e3] p-5">
+            <h2 id="arena-title" className="font-display text-[17px] font-bold text-ink">
+              {t("playground.arena")}
+            </h2>
+            <p className="text-sm text-[#5c4320]">{t("course.arenaBlurb")}</p>
+            <Link href="/playground/daily" className="flex h-11 items-center justify-center rounded-control bg-ink font-semibold text-white hover:bg-ink-soft">
+              {t("dash.dailyQuizLink")}
+            </Link>
+            <Link href="/playground/arena" className="block text-center text-[13px] font-semibold text-[#8f4206] hover:underline">
+              {t("course.openArena")} →
+            </Link>
+          </section>
+
+          <section aria-labelledby="scores-title" className="space-y-3 rounded-[24px] border border-line bg-surface p-5">
+            <h2 id="scores-title" className="font-display text-[17px] font-bold text-ink">
+              {t("course.scoresHere")}
+            </h2>
+            {course.scored.length === 0 ? (
+              <p className="text-sm text-ink-subtle">{t("course.noScoresYet")}</p>
+            ) : (
+              <ul className="space-y-2.5">
+                {course.scored.slice(-5).reverse().map((q) => (
+                  <li key={q.id}>
+                    <Link href={`/quizzes/${q.id}`} className="flex items-baseline gap-3 hover:underline">
+                      <span className="min-w-0 flex-1 truncate text-ink">{q.title}</span>
+                      <strong className="tabular-nums text-ink">{q.scorePct}</strong>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {nextSession && (
+            <section className="flex items-center gap-3.5 rounded-[24px] border border-line bg-surface p-5">
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-ink">{t("course.nextSession")}</h2>
+                <p className="text-[13px] text-ink-muted">
+                  {formatSessionTime(nextSession.startTime, language)} · {nextSession.tutor.name}
+                </p>
+              </div>
+            </section>
           )}
         </div>
       </div>
-
-      <aside className="xl:sticky xl:top-14 xl:self-start">
-        <div className={`${cardCls} p-5`}>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500">{t("tutorSessions.tabUpcoming")}</h2>
-          {upcomingSessions.length === 0 ? (
-            <p className="text-sm text-zinc-500">{t("studentSessions.noUpcoming")}</p>
-          ) : (
-            <ul className="space-y-3">
-              {upcomingSessions.map((s) => (
-                <li key={s.id} className="border-l-2 border-blue-400 pl-3">
-                  <p className="text-sm font-medium text-zinc-900">{s.tutor.name}</p>
-                  <p className="text-xs text-zinc-500">{formatSessionTime(s.startTime, language)}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link href="/profile?tab=sessions" className="mt-4 inline-block text-sm text-blue-700 hover:underline">
-            {t("course.viewAllSessions")} →
-          </Link>
-        </div>
-      </aside>
     </div>
+  );
+}
+
+async function ChapterCard({
+  courseId,
+  chapter,
+  number,
+  open,
+  nextLessonId,
+}: {
+  courseId: string;
+  chapter: OutlineChapter;
+  number: number;
+  open: boolean;
+  nextLessonId: string | null;
+}) {
+  const t = await getT();
+  const done = chapter.lessons.filter((l) => l.complete).length;
+  const testScore = chapter.tests.find((q) => q.scorePct !== null)?.scorePct ?? null;
+  return (
+    <details open={open} className={`group overflow-hidden rounded-[20px] bg-surface ${open ? "border-2 border-brand-line" : "border border-line"}`}>
+      <summary className={`flex cursor-pointer list-none items-center gap-3.5 px-5 py-4 [&::-webkit-details-marker]:hidden ${open ? "bg-[#f5f8ff]" : "hover:bg-surface-muted"}`}>
+        {chapter.complete ? (
+          <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#1f9d55] text-white" aria-label={t("outline.complete")}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m5 12 5 5 9-10" />
+            </svg>
+          </span>
+        ) : (
+          <span className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-[3px] text-xs font-bold ${chapter.started ? "border-brand text-brand-ink" : "border-line-strong text-ink-muted"}`}>
+            {number}
+          </span>
+        )}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-semibold text-ink">{chapter.title}</span>
+          <span className="text-[13px] text-ink-subtle">
+            {chapter.complete
+              ? t("course.chapterDone", { n: chapter.lessons.length })
+              : chapter.started
+                ? t("course.chapterProgress", { done, total: chapter.lessons.length })
+                : t("course.chapterNotStarted", { n: chapter.lessons.length })}
+          </span>
+        </span>
+        {chapter.complete && testScore !== null ? (
+          <span className="text-[13px] text-ink-muted">
+            {t("course.chapterTest")} <strong className="text-[15px] text-ink">{testScore}</strong>
+          </span>
+        ) : (
+          open && !chapter.complete && (
+            <span className="hidden h-[26px] items-center rounded-full bg-brand-soft px-2.5 text-xs font-semibold text-brand-ink sm:inline-flex">
+              {t("course.studying")}
+            </span>
+          )
+        )}
+      </summary>
+      <ol>
+        {chapter.lessons.map((lesson) => {
+          const isNext = lesson.id === nextLessonId;
+          return (
+            <li key={lesson.id} className={`flex flex-col gap-2 border-t border-line-soft py-3.5 pl-5 pr-5 sm:pl-[68px] ${isNext ? "bg-[#fbfcff]" : ""}`}>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {lesson.complete ? (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f9d55" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={t("lesson.completed")} className="shrink-0">
+                    <path d="m5 12 5 5 9-10" />
+                  </svg>
+                ) : (
+                  <span className={`h-[18px] w-[18px] shrink-0 rounded-full border-2 ${isNext ? "border-brand" : "border-line-strong"}`} aria-hidden />
+                )}
+                <Link href={`/courses/${courseId}/lessons/${lesson.id}`} className={`min-w-0 flex-[1_1_200px] hover:underline ${lesson.complete || isNext ? "font-semibold text-ink" : "text-ink-soft"}`}>
+                  {lesson.title}
+                </Link>
+                {isNext && (
+                  <Link href={`/courses/${courseId}/lessons/${lesson.id}`} className="inline-flex h-10 items-center rounded-control bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover">
+                    {lesson.viewed ? t("dash.continue") : t("dash.start")}
+                  </Link>
+                )}
+              </div>
+              {lesson.quizzes.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pl-7">
+                  {lesson.quizzes.map((q) => (
+                    <QuizChip key={q.id} quiz={q} />
+                  ))}
+                </div>
+              )}
+            </li>
+          );
+        })}
+        {chapter.tests.map((q) => (
+          <li key={q.id} className="flex flex-wrap items-center gap-2.5 border-t border-line-soft py-3.5 pl-5 pr-5 sm:pl-[68px]">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a24a07" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+              <path d="M12 8v4l2.5 2.5" />
+              <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+            </svg>
+            <Link href={`/quizzes/${q.id}`} className="min-w-0 flex-1 font-semibold text-ink hover:underline">
+              {q.title}
+            </Link>
+            <QuizChip quiz={q} />
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }

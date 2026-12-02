@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth";
-import { PageHeader, PageTabs } from "@/components/ui/PageHeader";
 import { getLanguage, getT } from "@/lib/i18n/server";
 import { ProfileForms } from "@/components/ui/ProfileForms";
 import { EmailVerificationCard } from "@/components/student/EmailVerificationCard";
@@ -14,7 +13,7 @@ import { SUBMISSION_STATUS_BADGE_CLASS, submissionStatusKey } from "@/lib/quiz/f
 import { summarizeCourseProgress } from "@/lib/progress";
 import { formatIDR } from "@/lib/billing/money";
 import { nowMs } from "@/lib/sessions/format";
-import { badgeColorForKey, initialsFor } from "@/lib/ui/palette";
+import { initialsFor } from "@/lib/ui/palette";
 import { cardCls } from "@/components/ui/styles";
 
 const TABS = ["overview", "sessions", "billing", "progress", "account"] as const;
@@ -35,23 +34,30 @@ export default async function StudentProfilePage({ searchParams }: { searchParam
   const tab: TabKey = (TABS as readonly string[]).includes(requested ?? "") ? (requested as TabKey) : "overview";
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
-      <PageHeader
-        crumbs={[{ label: t("nav.home"), href: "/dashboard" }, { label: t("profile.title") }]}
-        title={
-          <span className="flex items-center gap-3">
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${badgeColorForKey(student.name)}`}>
-              {initialsFor(student.name)}
-            </span>
-            <span className="min-w-0 truncate">{student.name}</span>
-          </span>
-        }
-        meta={student.email}
-      />
-      <PageTabs
-        active={tab}
-        tabs={TABS.map((key) => ({ key, label: t(`profile.tab.${key}`), href: key === "overview" ? "/profile" : `/profile?tab=${key}` }))}
-      />
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
+      <section className="flex flex-wrap items-center gap-5 rounded-[28px] bg-brand-soft p-6 sm:p-7">
+        <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-surface bg-[#ffe2cc] font-display text-[28px] font-extrabold text-[#8a3a06]">
+          {initialsFor(student.name)}
+        </span>
+        <div className="min-w-0 flex-[1_1_240px] space-y-1">
+          <h1 className="font-display text-[28px] font-extrabold tracking-tight text-ink">{student.name}</h1>
+          <p className="truncate text-ink-soft">{student.email}</p>
+        </div>
+      </section>
+      <nav aria-label={t("profile.title")} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:self-start sm:px-0">
+        <div className="flex gap-1.5 rounded-2xl border border-line bg-surface p-1.5">
+          {TABS.map((key) => (
+            <Link
+              key={key}
+              href={key === "overview" ? "/profile" : `/profile?tab=${key}`}
+              aria-current={tab === key ? "page" : undefined}
+              className={`inline-flex h-10 shrink-0 items-center rounded-[11px] px-4 font-semibold ${tab === key ? "bg-ink text-white" : "text-ink-soft hover:bg-surface-muted"}`}
+            >
+              {t(`profile.tab.${key}`)}
+            </Link>
+          ))}
+        </div>
+      </nav>
 
       {tab === "overview" && <Overview studentId={student.id} />}
       {tab === "sessions" && <StudentSessions studentId={student.id}/>}

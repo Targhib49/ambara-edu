@@ -2,7 +2,7 @@
 
 import { randomUUID } from "crypto";
 import { getT } from "@/lib/i18n/server";
-import { EXAM_DEFAULTS, TRYOUT_DEFAULTS, isTimedStyle, parseQuizStyle } from "@/lib/quiz/styles";
+import { EXAM_DEFAULTS, TRYOUT_DEFAULTS, isTimedQuiz, isTimedStyle, parseQuizStyle } from "@/lib/quiz/styles";
 import { DRILL_DEFAULTS, DRILL_SECONDS_MAX, DRILL_SECONDS_MIN, parseDrillSkill } from "@/lib/drills/registry";
 import { REVIEW_COUNT_DEFAULT, REVIEW_COUNT_MAX } from "@/lib/quiz/review";
 import { PART_LETTERS } from "@/lib/quiz/format";
@@ -225,6 +225,7 @@ export async function duplicateQuiz(
         prompt: q.prompt,
         points: q.points,
         explanation: q.explanation,
+        hints: q.hints,
         options: q.options,
         correctAnswer: q.correctAnswer as Prisma.InputJsonValue,
       })),
@@ -283,7 +284,16 @@ export async function updateQuizMeta(quizId: string, formData: FormData) {
     maxAttempts: null,
     randomizeQuestionOrder: false,
   };
-  if (isTimedStyle(style)) {
+  if (style === "CHECK") {
+    // An Uji pemahaman's clock is optional: a blank limit leaves it untimed.
+    const timeLimitRaw = String(formData.get("timeLimitMinutes") ?? "").trim();
+    const maxAttemptsRaw = String(formData.get("maxAttempts") ?? "").trim();
+    tryout = {
+      timeLimitMinutes: timeLimitRaw ? Math.max(1, Math.round(Number(timeLimitRaw))) : null,
+      maxAttempts: maxAttemptsRaw ? Math.max(1, Math.round(Number(maxAttemptsRaw))) : null,
+      randomizeQuestionOrder: formData.get("randomizeQuestionOrder") === "on",
+    };
+  } else if (isTimedStyle(style)) {
     const timeLimitRaw = String(formData.get("timeLimitMinutes") ?? "").trim();
     const maxAttemptsRaw = String(formData.get("maxAttempts") ?? "").trim();
     tryout = {
@@ -457,6 +467,14 @@ export async function updateQuestion(
   return {};
 }
 
+/** A Pemanasan question's step hints, in order. Blank lines are dropped. */
+export async function updateQuestionHints(questionId: string, hints: string[]) {
+  await requireTutor();
+  const clean = hints.map((h) => String(h).trim()).filter(Boolean).slice(0, 10);
+  const question = await db.question.update({ where: { id: questionId }, data: { hints: clean } });
+  revalidatePath(`/tutor/quizzes/${question.quizId}`);
+}
+
 export async function deleteQuestion(questionId: string) {
   await requireTutor();
   const question = await db.question.delete({ where: { id: questionId } });
@@ -494,7 +512,7 @@ export async function startTimedAttempt(quizId: string) {
     where: { id: quizId },
     include: { questions: { select: { id: true }, orderBy: { order: "asc" } } },
   });
-  if (!isTimedStyle(quiz.style) || !quiz.timeLimitMinutes) return;
+  if (!isTimedQuiz(quiz) || !quiz.timeLimitMinutes) return;
 
   const existing = await db.timedQuizSession.findUnique({
     where: { studentId_quizId: { studentId: student.id, quizId } },

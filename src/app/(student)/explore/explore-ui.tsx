@@ -31,7 +31,7 @@ export function StartOpenCourseButton({ courseId }: { courseId: string }) {
       >
         {pending ? t("syllabus.starting") : t("syllabus.start")}
       </button>
-      {error && <span className="block text-xs text-red-700">{error}</span>}
+      {error && <span className="block text-xs text-danger-ink">{error}</span>}
     </span>
   );
 }
@@ -57,7 +57,7 @@ export function JoinSyllabusButton({ syllabusId }: { syllabusId: string }) {
       >
         {pending ? t("syllabus.starting") : t("syllabus.join")}
       </button>
-      {error && <span className="block text-xs text-red-700">{error}</span>}
+      {error && <span className="block text-xs text-danger-ink">{error}</span>}
     </span>
   );
 }
@@ -67,7 +67,7 @@ export function RequestAccessForm({ syllabusId, price }: { syllabusId: string; p
   const t = useT();
   const [state, action] = useActionState(requestSyllabus, empty);
   const [open, setOpen] = useState(false);
-  if (state.ok) return <p className="text-sm text-green-700">{t("syllabus.requestSent")}</p>;
+  if (state.ok) return <p className="text-sm text-success-ink">{t("syllabus.requestSent")}</p>;
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className={btnSecondary}>
@@ -82,7 +82,7 @@ export function RequestAccessForm({ syllabusId, price }: { syllabusId: string; p
         {t("syllabus.requestMessage")}
       </label>
       <textarea id={`msg-${syllabusId}`} name="message" rows={2} className={inputCls} />
-      {state.error && <p className="text-sm text-red-700">{state.error}</p>}
+      {state.error && <p className="text-sm text-danger-ink">{state.error}</p>}
       <div className="flex gap-2">
         <SubmitButton pendingLabel={t("action.adding")} className={btnPrimary}>
           {t("syllabus.request")}
@@ -103,7 +103,7 @@ export function WithdrawRequestButton({ requestId }: { requestId: string }) {
       type="button"
       disabled={pending}
       onClick={() => start(async () => void (await withdrawRequest(requestId)))}
-      className="text-xs font-medium text-zinc-500 hover:text-red-600 disabled:opacity-50"
+      className="text-xs font-medium text-ink-subtle hover:text-danger disabled:opacity-50"
     >
       {t("syllabus.withdraw")}
     </button>

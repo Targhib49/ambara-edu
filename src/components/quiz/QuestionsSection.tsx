@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { PracticeQuizContext, QuestionEditor, type QuestionForEdit } from "@/components/quiz/QuestionEditor";
 import { MESSAGES } from "@/lib/i18n/messages";
-import { deleteQuestion, moveQuestion } from "@/lib/actions/quizzes";
+import { deleteQuestion, moveQuestion, updateQuestionHints } from "@/lib/actions/quizzes";
+import { useTransition } from "react";
 import { formatCorrectAnswer } from "@/lib/quiz/format";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -36,7 +37,16 @@ const TYPE_KEYS: Record<QuestionType, MessageKey> = {
 /** The placeholder a new question starts with, in either language. */
 const NEW_QUESTION_PROMPTS: string[] = [MESSAGES["qEditor.newQuestion"].ID, MESSAGES["qEditor.newQuestion"].EN];
 
-export function QuestionsSection({ questions, practice = false }: { questions: QuestionForEdit[]; practice?: boolean }) {
+export function QuestionsSection({
+  questions,
+  practice = false,
+  withHints = false,
+}: {
+  questions: (QuestionForEdit & { hints?: string[] })[];
+  practice?: boolean;
+  /** A Pemanasan: each question also gets step hints. */
+  withHints?: boolean;
+}) {
   const t = useT();
   // Questions whose open/closed state the tutor flipped. A question still
   // carrying its placeholder prompt starts open — including one added after the
@@ -101,6 +111,7 @@ export function QuestionsSection({ questions, practice = false }: { questions: Q
             {expanded ? (
               <div className="border-t border-zinc-100 p-4">
                 <QuestionEditor question={q} />
+                {withHints && <HintsEditor questionId={q.id} initial={q.hints ?? []} />}
               </div>
             ) : (
               <p className="border-t border-zinc-100 px-4 py-2 text-xs text-zinc-500">
@@ -112,5 +123,42 @@ export function QuestionsSection({ questions, practice = false }: { questions: Q
       })}
     </div>
     </PracticeQuizContext.Provider>
+  );
+}
+
+/** Step hints for a Pemanasan question: one per line, shown one at a time. */
+function HintsEditor({ questionId, initial }: { questionId: string; initial: string[] }) {
+  const t = useT();
+  const [text, setText] = useState(initial.join("\n"));
+  const [pending, startTransition] = useTransition();
+  const [saved, setSaved] = useState(false);
+  return (
+    <div className="mt-4 space-y-2 border-t border-dashed border-zinc-200 pt-4">
+      <label className="block text-xs font-medium text-zinc-500" htmlFor={`hints-${questionId}`}>
+        {t("qEditor.hints")}
+      </label>
+      <textarea
+        id={`hints-${questionId}`}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={3}
+        placeholder={t("qEditor.hintsPlaceholder")}
+        className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+      />
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          startTransition(async () => {
+            await updateQuestionHints(questionId, text.split("\n"));
+            setSaved(true);
+            setTimeout(() => setSaved(false), 2000);
+          })
+        }
+        className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+      >
+        {pending ? t("action.saving") : saved ? t("qEditor.saved") : t("qEditor.saveHints")}
+      </button>
+    </div>
   );
 }

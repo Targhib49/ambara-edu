@@ -212,7 +212,7 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
             </div>
             {/* Only while a timed style is picked. Done in CSS so the page stays a
                 server component; switching a classic quiz over shows the house defaults. */}
-            <div className="hidden space-y-3 rounded-lg border border-violet-200 bg-violet-50/40 p-3 group-has-[input[value=TRYOUT]:checked]:block group-has-[input[value=EXAM]:checked]:block">
+            <div className="hidden space-y-3 rounded-lg border border-violet-200 bg-violet-50/40 p-3 group-has-[input[value=TRYOUT]:checked]:block group-has-[input[value=EXAM]:checked]:block group-has-[input[value=CHECK]:checked]:block">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-700">{t("quizStyle.timedSettings")}</p>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div>
@@ -221,7 +221,7 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
                     name="timeLimitMinutes"
                     type="number"
                     min={1}
-                    defaultValue={quiz.timeLimitMinutes ?? TRYOUT_DEFAULTS.timeLimitMinutes}
+                    defaultValue={quiz.style === "CHECK" ? (quiz.timeLimitMinutes ?? "") : (quiz.timeLimitMinutes ?? TRYOUT_DEFAULTS.timeLimitMinutes)}
                     className={inputCls}
                   />
                 </div>
@@ -232,7 +232,7 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
                     name="maxAttempts"
                     type="number"
                     min={1}
-                    defaultValue={quiz.style === "TRYOUT" ? (quiz.maxAttempts ?? "") : TRYOUT_DEFAULTS.maxAttempts}
+                    defaultValue={quiz.style === "TRYOUT" || quiz.style === "CHECK" ? (quiz.maxAttempts ?? "") : TRYOUT_DEFAULTS.maxAttempts}
                     // Exams keep one attempt whatever this says; see updateQuizMeta.
                     placeholder={t("quizDetail.unlimitedPlaceholder")}
                     className={inputCls}
@@ -247,6 +247,9 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
                   {t("quizDetail.randomizeTryout")}
                 </label>
               </div>
+              <p className="hidden text-xs text-violet-700 group-has-[input[value=CHECK]:checked]:block">
+                {t("quizStyle.checkClockHint")}
+              </p>
               <p className="hidden text-xs text-violet-700 group-has-[input[value=EXAM]:checked]:block">
                 {t("quizDetail.examOneAttempt")}
               </p>
@@ -333,7 +336,7 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
         {quiz.style === "PROJECT" ? (
           <ProjectAnswerKey steps={keySteps} />
         ) : (
-          <QuestionsSection questions={quiz.questions} practice={!isGradedStyle(quiz.style)} />
+          <QuestionsSection questions={quiz.questions} practice={!isGradedStyle(quiz.style)} withHints={quiz.style === "WARMUP"} />
         )}
 
         {/* A project's steps are written with the project, not added one type at a time. */}
