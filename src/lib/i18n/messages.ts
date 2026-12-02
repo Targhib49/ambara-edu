@@ -1834,6 +1834,7 @@ export const MESSAGES = {
   "week.legend.action": { ID: "Perlu tindakan", EN: "Needs action" },
   "week.legend.done": { ID: "Selesai", EN: "Done" },
   "week.legend.cancelled": { ID: "Dibatalkan", EN: "Cancelled" },
+  "login.noAccount": { ID: "Belum punya akun? Minta link undangan ke tutor kamu.", EN: "No account yet? Ask your tutor for an invite link." },
   "quizStyle.WARMUP": { ID: "Pemanasan", EN: "Warm-up" },
   "quizStyle.WARMUP.hint": { ID: "Setelah sesi: satu soal per layar, dicek langsung, dengan petunjuk langkah demi langkah. Tidak dinilai.", EN: "After a lesson: one question at a time, checked instantly, with step-by-step hints. Not graded." },
   "quizStyle.CHECK": { ID: "Uji pemahaman", EN: "Understanding check" },
