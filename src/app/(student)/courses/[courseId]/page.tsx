@@ -236,7 +236,7 @@ export default async function StudentTrackPage({
               ))}
             </ul>
           )}
-          <Link href="/sessions" className="mt-4 inline-block text-sm text-blue-700 hover:underline">
+          <Link href="/profile?tab=sessions" className="mt-4 inline-block text-sm text-blue-700 hover:underline">
             {t("course.viewAllSessions")} →
           </Link>
         </div>

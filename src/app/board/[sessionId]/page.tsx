@@ -43,7 +43,7 @@ export default async function BoardPage({
         initialPage={page}
         title={t("board.title", { name: other })}
         subtitle={formatSessionInstant(session.startTime, language)}
-        backHref={isTutor ? "/tutor/sessions" : "/sessions"}
+        backHref={isTutor ? "/tutor/sessions" : "/profile?tab=sessions"}
       />
     </LanguageProvider>
   );

@@ -98,7 +98,7 @@ export function StudentSessionRow({
           <p className="text-sm font-medium text-violet-900">{t("sessionRow.tutorNeedsMove")}</p>
           {session.statusReason && <p className="text-sm text-violet-800">&ldquo;{session.statusReason}&rdquo;</p>}
           {rescheduleSlots === undefined ? (
-            <Link href="/sessions" className="inline-block text-sm font-medium text-violet-800 hover:underline">
+            <Link href="/profile?tab=sessions" className="inline-block text-sm font-medium text-violet-800 hover:underline">
               {t("sessionRow.pickOnSessionsPage")}
             </Link>
           ) : slotsByDay.length === 0 ? (

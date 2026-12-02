@@ -11,7 +11,7 @@ import { BOOKING_HORIZON_DAYS, generateSlots, fromLocalParts } from "@/lib/sched
 
 function revalidateSessions() {
   revalidatePath("/tutor/sessions");
-  revalidatePath("/sessions");
+  revalidatePath("/profile");
 }
 
 export type CreateSessionState = { error?: string; success?: string };

@@ -14,7 +14,7 @@ export type BookingState = { error?: string; success?: string };
 
 function revalidateScheduling() {
   revalidatePath("/tutor/sessions");
-  revalidatePath("/sessions");
+  revalidatePath("/profile");
   revalidatePath("/dashboard");
 }
 

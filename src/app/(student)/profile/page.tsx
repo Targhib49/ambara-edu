@@ -26,7 +26,7 @@ const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short
 /**
  * The student's one page about themselves: next lesson, what they owe, how
  * they're doing, and their account — the same tabs the tutor sees for them.
- * Sessions and Billing are the very screens behind the sidebar shortcuts.
+ * /sessions and /billing redirect to the Sessions and Billing tabs.
  */
 export default async function StudentProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const student = await requireStudent();
@@ -54,7 +54,7 @@ export default async function StudentProfilePage({ searchParams }: { searchParam
       />
 
       {tab === "overview" && <Overview studentId={student.id} />}
-      {tab === "sessions" && <StudentSessions studentId={student.id} withHeader={false} />}
+      {tab === "sessions" && <StudentSessions studentId={student.id}/>}
       {tab === "billing" && (
         <div className="max-w-3xl">
           <BillingOverview studentId={student.id} viewer="student" />

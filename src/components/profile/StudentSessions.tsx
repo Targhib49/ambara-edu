@@ -1,6 +1,5 @@
 import { db } from "@/lib/db";
 import { SessionsBoard } from "@/components/sessions/SessionsBoard";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { getLanguage, getT } from "@/lib/i18n/server";
 import { SlideOverButton } from "@/components/ui/SlideOver";
 import { nowMs } from "@/lib/sessions/format";
@@ -13,10 +12,9 @@ import { feedUrlFor } from "@/lib/sessions/feedUrl";
 
 /**
  * A student's own sessions with booking, rescheduling and the calendar feed.
- * Rendered by the Sessions page (with its header) and by the Sessions tab of
- * the student's profile (actions only), so both stay one screen.
+ * Shown as the Sessions tab of the student's profile.
  */
-export async function StudentSessions({ studentId, withHeader }: { studentId: string; withHeader: boolean }) {
+export async function StudentSessions({ studentId }: { studentId: string }) {
   const t = await getT();
   const language = await getLanguage();
 
@@ -109,19 +107,10 @@ export async function StudentSessions({ studentId, withHeader }: { studentId: st
 
   return (
     <div className="space-y-6">
-      {withHeader ? (
-        <PageHeader
-          crumbs={[{ label: t("nav.home"), href: "/dashboard" }, { label: t("sessions.title") }]}
-          title={t("sessions.title")}
-          meta={meta}
-          actions={actions}
-        />
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-ink-subtle">{meta}</p>
-          <div className="flex flex-wrap gap-2">{actions}</div>
-        </div>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-ink-subtle">{meta}</p>
+        <div className="flex flex-wrap gap-2">{actions}</div>
+      </div>
       <SessionsBoard role="student" sessions={rows} rescheduleSlots={openSlots} />
     </div>
   );

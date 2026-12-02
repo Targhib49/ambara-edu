@@ -17,7 +17,7 @@ export type BillingResult = { error?: string; ok?: true; invoiceId?: string };
 
 function revalidateBilling(invoiceId?: string, studentId?: string) {
   revalidatePath("/tutor/billing");
-  revalidatePath("/billing");
+  revalidatePath("/profile");
   if (invoiceId) {
     revalidatePath(`/tutor/billing/${invoiceId}`);
     revalidatePath(`/billing/${invoiceId}`);

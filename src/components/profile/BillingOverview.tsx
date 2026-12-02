@@ -93,7 +93,7 @@ export async function BillingOverview({ studentId, viewer }: { studentId: string
           {viewer === "student" && (
             <>
               <p className="mt-1 text-sm text-brand-ink/80">{t("studentBilling.creditHint")}</p>
-              <Link href="/sessions" className="mt-1 inline-block text-sm font-medium text-brand-ink hover:underline">
+              <Link href="/profile?tab=sessions" className="mt-1 inline-block text-sm font-medium text-brand-ink hover:underline">
                 {t("studentBilling.book")}
               </Link>
             </>

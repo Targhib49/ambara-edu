@@ -32,7 +32,6 @@ export const MESSAGES = {
   "nav.myCourses": { ID: "Course kamu", EN: "My courses" },
   "nav.quizzes": { ID: "Quiz", EN: "Quizzes" },
   "nav.sessions": { ID: "Sesi", EN: "Sessions" },
-  "nav.mySessions": { ID: "Sesi kamu", EN: "My sessions" },
   "nav.students": { ID: "Siswa", EN: "Students" },
   "nav.playground": { ID: "Playground", EN: "Playground" },
   "nav.profile": { ID: "Profil", EN: "Profile" },
@@ -129,7 +128,6 @@ export const MESSAGES = {
   // --- student: quizzes, sessions, profile, playground --------------------
   "quizzes.title": { ID: "Quiz", EN: "Quizzes" },
   "quizzes.attemptedMeta": { ID: "{done} dari {total} sudah dikerjakan", EN: "{done} of {total} attempted" },
-  "sessions.title": { ID: "Sesi kamu", EN: "My sessions" },
   "sessions.upcomingMeta": { ID: "{n} akan datang", EN: "{n} upcoming" },
   "sessions.needsResponse": { ID: "{n} menunggu jawabanmu", EN: "{n} needs your response" },
   "sessions.book": { ID: "Pesan sesi", EN: "Book a session" },
@@ -1532,7 +1530,6 @@ export const MESSAGES = {
   "invoice.copied": { ID: "Tersalin", EN: "Copied" },
   "invoice.sessionsCovered": { ID: "Sesi yang tercakup", EN: "Sessions covered" },
   "studentBilling.title": { ID: "Tagihan", EN: "Billing" },
-  "studentBilling.subtitle": { ID: "Invoice les kamu dan pembayaran yang sudah tercatat.", EN: "Your tutoring invoices and the payments recorded." },
   "studentBilling.owed": { ID: "Belum dibayar", EN: "Outstanding" },
   "studentBilling.none": { ID: "Belum ada invoice untuk kamu.", EN: "You have no invoices yet." },
   "studentBilling.settled": { ID: "Semua invoice sudah lunas.", EN: "Every invoice is settled." },

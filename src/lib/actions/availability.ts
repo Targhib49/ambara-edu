@@ -10,7 +10,7 @@ export type AvailabilityState = { error?: string; success?: string };
 
 function revalidateScheduling() {
   revalidatePath("/tutor/sessions");
-  revalidatePath("/sessions");
+  revalidatePath("/profile");
 }
 
 export async function addAvailability(

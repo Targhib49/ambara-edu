@@ -145,14 +145,14 @@ export default async function StudentDashboardPage() {
               <h2 id="next-heading" className="font-medium text-ink">
                 {t("profile.nextSession")}
               </h2>
-              <Link href="/sessions" className="text-xs font-medium text-brand-ink hover:underline">
+              <Link href="/profile?tab=sessions" className="text-xs font-medium text-brand-ink hover:underline">
                 {t("action.viewAll")} →
               </Link>
             </div>
             {sessions.length === 0 ? (
               <Card className="text-sm text-ink-subtle">
                 {t("dash.noSessionsScheduled")}{" "}
-                <Link href="/sessions" className="font-medium text-brand-ink hover:underline">
+                <Link href="/profile?tab=sessions" className="font-medium text-brand-ink hover:underline">
                   {t("sessions.book")}
                 </Link>
               </Card>
@@ -183,7 +183,7 @@ export default async function StudentDashboardPage() {
             <Card className="border-warning-line bg-warning-wash">
               <p className="text-xs font-medium uppercase tracking-wide text-warning-ink">{t("studentBilling.owed")}</p>
               <p className="mt-1 text-2xl font-semibold text-warning-ink">{formatIDR(billing.owed, language)}</p>
-              <Link href="/billing" className="mt-2 inline-block text-sm font-medium text-warning-ink underline">
+              <Link href="/profile?tab=billing" className="mt-2 inline-block text-sm font-medium text-warning-ink underline">
                 {t("profile.seeBilling")}
               </Link>
             </Card>

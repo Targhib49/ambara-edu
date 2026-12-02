@@ -34,7 +34,7 @@ export default async function StudentInvoicePage({ params }: { params: Promise<{
         <Breadcrumbs
           items={[
             { label: t("nav.home"), href: "/" },
-            { label: t("studentBilling.title"), href: "/billing" },
+            { label: t("studentBilling.title"), href: "/profile?tab=billing" },
             { label: invoice.number },
           ]}
         />

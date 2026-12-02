@@ -1,12 +1,6 @@
-import { requireStudent } from "@/lib/auth";
-import { StudentSessions } from "@/components/profile/StudentSessions";
+import { redirect } from "next/navigation";
 
-/** Also the Sessions tab of the student's profile; this page stays as the sidebar shortcut. */
-export default async function StudentSessionsPage() {
-  const student = await requireStudent();
-  return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8">
-      <StudentSessions studentId={student.id} withHeader />
-    </div>
-  );
+/** Old sidebar shortcut; sessions now live on the profile. Kept so bookmarks still land. */
+export default function StudentSessionsPage() {
+  redirect("/profile?tab=sessions");
 }
