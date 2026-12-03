@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GAMES } from "@/lib/games/registry";
-import { PYTHON_ITEM, VIZ_LIBRARY } from "@/lib/playground";
+import { PYTHON_ITEM } from "@/lib/playground";
 import type { CourseVizGroup } from "@/lib/playground/courseVisualizations";
 import { CodeBracketGlyph } from "@/components/playground/glyphs";
 import { cardCls } from "@/components/ui/styles";
@@ -129,35 +129,3 @@ export async function ToolsGrid({ basePath }: { basePath: string }) {
     </ul>
   );
 }
-
-/** Tutor only: every registered visualization, whether or not a lesson uses it yet. */
-export async function VizLibraryGrid({ basePath, usage }: { basePath: string; usage: Record<string, number> }) {
-  const t = await getT();
-  return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {VIZ_LIBRARY.map((item) => {
-        const used = item.kind === "viz" ? usage[item.data.component] ?? 0 : 0;
-        return (
-          <li key={item.slug}>
-            <Link
-              href={`${basePath}/${item.slug}`}
-              className={`${cardCls} group flex h-full flex-col gap-1.5 p-4 transition hover:border-blue-300 hover:shadow`}
-            >
-              <span className="font-medium text-ink group-hover:text-brand-ink">{item.title}</span>
-              <span
-                className={`w-fit rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                  used ? "bg-success-soft text-success-ink" : "bg-surface-sunken text-ink-subtle"
-                }`}
-              >
-                {used ? t("playgroundCards.inLessons", { n: used }) : t("playgroundCards.notInLesson")}
-              </span>
-              {item.blurbKey && <span className="text-sm text-ink-subtle">{t(item.blurbKey)}</span>}
-              <span className="mt-auto pt-1 text-xs font-medium text-brand-ink">{t("playgroundCards.preview")}</span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
