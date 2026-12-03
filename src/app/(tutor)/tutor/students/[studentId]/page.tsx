@@ -3,19 +3,23 @@ import { GRADED_STYLES } from "@/lib/quiz/styles";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireTutor } from "@/lib/auth";
-import { PageTabs } from "@/components/ui/PageHeader";
 import { SlideOverButton } from "@/components/ui/SlideOver";
 import { ScheduleSessionForm } from "@/components/sessions/ScheduleSessionForm";
-import { StatusBadge } from "@/components/sessions/StatusBadge";
 import { formatSessionShort, nowMs } from "@/lib/sessions/format";
 import { summarizeCourseProgress } from "@/lib/progress";
 import { failedChecksOf } from "@/lib/projects/progress";
-import { toLocalParts } from "@/lib/scheduling";
+import { formatSlotTime, toLocalParts } from "@/lib/scheduling";
 import { badgeColorForKey, initialsFor } from "@/lib/ui/palette";
-import { cardCls } from "@/components/ui/styles";
+import { btnPrimary, btnSecondary, cardCls } from "@/components/ui/styles";
+import { PillTabs } from "@/components/ui/PillTabs";
+import { courseTone } from "@/lib/ui/courseTone";
+import { localeFor } from "@/lib/i18n/messages";
+import { jakartaDay } from "@/lib/student/activity";
+import { loadCourseOutline } from "@/lib/student/courseOutline";
+import { isLate } from "@/lib/billing/invoice";
+import { monthLabel } from "@/lib/billing/period";
 import { studentOptions } from "@/lib/students/options";
 import { courseOptions } from "@/lib/courses/options";
-import { SUBMISSION_STATUS_BADGE_CLASS, submissionStatusKey } from "@/lib/quiz/format";
 import { getLanguage, getT } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { ResetPasswordPanel } from "./ResetPasswordPanel";
@@ -34,8 +38,6 @@ import {
 import { requireUuids } from "@/lib/params";
 import { BillingOverview, loadBilling } from "@/components/profile/BillingOverview";
 import { BillingPlanForm, NewInvoiceForm } from "../../billing/billing-ui";
-import { formatIDR } from "@/lib/billing/money";
-import { describePlan } from "@/lib/billing/text";
 import { currentMonth, dateInputValue, todayDate } from "@/lib/billing/period";
 
 const GROUP_LABEL_KEYS = {
@@ -60,14 +62,14 @@ export default async function StudentDetailPage({
   searchParams,
 }: {
   params: Promise<{ studentId: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; course?: string }>;
 }) {
   const tutor = await requireTutor();
   const t = await getT();
   const language = await getLanguage();
   const { studentId } = await params;
   requireUuids(studentId);
-  const { tab: requestedTab } = await searchParams;
+  const { tab: requestedTab, course: requestedCourse } = await searchParams;
   const tab: TabKey = (TABS as readonly string[]).includes(requestedTab ?? "")
     ? (requestedTab as TabKey)
     : (LEGACY_TABS[requestedTab ?? ""] ?? "overview");
@@ -128,7 +130,7 @@ export default async function StudentDetailPage({
             title: true,
             questions: { select: { points: true } },
             lesson: { select: { title: true } },
-            chapter: { select: { title: true, course: { select: { title: true } } } },
+            chapter: { select: { title: true, course: { select: { id: true, title: true } } } },
           },
         },
       },
@@ -136,7 +138,17 @@ export default async function StudentDetailPage({
     db.session.findMany({
       where: { studentId, tutorId: tutor.id },
       orderBy: { startTime: "desc" },
-      select: { id: true, startTime: true, durationMinutes: true, status: true, attendance: true, notes: true, statusReason: true },
+      select: {
+        id: true,
+        startTime: true,
+        durationMinutes: true,
+        status: true,
+        attendance: true,
+        notes: true,
+        statusReason: true,
+        courseId: true,
+        course: { select: { title: true } },
+      },
     }),
     studentOptions(),
     courseOptions(),
@@ -144,7 +156,21 @@ export default async function StudentDetailPage({
   ]);
   // Sessions reference the student with no cascade, so the database refuses to
   // delete a student who has any. Checked here so the button never offers it.
-  const sessionCount = await db.session.count({ where: { studentId } });
+  const [sessionCount, warmupsNotDone] = await Promise.all([
+    db.session.count({ where: { studentId } }),
+    // Lessons they've opened whose Pemanasan they haven't finished.
+    db.quiz.findMany({
+      where: {
+        style: "WARMUP",
+        status: "PUBLISHED",
+        lesson: { progress: { some: { studentId } } },
+        practiceProgress: { none: { studentId, completedAt: { not: null } } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      select: { id: true, lesson: { select: { title: true } } },
+    }),
+  ]);
 
   // Guided projects the student has started but not finished. A finished one
   // is a submission, listed with the quiz results; until then this is the only
@@ -190,6 +216,12 @@ export default async function StudentDetailPage({
       enrolledLabel: dateFmt.format(e.createdAt),
     };
   });
+  const lastViewed = new Map(
+    enrollments.map((e) => {
+      const times = e.course.chapters.flatMap((c) => c.lessons.flatMap((l) => l.progress.map((p) => p.lastViewedAt.getTime())));
+      return [e.course.id, times.length ? Math.max(...times) : null] as const;
+    })
+  );
 
   const quizRows: StudentQuizResultRow[] = submissions.map((s) => {
     const total = s.quiz.questions.reduce((n, q) => n + q.points, 0);
@@ -218,15 +250,12 @@ export default async function StudentDetailPage({
     notes: s.status === "CANCELLED" || s.status === "AWAITING_RESCHEDULE" ? (s.statusReason ?? "") : s.notes,
   }));
 
-  const lessonsDone = courseRows.reduce((n, c) => n + c.completed, 0);
-  const lessonsTotal = courseRows.reduce((n, c) => n + c.total, 0);
   const graded = quizRows.filter((q) => q.pct !== null);
   const avgScore = graded.length ? Math.round(graded.reduce((n, q) => n + (q.pct ?? 0), 0) / graded.length) : null;
-  const attended = sessions.filter((s) => s.status === "COMPLETED" && s.attendance === "ATTENDED").length;
-  const noShows = sessions.filter((s) => s.status === "COMPLETED" && s.attendance === "NO_SHOW").length;
+  // Still running counts as next: it's the one the board button is for.
   const nextSession = [...sessions]
     .reverse()
-    .find((s) => s.startTime.getTime() >= now && (s.status === "CONFIRMED" || s.status === "PROPOSED"));
+    .find((s) => s.startTime.getTime() + s.durationMinutes * 60_000 >= now && (s.status === "CONFIRMED" || s.status === "PROPOSED"));
   const pendingReview = quizRows.filter((q) => q.status === "PENDING_REVIEW").length;
 
   const base = `/tutor/students/${student.id}`;
@@ -256,6 +285,60 @@ export default async function StudentDetailPage({
               </section>
   );
   const enrolledIds = new Set(courseRows.map((c) => c.id));
+  const progressCourse = tab === "progress" ? (courseRows.find((c) => c.id === requestedCourse) ?? courseRows[0]) : undefined;
+  const outline = progressCourse ? ((await loadCourseOutline(progressCourse.id, student.id))?.chapters ?? null) : null;
+
+  // Per-course average over marked results, for the course table.
+  const courseAvg = new Map<string, number>();
+  for (const c of courseRows) {
+    const pcts = submissions.flatMap((sub) => {
+      const row = quizRows.find((q) => q.id === sub.id);
+      return sub.quiz.chapter?.course.id === c.id && row?.pct != null ? [row.pct] : [];
+    });
+    if (pcts.length) courseAvg.set(c.id, Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length));
+  }
+  const locale = localeFor(language);
+  const relDays = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const lastLabel = (ms: number | null) => {
+    if (ms === null) return t("studentPage.never");
+    const days = Math.round((new Date(jakartaDay(ms)).getTime() - new Date(jakartaDay(now)).getTime()) / 86_400_000);
+    return relDays.format(days, "day");
+  };
+
+  // What the tutor should look at next for this student.
+  type Attention = { key: string; text: string; href?: string; action?: string; tone?: "warning" };
+  const attention: Attention[] = [];
+  for (const q of quizRows.filter((q) => q.status === "PENDING_REVIEW").slice(0, 3)) {
+    attention.push({ key: `grade-${q.id}`, text: t("studentPage.toGrade", { quiz: q.title }), href: `/tutor/quizzes/${q.quizId}/submissions/${q.id}`, action: t("studentPage.gradeIt") });
+  }
+  const latest = quizRows.find((q) => q.pct !== null);
+  if (latest && avgScore !== null && graded.length >= 3 && (latest.pct ?? 0) <= avgScore - 10) {
+    attention.push({
+      key: "drop",
+      text: t("studentPage.scoreDrop", { quiz: latest.title, score: latest.pct ?? 0, avg: avgScore }),
+      href: `/tutor/quizzes/${latest.quizId}/submissions/${latest.id}`,
+      action: t("studentPage.see"),
+      tone: "warning",
+    });
+  }
+  for (const inv of billing.invoices.filter((i) => isLate(i.status, i.dueOn, billing.today))) {
+    attention.push({ key: `late-${inv.id}`, text: t("studentPage.lateInvoice", { month: monthLabel(inv.periodStart, language) }), href: `/tutor/billing/${inv.id}`, action: t("studentPage.see"), tone: "warning" });
+  }
+  const unclosed = sessions.filter((x) => x.status === "CONFIRMED" && x.startTime.getTime() + x.durationMinutes * 60_000 < now).length;
+  if (unclosed > 0) attention.push({ key: "unclosed", text: t("billing.unmarked", { n: unclosed }), href: `${base}?tab=sessions`, action: t("studentPage.see"), tone: "warning" });
+  for (const w of warmupsNotDone) {
+    if (w.lesson) attention.push({ key: `warm-${w.id}`, text: t("studentPage.warmupNotDone", { lesson: w.lesson.title }) });
+  }
+  if (courseRows.length === 0) attention.push({ key: "unenrolled", text: t("students.notEnrolled"), tone: "warning" });
+
+  const allowance = nextSession
+    ? billing.plans.find((p) => p.kind === "MONTHLY" && p.includedSessions && (p.courseId === nextSession.courseId || p.courseId === null))
+    : undefined;
+  const part = (opts: Intl.DateTimeFormatOptions, at: Date) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: "Asia/Jakarta" }).format(at);
+  const nextIsToday = nextSession && jakartaDay(nextSession.startTime) === jakartaDay(now);
+  const boardOpen = nextSession && nextSession.status === "CONFIRMED" && nextSession.startTime.getTime() - 30 * 60_000 <= now;
+  const card = "flex flex-col gap-3.5 rounded-[24px] border border-line bg-surface p-5 sm:p-6";
+  const cardTitle = "font-display text-[17px] font-bold text-ink";
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
@@ -270,60 +353,52 @@ export default async function StudentDetailPage({
         <span className={`flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full border-4 border-surface font-display text-[22px] font-extrabold ${badgeColorForKey(student.name)}`}>
           {initialsFor(student.name)}
         </span>
-        <div className="min-w-0 flex-[1_1_240px] space-y-1">
+        <div className="min-w-0 flex-[1_1_260px] space-y-1.5">
           <h1 className="truncate font-display text-[26px] font-extrabold tracking-tight text-ink">{student.name}</h1>
           <p className="text-ink-soft">
-            {invitePending ? <span className="font-semibold text-warning-ink">{t("students.invitePending")}</span> : student.email}
-            {student.studentGroup && <> · {t(GROUP_LABEL_KEYS[student.studentGroup])}</>} ·{" "}
-            {t("studentPage.joined", { date: dateFmt.format(student.createdAt) })}
+            {[
+              student.studentGroup && t(GROUP_LABEL_KEYS[student.studentGroup]),
+              invitePending ? null : student.email,
+              t("studentPage.memberSince", { month: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(student.createdAt) }),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            {invitePending && <span className="font-semibold text-warning-ink"> · {t("students.invitePending")}</span>}
           </p>
+          {courseRows.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {courseRows.map((c) => (
+                <span key={c.id} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${courseTone(c.title).soft} ${courseTone(c.title).ink}`}>
+                  {c.title}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-
-          <>
-            <SlideOverButton
-              label={t("studentDetail.assignCourse")}
-              title={t("studentPage.assignCourseTitle", { name: student.name })}
-              variant="secondary"
-            >
-              <AssignCourseForm studentId={student.id} courses={courses.filter((c) => !enrolledIds.has(c.value))} />
-            </SlideOverButton>
-            <SlideOverButton
-              label={t("studentPage.scheduleSession")}
-              title={t("studentPage.scheduleSessionTitle", { name: student.name })}
-              description={t("studentPage.wibNote")}
-            >
-              <ScheduleSessionForm students={students} courses={courses} today={localDate(new Date(now))} defaultStudentId={student.id} />
-            </SlideOverButton>
-          </>
+          <SlideOverButton
+            label={t("studentPage.scheduleSession")}
+            title={t("studentPage.scheduleSessionTitle", { name: student.name })}
+            description={t("studentPage.wibNote")}
+          >
+            <ScheduleSessionForm students={students} courses={courses} today={localDate(new Date(now))} defaultStudentId={student.id} />
+          </SlideOverButton>
+          <SlideOverButton
+            label={t("studentDetail.assignCourse")}
+            title={t("studentPage.assignCourseTitle", { name: student.name })}
+            variant="secondary"
+            icon="none"
+          >
+            <AssignCourseForm studentId={student.id} courses={courses.filter((c) => !enrolledIds.has(c.value))} />
+          </SlideOverButton>
+          <SlideOverButton label={t("billing.newInvoice")} title={t("billing.newInvoiceFor", { name: student.name })} variant="secondary" icon="none">
+            <NewInvoiceForm studentId={student.id} defaultMonth={currentMonth()} />
+          </SlideOverButton>
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat
-          label={t("studentPage.statCourses")}
-          value={String(courseRows.length)}
-          sub={lessonsTotal ? t("studentPage.lessonsDone", { done: lessonsDone, total: lessonsTotal }) : t("studentPage.noLessonsYet")}
-        />
-        <Stat
-          label={t("studentPage.statAvgScore")}
-          value={avgScore === null ? "—" : `${avgScore}%`}
-          sub={`${t("studentPage.graded", { n: graded.length })}${pendingReview ? ` · ${t("studentPage.toReview", { n: pendingReview })}` : ""}`}
-        />
-        <Stat
-          label={t("studentPage.statAttended")}
-          value={String(attended)}
-          sub={noShows ? t(noShows === 1 ? "studentPage.noShow" : "studentPage.noShows", { n: noShows }) : t("studentPage.noNoShows")}
-        />
-        <Stat
-          label={t("studentPage.statNextSession")}
-          value={nextSession ? formatSessionShort(nextSession.startTime, language) : "—"}
-          sub={nextSession ? t("count.minutes", { n: nextSession.durationMinutes }) : t("studentPage.nothingBooked")}
-          small
-        />
-      </div>
-
-      <PageTabs
+      <PillTabs
+        label={t("profile.title")}
         active={tab}
         tabs={[
           { key: "overview", label: t("profile.tab.overview"), href: base },
@@ -335,105 +410,131 @@ export default async function StudentDetailPage({
       />
 
       {tab === "overview" && (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="space-y-6">
-            <section className={cardCls}>
-              <SectionHead title={t("studentPage.courseProgress")} href={`${base}?tab=progress`} />
-              {courseRows.length === 0 ? (
-                <p className="px-5 pb-5 text-sm text-ink-subtle">{t("studentPage.noCourses")}</p>
-              ) : (
-                <ul className="divide-y divide-line-soft">
-                  {courseRows.slice(0, 5).map((c) => (
-                    <li key={c.id} className="px-5 py-3">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <Link href={`/tutor/courses/${c.id}`} className="truncate text-sm font-medium text-ink hover:text-brand-ink">
-                          {c.title}
-                        </Link>
-                        <span className="shrink-0 text-xs tabular-nums text-ink-subtle">
-                          {c.completed}/{c.total} · {c.pct}%
-                        </span>
-                      </div>
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-sunken">
-                        <div className="h-full rounded-full bg-brand" style={{ width: `${c.pct}%` }} />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            {projectsCard}
-
-            <section className={cardCls}>
-              <SectionHead title={t("studentPage.recentQuizResults")} href={`${base}?tab=progress`} />
-              {quizRows.length === 0 ? (
-                <p className="px-5 pb-5 text-sm text-ink-subtle">{t("studentPage.noQuizzes")}</p>
-              ) : (
-                <ul className="divide-y divide-line-soft">
-                  {quizRows.slice(0, 5).map((q) => (
-                    <li key={q.id}>
-                      <Link href={`/tutor/quizzes/${q.quizId}/submissions/${q.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-surface-muted">
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium text-ink">{q.title}</span>
-                          <span className="block truncate text-xs text-ink-subtle">
-                            {q.where || "—"} · {q.submittedLabel}
-                          </span>
-                        </span>
-                        <span className="shrink-0 text-sm tabular-nums text-ink-soft">{q.pct === null ? "—" : `${q.pct}%`}</span>
-                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${SUBMISSION_STATUS_BADGE_CLASS[q.status]}`}>
-                          {t(submissionStatusKey(q.status))}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
-
-          <div className="space-y-6">
-            <section className={cardCls}>
-              <SectionHead title={t("nav.sessions")} href={`${base}?tab=sessions`} />
-              {sessionRows.length === 0 ? (
-                <p className="px-5 pb-5 text-sm text-ink-subtle">{t("studentPage.noSessions")}</p>
-              ) : (
-                <ul className="divide-y divide-line-soft">
-                  {sessionRows.slice(0, 4).map((s) => (
-                    <li key={s.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
-                      <span className="text-sm text-ink-soft">{s.whenLabel}</span>
-                      <StatusBadge status={s.status} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            {invitePending && (
-              <section className={`${cardCls} border-warning-line bg-warning-wash/60 p-5`}>
-                <h2 className="text-sm font-semibold text-warning-ink">{t("students.invitePending")}</h2>
-                <p className="mt-1 text-sm text-warning-ink/80">{t("profile.inviteHint", { name: student.name })}</p>
-                <div className="mt-3">
-                  <SlideOverButton label={t("invite.newLink")} title={t("invite.newLinkTitle", { name: student.name })} variant="secondary" icon="none">
-                    <NewInviteLinkPanel studentId={student.id} name={student.name} />
-                  </SlideOverButton>
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-2">
+          <section className={card}>
+            <h2 className={cardTitle}>{t("profile.nextSession")}</h2>
+            {nextSession ? (
+              <>
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-[66px] w-[72px] shrink-0 flex-col items-center justify-center rounded-2xl bg-brand-soft">
+                    <span className="text-[11px] font-bold uppercase text-brand-ink">
+                      {nextIsToday ? t("studentPage.todayShort") : `${part({ weekday: "short" }, nextSession.startTime)} ${part({ day: "numeric" }, nextSession.startTime)}`}
+                    </span>
+                    <span className="font-display text-xl font-extrabold leading-tight text-ink">{formatSlotTime(nextSession.startTime)}</span>
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="truncate font-semibold text-ink">
+                      {[nextSession.course?.title, t("count.minutes", { n: nextSession.durationMinutes })].filter(Boolean).join(" · ")}
+                    </p>
+                    <p className="text-sm text-ink-muted">
+                      {t(`session.status.${nextSession.status}` as MessageKey)}
+                      {allowance?.includedSessions
+                        ? ` · ${t("studentPage.allowanceNote", { used: allowance.usedThisMonth, of: allowance.includedSessions })}`
+                        : ""}
+                    </p>
+                  </div>
                 </div>
-              </section>
+                <div className="flex flex-wrap gap-2">
+                  {boardOpen && (
+                    <Link href={`/board/${nextSession.id}`} className={btnPrimary}>
+                      {t("profile.openBoard")}
+                    </Link>
+                  )}
+                  <Link href={`${base}?tab=sessions`} className={btnSecondary}>
+                    {t("studentPage.seeSessions")}
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <p className="text-ink-muted">{t("studentPage.nothingBooked")}</p>
             )}
+          </section>
 
-            <section className={cardCls}>
-              <SectionHead title={t("profile.tab.billing")} href={`${base}?tab=billing`} />
-              <div className="px-5 pb-5">
-                <p className={`text-xl font-semibold ${billing.owed > 0 ? "text-warning-ink" : "text-ink"}`}>
-                  {billing.owed > 0 ? formatIDR(billing.owed, language) : t("studentBilling.settled")}
-                </p>
-                <p className="mt-0.5 text-xs text-ink-subtle">
-                  {billing.plans.length > 0
-                    ? billing.plans.map((p) => describePlan(t, language, p)).join(" · ")
-                    : t("profile.noPlan")}
-                </p>
+          <section className={card}>
+            <h2 className={cardTitle}>{t("studentPage.attention")}</h2>
+            {attention.length === 0 ? (
+              <p className="text-ink-muted">{t("studentPage.allGood")}</p>
+            ) : (
+              <ul className="-mx-2 flex flex-col">
+                {attention.map((a) => {
+                  const inner = (
+                    <>
+                      <span className={`min-w-0 flex-1 ${a.tone === "warning" ? "text-warning-ink" : "text-ink"}`}>{a.text}</span>
+                      {a.action && <span className="shrink-0 font-semibold text-brand-ink">{a.action}</span>}
+                    </>
+                  );
+                  return (
+                    <li key={a.key}>
+                      {a.href ? (
+                        <Link href={a.href} className="flex items-center gap-3 rounded-control px-2 py-2.5 text-sm hover:bg-surface-muted">
+                          {inner}
+                        </Link>
+                      ) : (
+                        <div className="flex items-center gap-3 px-2 py-2.5 text-sm">{inner}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          {invitePending && (
+            <section className="flex flex-col gap-2 rounded-[24px] border border-warning-line bg-warning-wash p-5 sm:p-6 lg:col-span-2">
+              <h2 className="font-semibold text-warning-ink">{t("students.invitePending")}</h2>
+              <p className="text-sm text-warning-ink/80">{t("profile.inviteHint", { name: student.name })}</p>
+              <div>
+                <SlideOverButton label={t("invite.newLink")} title={t("invite.newLinkTitle", { name: student.name })} variant="secondary" icon="none">
+                  <NewInviteLinkPanel studentId={student.id} name={student.name} />
+                </SlideOverButton>
               </div>
             </section>
-          </div>
+          )}
+
+          <section className={`${card} lg:col-span-2`}>
+            <h2 className={cardTitle}>{t("nav.courses")}</h2>
+            {courseRows.length === 0 ? (
+              <p className="text-sm text-ink-subtle">{t("studentPage.noCourses")}</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] text-sm tabular-nums">
+                  <thead>
+                    <tr className="text-left text-xs text-ink-muted">
+                      <th className="py-2 pr-4 font-semibold">{t("studentPage.col.course")}</th>
+                      <th className="py-2 pr-4 font-semibold">{t("studentPage.col.progress")}</th>
+                      <th className="py-2 pr-4 text-right font-semibold">{t("studentPage.col.avg")}</th>
+                      <th className="py-2 text-right font-semibold">{t("studentPage.col.last")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {courseRows.map((c) => (
+                      <tr key={c.id} className="border-t border-line-soft">
+                        <td className="py-3 pr-4 font-semibold">
+                          <Link href={`${base}?tab=progress&course=${c.id}`} className="text-ink hover:text-brand-ink">
+                            {c.title}
+                          </Link>
+                        </td>
+                        <td className="w-[38%] py-3 pr-4">
+                          <span className="flex items-center gap-2.5">
+                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken">
+                              <span className={`block h-full rounded-full ${courseTone(c.title).bar}`} style={{ width: `${c.pct}%` }} />
+                            </span>
+                            <span className="w-14 shrink-0 text-xs text-ink-muted">
+                              {c.completed}/{c.total}
+                            </span>
+                          </span>
+                        </td>
+                        <td className="py-3 pr-4 text-right font-bold text-ink">{courseAvg.get(c.id) ?? "—"}</td>
+                        <td className="whitespace-nowrap py-3 text-right text-ink-muted">{lastLabel(lastViewed.get(c.id) ?? null)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          {projectsCard && <div className="lg:col-span-2">{projectsCard}</div>}
         </div>
       )}
 
@@ -455,14 +556,81 @@ export default async function StudentDetailPage({
 
       {tab === "progress" && (
         <div className="space-y-6">
+          {outline && progressCourse && (
+            <section className={card}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className={cardTitle}>{t("studentPage.perLesson", { course: progressCourse.title })}</h2>
+                {courseRows.length > 1 && (
+                  <div className="flex flex-wrap gap-1.5" aria-label={t("studentPage.pickCourse")}>
+                    {courseRows.map((c) => (
+                      <Link
+                        key={c.id}
+                        href={`${base}?tab=progress&course=${c.id}`}
+                        scroll={false}
+                        aria-current={c.id === progressCourse.id ? "page" : undefined}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${c.id === progressCourse.id ? "bg-ink text-white" : "border border-line bg-surface text-ink-soft hover:bg-surface-muted"}`}
+                      >
+                        {c.title}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[560px] text-sm">
+                  <thead>
+                    <tr className="text-left text-xs text-ink-muted">
+                      <th className="py-2 pr-4 font-semibold">{t("studentPage.col.lesson")}</th>
+                      <th className="py-2 pr-4 font-semibold">{t("studentPage.col.material")}</th>
+                      <th className="py-2 pr-4 font-semibold">{t("studentPage.col.warmup")}</th>
+                      <th className="py-2 text-right font-semibold">{t("studentPage.col.check")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {outline.flatMap((ch) =>
+                      ch.lessons.map((l) => {
+                        const warm = l.quizzes.find((q) => q.style === "WARMUP");
+                        const check = l.quizzes.find((q) => q.style === "CHECK");
+                        return (
+                          <tr key={l.id} className="border-t border-line-soft">
+                            <td className="py-3 pr-4">
+                              <span className="block font-semibold text-ink">{l.title}</span>
+                              <span className="block text-xs text-ink-subtle">{ch.title}</span>
+                            </td>
+                            <td className={`py-3 pr-4 ${l.complete ? "text-success-ink" : l.viewed ? "text-ink-soft" : "text-ink-faint"}`}>
+                              {l.complete ? t("studentPage.cell.done") : l.viewed ? t("studentPage.cell.opened") : t("studentPage.cell.notYet")}
+                            </td>
+                            <td className={`py-3 pr-4 ${warm?.done ? "text-success-ink" : "text-ink-faint"}`}>
+                              {!warm ? t("studentPage.cell.none") : warm.done ? t("studentPage.cell.done") : t("studentPage.cell.notYet")}
+                            </td>
+                            <td className="py-3 text-right tabular-nums">
+                              {!check ? (
+                                <span className="text-ink-faint">{t("studentPage.cell.none")}</span>
+                              ) : check.pending ? (
+                                <span className="text-xs font-semibold text-warning-ink">{t("studentPage.cell.toGrade")}</span>
+                              ) : check.scorePct !== null ? (
+                                <span className="font-bold text-ink">{check.scorePct}</span>
+                              ) : (
+                                <span className="text-ink-faint">{t("studentPage.cell.notYet")}</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
           {projectsCard}
           <section className="space-y-2">
-            <h2 className="text-sm font-semibold text-ink">{t("nav.courses")}</h2>
-            <StudentCoursesTable studentId={student.id} courses={courseRows} />
+            <h2 className={cardTitle}>{t("studentPage.tabQuizResults")}</h2>
+            <StudentQuizTable results={quizRows} />
           </section>
           <section className="space-y-2">
-            <h2 className="text-sm font-semibold text-ink">{t("studentPage.tabQuizResults")}</h2>
-            <StudentQuizTable results={quizRows} />
+            <h2 className={cardTitle}>{t("nav.courses")}</h2>
+            <StudentCoursesTable studentId={student.id} courses={courseRows} />
           </section>
         </div>
       )}
@@ -552,16 +720,6 @@ export default async function StudentDetailPage({
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function Stat({ label, value, sub, small }: { label: string; value: string; sub: string; small?: boolean }) {
-  return (
-    <div className={`${cardCls} p-4`}>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">{label}</p>
-      <p className={`mt-1 font-semibold tabular-nums text-ink ${small ? "text-base" : "text-2xl"}`}>{value}</p>
-      <p className="mt-0.5 truncate text-xs text-ink-subtle">{sub}</p>
     </div>
   );
 }

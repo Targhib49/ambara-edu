@@ -18,6 +18,7 @@ import { dailyStreak, jakartaDay, studyDaysThisMonth } from "@/lib/student/activ
 import { courseTone } from "@/lib/ui/courseTone";
 import { initialsFor } from "@/lib/ui/palette";
 import { btnPrimary, btnSecondary } from "@/components/ui/styles";
+import { PillTabs } from "@/components/ui/PillTabs";
 
 const TABS = ["overview", "sessions", "billing", "progress", "account"] as const;
 type TabKey = (typeof TABS)[number];
@@ -58,20 +59,11 @@ export default async function StudentProfilePage({ searchParams }: { searchParam
           <HeaderStat value={streak.streak} label={t("profile.statStreak")} />
         </div>
       </section>
-      <nav aria-label={t("profile.title")} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:self-start sm:px-0">
-        <div className="flex gap-1.5 rounded-2xl border border-line bg-surface p-1.5">
-          {TABS.map((key) => (
-            <Link
-              key={key}
-              href={key === "overview" ? "/profile" : `/profile?tab=${key}`}
-              aria-current={tab === key ? "page" : undefined}
-              className={`inline-flex h-10 shrink-0 items-center rounded-[11px] px-4 font-semibold ${tab === key ? "bg-ink text-white" : "text-ink-soft hover:bg-surface-muted"}`}
-            >
-              {t(`profile.tab.${key}`)}
-            </Link>
-          ))}
-        </div>
-      </nav>
+      <PillTabs
+        label={t("profile.title")}
+        active={tab}
+        tabs={TABS.map((key) => ({ key, label: t(`profile.tab.${key}`), href: key === "overview" ? "/profile" : `/profile?tab=${key}` }))}
+      />
 
       {tab === "overview" && <Overview studentId={student.id} />}
       {tab === "sessions" && <StudentSessions studentId={student.id}/>}

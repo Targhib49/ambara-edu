@@ -5,6 +5,8 @@ import { createStudent, resendVerificationEmail, type CreateStudentState } from 
 import { enrollStudents } from "@/lib/actions/courses";
 import type { StudentGroup } from "@/generated/prisma/enums";
 import { badgeColorForKey, initialsFor } from "@/lib/ui/palette";
+import { courseTone } from "@/lib/ui/courseTone";
+import { formatIDR } from "@/lib/billing/money";
 import { DataTable, type Column, type Tab } from "@/components/ui/DataTable";
 import { Combobox, type ComboOption } from "@/components/ui/Combobox";
 import { SlideOverButton, useSlideOver } from "@/components/ui/SlideOver";
@@ -32,6 +34,10 @@ export type StudentRow = {
   courses: { id: string; title: string }[];
   /** Server-formatted in WIB. */
   nextSessionLabel: string | null;
+  /** Mean graded score in percent; null before anything is marked. */
+  average: number | null;
+  /** Sent invoices not yet settled, in rupiah. */
+  owed: number;
 };
 
 const makeTabs = (t: Translate): Tab<StudentRow>[] => [
@@ -39,6 +45,7 @@ const makeTabs = (t: Translate): Tab<StudentRow>[] => [
   { key: "JUNIOR_HIGH", label: t("group.JUNIOR_HIGH"), match: (s) => s.studentGroup === "JUNIOR_HIGH" },
   { key: "UNDERGRAD", label: t("group.UNDERGRAD"), match: (s) => s.studentGroup === "UNDERGRAD" },
   { key: "GRAD", label: t("group.GRAD"), match: (s) => s.studentGroup === "GRAD" },
+  { key: "owing", label: t("billing.outstanding"), match: (s) => s.owed > 0 },
   { key: "invited", label: t("students.invitePending"), match: (s) => s.invitePending },
   // An account that can sign in but sees nothing — worth finding quickly.
   { key: "unenrolled", label: t("students.notEnrolled"), match: (s) => s.courses.length === 0 },
@@ -57,9 +64,9 @@ const makeColumns = (t: Translate, mailEnabled: boolean): Column<StudentRow>[] =
           {initialsFor(s.name)}
         </span>
         <span className="min-w-0">
-          <span className="block truncate font-medium text-ink">{s.name}</span>
+          <span className="block truncate font-semibold text-ink">{s.name}</span>
           {s.invitePending ? (
-            <span className="block truncate text-xs text-warning-ink">{t("students.notJoinedYet")}</span>
+            <span className="block truncate text-xs font-medium text-warning-ink">{t("students.invitePending")}</span>
           ) : (
             <span className="block truncate text-xs text-ink-subtle">{s.email}</span>
           )}
@@ -85,7 +92,7 @@ const makeColumns = (t: Translate, mailEnabled: boolean): Column<StudentRow>[] =
       s.courses.length > 0 ? (
         <div className="flex flex-wrap items-center gap-1">
           {s.courses.slice(0, 2).map((c) => (
-            <span key={c.id} className="max-w-[160px] truncate rounded-full bg-surface-sunken px-2 py-0.5 text-[11px] text-ink-soft">
+            <span key={c.id} className={`max-w-[160px] truncate rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${courseTone(c.title).soft} ${courseTone(c.title).ink}`}>
               {c.title}
             </span>
           ))}
@@ -106,44 +113,55 @@ const makeColumns = (t: Translate, mailEnabled: boolean): Column<StudentRow>[] =
     cell: (s) => s.nextSessionLabel ?? <span className="text-ink-faint">—</span>,
   },
   {
-    key: "status",
+    key: "average",
+    header: t("students.header.average"),
+    align: "right",
+    sort: (s) => s.average ?? -1,
+    text: (s) => (s.average === null ? "" : String(s.average)),
+    className: "whitespace-nowrap tabular-nums",
+    cell: (s) => (s.average === null ? <span className="text-ink-faint">—</span> : <span className="font-semibold text-ink">{s.average}</span>),
+  },
+  {
+    key: "owed",
+    header: t("billing.outstanding"),
+    align: "right",
+    sort: (s) => s.owed,
+    text: (s) => (s.owed > 0 ? String(s.owed) : ""),
+    className: "whitespace-nowrap tabular-nums",
+    cell: (s) =>
+      s.owed > 0 ? <span className="font-bold text-warning-ink">{formatIDR(s.owed)}</span> : <span className="text-ink-faint">—</span>,
+  },
+  {
+    key: "emailStatus",
     header: t("students.header.email"),
-    sort: (s) => (s.invitePending ? -1 : s.emailVerifiedAt ? 1 : 0),
-    text: (s) =>
-      s.invitePending ? t("students.invitePending") : s.emailVerifiedAt ? t("students.verified") : t("students.pending"),
-    className: "whitespace-nowrap",
+    text: (s) => (s.invitePending ? t("students.invitePending") : s.emailVerifiedAt ? t("students.verified") : t("students.pending")),
+    csvOnly: true,
+    cell: () => null,
+  },
+  {
+    key: "action",
+    header: "",
+    align: "right",
     cell: (s) =>
       s.invitePending ? (
         // The panel renders inside this row; keep its clicks from opening the student.
-        <span className="inline-flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-          <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs text-warning-ink">{t("students.invitePending")}</span>
-          <SlideOverButton
-            label={t("invite.newLink")}
-            title={t("invite.newLinkTitle", { name: s.name })}
-            variant="small"
-            icon="none"
-          >
+        <span onClick={(e) => e.stopPropagation()}>
+          <SlideOverButton key="invite" label={t("invite.newLink")} title={t("invite.newLinkTitle", { name: s.name })} variant="small" icon="none">
             <NewInviteLinkPanel studentId={s.id} name={s.name} />
           </SlideOverButton>
         </span>
-      ) : (
-      <span className="inline-flex items-center gap-2">
-        <span
-          className={`rounded-full px-2 py-0.5 text-xs ${
-            s.emailVerifiedAt ? "bg-success-soft text-success-ink" : "bg-warning-soft text-warning-ink"
-          }`}
+      ) : !s.emailVerifiedAt && mailEnabled ? (
+        // Nothing to resend while mail is off.
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            void resendVerificationEmail(s.id);
+          }}
+          className="text-xs font-semibold text-brand-ink hover:underline"
         >
-          {s.emailVerifiedAt ? t("students.verified") : t("students.pending")}
-        </span>
-        {/* Nothing to resend while mail is off; the badge still tells the
-            tutor the address was never confirmed. */}
-        {!s.emailVerifiedAt && mailEnabled && (
-          <button onClick={() => void resendVerificationEmail(s.id)} className="text-xs text-brand-ink hover:underline">
-            {t("students.resend")}
-          </button>
-        )}
-      </span>
-    ),
+          {t("students.resend")}
+        </button>
+      ) : null,
   },
 ];
 
