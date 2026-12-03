@@ -29,9 +29,10 @@ import type { BabPairs, SesiPair, WarmupQuestion } from "./content/math-pairs-ty
 import { BAB1_PAIRS } from "./content/math-bab1-pairs";
 import { BAB2_PAIRS } from "./content/math-bab2-pairs";
 import { BAB3_PAIRS } from "./content/math-bab3-pairs";
+import { BAB4_PAIRS } from "./content/math-bab4-pairs";
 import { SESI as BAB1_SESI, CHAPTER_TITLE as BAB1_TITLE } from "./content/math-bab1";
 
-const CONTENT: Record<string, BabPairs> = { "1": BAB1_PAIRS, "2": BAB2_PAIRS, "3": BAB3_PAIRS };
+const CONTENT: Record<string, BabPairs> = { "1": BAB1_PAIRS, "2": BAB2_PAIRS, "3": BAB3_PAIRS, "4": BAB4_PAIRS };
 const COURSE_TITLE_MATCH = "Intermediate Math";
 const BOOK_DIR = path.resolve(__dirname, "../../Elementary Maths and Python/Mid Math/Buku");
 const BACKUP_DIR = path.join(BOOK_DIR, "backups");
@@ -251,13 +252,13 @@ async function main() {
     }
     console.log(`\n  ${lesson.status.padEnd(9)} ${lesson.title}`);
     for (const q of lesson.quizzes) {
-      const role = q.title === pair.replaces ? "→ archived on publish" : q.title === pair.warmup.title || q.title === pair.check.title ? "(ours)" : "(left as it is)";
+      const role = pair.replaces && q.title === pair.replaces ? "→ archived on publish" : q.title === pair.warmup.title || q.title === pair.check.title ? "(ours)" : "(left as it is)";
       console.log(`      ${q.style.padEnd(7)} ${q.status.padEnd(9)} ${q.title}  ${q._count.questions} soal · ${q._count.submissions} submissions · ${q._count.practiceProgress} practice  ${role}`);
     }
     const ours = lesson.quizzes.filter((q) => q.title === pair.warmup.title || q.title === pair.check.title);
     if (mode === "apply" && ours.length) problems.push(`${lesson.title}: the pair already exists; apply refuses to run twice`);
     if (mode === "publish" && ours.length !== 2) problems.push(`${lesson.title}: run apply first (found ${ours.length} of 2 pair quizzes)`);
-    if (!lesson.quizzes.some((q) => q.title === pair.replaces)) console.log(`      note: no quiz titled "${pair.replaces}" to archive`);
+    if (pair.replaces && !lesson.quizzes.some((q) => q.title === pair.replaces)) console.log(`      note: no quiz titled "${pair.replaces}" to archive`);
     if (mode === "apply" || mode === "plan") console.log(`      + WARMUP DRAFT ${pair.warmup.title} (${pair.warmup.questions.length} soal)\n      + CHECK  DRAFT ${pair.check.title} (${pair.check.questions.length} soal)`);
     work.push({ pair, lesson });
   }
@@ -298,6 +299,7 @@ async function main() {
     } else {
       await db.$transaction(async (tx) => {
         await tx.quiz.updateMany({ where: { lessonId: lesson.id, title: { in: [pair.warmup.title, pair.check.title] } }, data: { status: "PUBLISHED" } });
+        if (!pair.replaces) return; // a remade Sesi (Bab 4 on): no old quiz, and its closing text already names the pair
         for (const old of lesson.quizzes.filter((q) => q.title === pair.replaces))
           await tx.quiz.update({ where: { id: old.id }, data: { status: "DRAFT", lessonId: null, title: `[Arsip] ${old.title}` } });
         // The lesson's closing text still sends students to the old quiz; point it at the pair.
@@ -312,7 +314,7 @@ async function main() {
           await tx.contentBlock.update({ where: { id: target.id }, data: { data: blockDataSchemas.MARKDOWN.parse({ ...(target.data as object), markdown }) } });
         } else console.log(`  note: no "Lanjut ke **${pair.replaces}**" line in the lesson to update`);
       });
-      console.log(`✓ ${lesson.title}: pair PUBLISHED, "${pair.replaces}" archived, closing text updated`);
+      console.log(pair.replaces ? `✓ ${lesson.title}: pair PUBLISHED, "${pair.replaces}" archived, closing text updated` : `✓ ${lesson.title}: pair PUBLISHED`);
     }
   }
   console.log("\ndone.");

@@ -55,6 +55,12 @@ export type BabContent = {
   sesi: Sesi[];
 };
 
+/** A book-remake Sesi. Bab 2–3 carry the old single "Latihan Mandiri" quiz; from Bab 4
+ *  on a Sesi has none and gets its Pemanasan + Uji pemahaman pair from
+ *  scripts/setup-math-pairs.ts instead. */
+export type PairedSesi = Omit<Sesi, "quiz"> & { quiz?: Sesi["quiz"] };
+export type BookBabContent = Omit<BabContent, "sesi"> & { sesi: PairedSesi[] };
+
 export type ChapterQuiz = {
   title: string;
   style: QuizStyle;

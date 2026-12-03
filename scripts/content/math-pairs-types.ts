@@ -17,7 +17,7 @@ export type SesiPair = {
   /** Exact title of the lesson the pair sits after. */
   lessonTitle: string;
   /** Exact title of the lesson quiz this pair replaces (archived on publish). */
-  replaces: string;
+  replaces?: string;
   warmup: { title: string; questions: WarmupQuestion[] };
   check: { title: string; timeLimitMinutes?: number; questions: Question[] };
 };

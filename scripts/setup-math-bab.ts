@@ -24,11 +24,12 @@ import { createClient } from "@supabase/supabase-js";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { blockDataSchemas } from "../src/lib/blocks/schema";
-import { questionRow, type BabContent, type Block } from "./content/math-types";
+import { questionRow, type BookBabContent, type Block } from "./content/math-types";
 import { BAB2 } from "./content/math-bab2";
 import { BAB3 } from "./content/math-bab3";
+import { BAB4 } from "./content/math-bab4";
 
-const CONTENT: Record<string, BabContent> = { "2": BAB2, "3": BAB3 };
+const CONTENT: Record<string, BookBabContent> = { "2": BAB2, "3": BAB3, "4": BAB4 };
 
 const BOOK_DIR = path.resolve(__dirname, "../../Elementary Maths and Python/Mid Math/Buku");
 const BACKUP_DIR = path.join(BOOK_DIR, "backups");
@@ -80,8 +81,8 @@ function validate() {
         problems.push(`${s.title}: block ${b.type} invalid: ${(e as Error).message}`);
       }
     }
-    s.quiz.questions.forEach((q, i) => {
-      const at = `${s.quiz.title} #${i + 1}`;
+    s.quiz?.questions.forEach((q, i) => {
+      const at = `${s.quiz!.title} #${i + 1}`;
       try {
         questionRow(q);
       } catch (e) {
@@ -102,10 +103,10 @@ function validate() {
           if (t.expectedOutput !== t.expectedOutput.replace(/[ \t]+$/gm, "").replace(/\n+$/, ""))
             problems.push(`${at}: expectedOutput not stable under output normalisation`);
     });
-    const pts = s.quiz.questions.reduce((n, q) => n + q.points, 0);
+    const pts = s.quiz?.questions.reduce((n, q) => n + q.points, 0) ?? 0;
     const pdf = s.blocks.find((b): b is Extract<Block, { type: "PDF" }> => b.type === "PDF");
     const size = pdf && fs.existsSync(pdfPath(pdf.dir)) ? `${(fs.statSync(pdfPath(pdf.dir)).size / 1024).toFixed(0)} KB` : "?";
-    console.log(`  ${s.title.padEnd(66)} ${String(s.blocks.length).padStart(2)} blocks · PDF ${size.padStart(7)} · ${s.quiz.questions.length} soal / ${pts} poin`);
+    console.log(`  ${s.title.padEnd(66)} ${String(s.blocks.length).padStart(2)} blocks · PDF ${size.padStart(7)} · ${s.quiz ? `${s.quiz.questions.length} soal / ${pts} poin` : "no quiz (pair from setup-math-pairs)"}`);
   }
   if (problems.length) {
     console.error(`\n✗ ${problems.length} problem(s):\n  ` + problems.join("\n  "));
@@ -216,7 +217,7 @@ async function main() {
               data: { status: "DRAFT", lessonId: null, title: q.title.startsWith("[Arsip] ") ? q.title : `[Arsip] ${q.title}` },
             });
           }
-          await tx.quiz.create({
+          if (spec.quiz) await tx.quiz.create({
             data: {
               chapterId: chapter.id,
               lessonId: lesson.id,
@@ -242,7 +243,7 @@ async function main() {
       const oldFiles = (existing?.blocks ?? []).filter((b) => b.type === "FILE_ATTACHMENT").length;
       if (oldFiles) console.log(`  note: ${oldFiles} old file block(s) removed from the lesson; storage objects kept`);
 
-      console.log(`✓ ${spec.title}: ${spec.blocks.length} blocks, quiz ${newStatus}, archived ${replaced.length} old quiz(zes)`);
+      console.log(`✓ ${spec.title}: ${spec.blocks.length} blocks, ${spec.quiz ? `quiz ${newStatus}` : "no quiz"}, archived ${replaced.length} old quiz(zes)`);
     }
     console.log("\ndone.");
   } finally {

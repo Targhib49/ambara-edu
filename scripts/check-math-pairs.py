@@ -203,4 +203,68 @@ eq("S16 C menengah", (F(3000000, 3000000 + 4500000) * 1500000, {x * y for x, y i
 eq("S16 C python", run("for v in [20, 40, 60]:\n    print(v, 120 / v)")[1], "40 3.0")
 eq("S16 C tantangan", (F(40 * 20, 50), (3240000 // 12000 - 200) * 11800, (1 - 1 / F(125, 100)) * 100), (16, 826000, 20))
 
+# ── Bab 4 Sesi 17
+eq("S17 W", (2 * 10 + 1, [2 * n + 1 for n in (1, 2, 3)]), (21, [3, 5, 7]))
+eq("S17 C pensil", 12 * 4 + 3, 51)
+eq("S17 C koefisien", 2 - 5 + 1 - 3, -5)
+eq("S17 C segi enam", [5 * n + 1 for n in (1, 2, 3)], [6, 11, 16])
+eq("S17 C huruf L", 2 * 15 - 1, 29)
+eq("S17 C c", 6 + (-4), 2)
+
+# ── Bab 4 Sesi 18
+x = -4
+eq("S18 W", (3 * 6 + 4, 10 - 2 * 7, x ** 2, -(x ** 2), 2 * 5 + 3 * -2, 3 * (-2) ** 2), (22, -4, 16, -16, 4, 12))
+eq("S18 C dasar", (7 * 3 - 5, 4 + 5 * -2, 4 ** 2 + 2 * 4, 12 // 3 + 1, 3000 + 2000 * 5, 9 * 6), (16, -6, 24, 5, 13000, 54))
+eq("S18 C menengah", (2 * (-3) ** 2 - 1, 3 * -1 - 2 * 5 + (-1) * 5, F(9, 5) * -10 + 32, 6 * F(1, 3) + 2, [5 - 2 * x for x in range(5)], F(72) * F("2.5")), (17, -18, 14, 4, [5, 3, 1, -1, -3], 180))
+eq("S18 C stik", [k for k in (50, 31, 61, 100) if (k - 1) % 3], [50])
+eq("S18 C bus", next(b for b in range(1, 20) if 14 * b >= 100), 8)
+eq("S18 C tantangan", ((-5) ** 2 - 3 ** 2, (-1) ** 3 - (-1) ** 2 + (-1) - 1, all((n + 1) % 2 == 0 for n in range(1, 99, 2))), (16, -4, True))
+
+# ── Bab 4 Sesi 19
+eq("S19 W", (4 + 7, 9 - 1, (6 - 1, -2 + 5), F(1, 3) + F(1, 6), (0 ** 2 + 1, 2 * 0), (1 ** 2 + 1, 2 * 1)), (11, 8, (5, 3), F(1, 2), (1, 0), (2, 2)))
+eq("S19 C dasar", (12 - 5 + 2, -4 + 1), (9, -3))
+eq("S19 C menengah", (F(3, 4) - F(1, 3), F("2.4") - F("0.9") + 1, 2 * ((3 * 4 + 2) + (4 - 1)), 5 * 2 - 3), (F(5, 12), F("2.5"), 34, 7))
+eq("S19 C 3n-6", [n for n in range(-5, 6) if 6 - 3 * n != 3 * n - 6][:1], [-5])
+eq("S19 C tantangan", (sum(range(5)), 9 - 4, F(30 - 2, 7), (1 + 2) * 2 == 4 * 1 * 2), (10, 5, 4, False))
+
+# ── Bab 4 Sesi 20 (an identity is checked at many x)
+def same(f, g, xs=range(-6, 7)):
+    return all(f(x) == g(x) for x in xs)
+eq("S20 W", (same(lambda x: 4*(x+2), lambda x: 4*x+8), same(lambda y: -3*(y-5), lambda y: -3*y+15), same(lambda x: (x+4)*(x+2), lambda x: x*x+6*x+8),
+             same(lambda x: 2*(x+3)+4*x, lambda x: 6*x+6), (1*4, 1+4), same(lambda x: -2*(3*x-4), lambda x: -6*x+8)), (True, True, True, True, (4, 5), True))
+eq("S20 C dasar", (same(lambda a: 6*(a+4), lambda a: 6*a+24), same(lambda m: 3*(2*m-5), lambda m: 6*m-15), gcd(8, 20), same(lambda x: 5*(x+2)-2*x, lambda x: 3*x+10),
+                   [same(f, lambda y: 12*y-18) for f in (lambda y: 6*(2*y-3), lambda y: 3*(4*y-6), lambda y: 2*(6*y-9), lambda y: 6*(2*y-18))]), (True, True, 4, True, [True, True, True, False]))
+eq("S20 C menengah", (same(lambda x: 3*(2*x+1)-2*(x-4), lambda x: 4*x+11), same(lambda x: (x+5)*(x+3), lambda x: x*x+8*x+15), same(lambda x: (x+6)*(x-2), lambda x: x*x+4*x-12),
+                      same(lambda x: (x+2)*(x+6), lambda x: x*x+8*x+12), same(lambda x: (x+3)**2, lambda x: x*x+6*x+9), same(lambda a: 4*(a+2)-3*(a-1), lambda a: a+11)), (True,)*6)
+eq("S20 C tantangan", (51 * 49, next(x for x in range(1, 20) if (x+5)*(x+2) == 40), next(a for a in range(-10, 11) if same(lambda x: (x+a)*(x+4), lambda x: x*x+9*x+20)),
+                       same(lambda x: (x+4)**2 - x*x, lambda x: 8*x+16), next(k for k in range(-10, 11) if same(lambda x: 3*(2*x-k)+5, lambda x: 6*x-7))), (2499, 3, 5, True, 4))
+
+# ── Bab 4 Sesi 21
+eq("S21 W", (900 - 2 * 120, (4 - 1, 50000 + 30000 * 3), next(x for x in range(1, 20) if 20000 + 5000 * x == 10000 * x), 500 // 20, 15000 + 10000 * 3), (660, (3, 140000), 4, 25, 45000))
+eq("S21 C dasar", (50000 + 8000 * 5, 24 - F("1.5") * 6, F(24) / F("1.5"), 9000 + 4000 * 5, [((2 * n + 10) // 2 - n) for n in range(10)]), (90000, 15, 16, 29000, [5] * 10))
+eq("S21 C menengah", (next(b for b in range(1, 20) if 150000 + 50000 * b == 80000 * b), 150000 + 50000 * 3 > 80000 * 3, next(a for a in range(1, 30) if 6 * a + 4 == 64),
+                      all(9000 + 4000 * (k - 1) == 4000 * k + 5000 for k in range(1, 20)), 2400 // 150, 75000 // 6000), (5, True, 10, True, 16, 12))
+eq("S21 C tantangan", (next(t for t in range(100) if 500 + 15 * t == 800 - 10 * t), next(k for k in range(1, 20) if 4000 * k + 5000 < 6000 * k),
+                       all((4 * n + 8) // 4 - 2 == n for n in range(20)), next(l for l in range(1, 30) if 6 * l + 6 == 54), next(m for m in range(30) if 40 + 12 * m > 150)), (12, 3, True, 8, 10))
+
+# ── Bab 4 Sesi 22
+def run(code, stdin=""):
+    import io, contextlib, sys
+    out = io.StringIO(); sys.stdin = io.StringIO(stdin)
+    with contextlib.redirect_stdout(out): exec(code, {})
+    sys.stdin = sys.__stdin__
+    return out.getvalue().strip()
+term = lambda a, b, n: a + (n - 1) * b
+eq("S22 W", ([term(3, 4, n) for n in (1, 2)] == [4 * n - 1 for n in (1, 2)], 6 * 10 - 1, (7, term(2, 7, 20)), next(n for n in range(1, 99) if 4 * n + 1 == 45),
+             all((2 * n + 8) // 2 - n == 4 for n in range(50)), run("def g(n):\n    return 3 * n - 1\n\nprint(g(5))")), (True, 59, (7, 135), 11, True, "14"))
+eq("S22 C dasar", (same(lambda n: term(9, 5, n), lambda n: 5 * n + 4, range(1, 20)), term(8, 3, 30), term(30, -4, 6), all((5 * n + 15) // 5 - n == 3 for n in range(50)),
+                   run("def h(x):\n    return 2 * x + 7\n\nprint(h(3))"), run("print(2 * (5 + 1) == 2 * 5 + 2)"), [2 * n + 5 for n in range(1, 5)], 46 // 2), (True, 95, 10, True, "13", "True", [7, 9, 11, 13], 23))
+eq("S22 C menengah", (next(n for n in range(1, 99) if term(7, 6, n) == 121), any(term(4, 5, n) == 100 for n in range(1, 99)), next(n for n in range(1, 99) if term(75, -7, n) < 0),
+                      run("for n in [1, 2, 3]:\n    print(n * n == 3 * n - 2)").split(), term(20, 3, 12), (6 * 1 + 4, term(4, 6, 10)),
+                      [(3 * n + 18) // 3 - n for n in range(5)]), (20, False, 12, ["True", "True", "False"], 53, (10, 58), [6] * 5))
+sol = "a = int(input())\nb = int(input())\nn = int(input())\nprint(a + (n - 1) * b)"
+eq("S22 C tantangan", (next(n for n in range(1, 99) if term(3, 5, n) == term(52, -2, n)), (10 * 37 - 3 * 37 + 21) // 7, max(n for n in range(1, 99) if term(25, -3, n) > 0),
+                       same(lambda n: 2 * (n + 5) - n, lambda n: n + 10), [run(sol, i) for i in ("2\n5\n10", "40\n-3\n10", "100\n-7\n15", "1\n1\n1000", "9\n0\n5")]),
+   (8, 40, 9, True, ["47", "13", "2", "1000", "9"]))
+
 print(f"✓ {checks} checks passed")
