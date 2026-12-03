@@ -18,28 +18,39 @@ export function weekDays(now: number): string[] {
   return Array.from({ length: 7 }, (_, i) => jakartaDay(noonUtc + (i - weekday) * DAY_MS));
 }
 
-/**
- * The days this week the student did anything: opened a lesson, handed in a
- * quiz, practised, or took the daily quiz. Effort, not scores.
- */
-export async function studyDaysThisWeek(studentId: string, now: number) {
-  const days = weekDays(now);
-  const since = new Date(now - 8 * DAY_MS);
+/** Every Jakarta day since `since` on which the student did anything. */
+async function activeDaysSince(studentId: string, since: Date, sinceDay: string) {
   const [lessons, submissions, attempts, practice, daily] = await Promise.all([
     db.lessonProgress.findMany({ where: { studentId, lastViewedAt: { gte: since } }, select: { lastViewedAt: true } }),
     db.submission.findMany({ where: { studentId, updatedAt: { gte: since } }, select: { updatedAt: true } }),
     db.submissionAttempt.findMany({ where: { studentId, submittedAt: { gte: since } }, select: { submittedAt: true } }),
     db.practiceProgress.findMany({ where: { studentId, updatedAt: { gte: since } }, select: { updatedAt: true } }),
-    db.dailyQuizRun.findMany({ where: { studentId, day: { in: days } }, select: { day: true } }),
+    db.dailyQuizRun.findMany({ where: { studentId, day: { gte: sinceDay } }, select: { day: true } }),
   ]);
-  const active = new Set<string>([
+  return new Set<string>([
     ...lessons.map((r) => jakartaDay(r.lastViewedAt)),
     ...submissions.map((r) => jakartaDay(r.updatedAt)),
     ...attempts.map((r) => jakartaDay(r.submittedAt)),
     ...practice.map((r) => jakartaDay(r.updatedAt)),
     ...daily.map((r) => r.day),
   ]);
+}
+
+/**
+ * The days this week the student did anything: opened a lesson, handed in a
+ * quiz, practised, or took the daily quiz. Effort, not scores.
+ */
+export async function studyDaysThisWeek(studentId: string, now: number) {
+  const days = weekDays(now);
+  const active = await activeDaysSince(studentId, new Date(now - 8 * DAY_MS), days[0]);
   return { days, active: days.filter((d) => active.has(d)), today: jakartaDay(now) };
+}
+
+/** How many days this calendar month (Jakarta) the student did anything. */
+export async function studyDaysThisMonth(studentId: string, now: number) {
+  const monthStart = `${jakartaDay(now).slice(0, 7)}-01`;
+  const active = await activeDaysSince(studentId, new Date(now - 32 * DAY_MS), monthStart);
+  return [...active].filter((d) => d >= monthStart).length;
 }
 
 /**
