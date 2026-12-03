@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireTutor } from "@/lib/auth";
 import { defaultBlockData, isPreviewableFile, parseBlockData, type AddableBlockType } from "@/lib/blocks/schema";
@@ -23,17 +24,21 @@ async function nextBlockOrder(lessonId: string) {
   return (last?.order ?? -1) + 1;
 }
 
+/** Adds an empty block at the end and opens it in the editor. */
 export async function addBlock(lessonId: string, type: AddableBlockType) {
   await requireTutor();
-  await db.contentBlock.create({
+  const block = await db.contentBlock.create({
     data: {
       lessonId,
       type,
       order: await nextBlockOrder(lessonId),
       data: defaultBlockData[type],
     },
+    select: { id: true },
   });
-  revalidatePath(await lessonEditorPath(lessonId));
+  const path = await lessonEditorPath(lessonId);
+  revalidatePath(path);
+  redirect(`${path}?block=${block.id}`);
 }
 
 /** One block per file — the input accepts a multi-select so a batch of

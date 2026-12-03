@@ -73,8 +73,8 @@ export function QuestionsSection({
       {questions.map((q, i) => {
         const expanded = isExpanded(q);
         return (
-          <div key={q.id} className="rounded-xl border border-line bg-surface shadow-sm">
-            <div className="flex items-center gap-3 px-4 py-3">
+          <div key={q.id} className={`rounded-2xl bg-surface ${expanded ? "border-2 border-brand-line" : "border border-line"}`}>
+            <div className="flex min-h-14 items-center gap-3 px-4 py-2.5">
               <button
                 type="button"
                 onClick={() => toggle(q.id)}

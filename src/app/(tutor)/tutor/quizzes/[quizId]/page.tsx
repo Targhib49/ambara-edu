@@ -3,7 +3,7 @@ import { REVIEW_COUNT_DEFAULT, REVIEW_COUNT_MAX, reviewPool } from "@/lib/quiz/r
 import { DRILL_DEFAULTS, DRILL_SECONDS_MAX, DRILL_SECONDS_MIN, DRILL_SKILLS, DRILL_SKILL_KEYS } from "@/lib/drills/registry";
 import { SlideOverButton } from "@/components/ui/SlideOver";
 import { DuplicateQuizForm } from "@/components/quiz/DuplicateQuizForm";
-import { QUIZ_STYLES, isGradedStyle, isTimedStyle } from "@/lib/quiz/styles";
+import { QUIZ_STYLES, isGradedStyle, isTimedStyle, quizStyleKey } from "@/lib/quiz/styles";
 import { isPracticable } from "@/lib/quiz/practice";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -18,8 +18,11 @@ import { answerKey, loadSteps } from "@/lib/projects/progress";
 import { stepHints } from "@/lib/projects/schema";
 import { badgeColorForKey, initialsFor } from "@/lib/ui/palette";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PillTabs } from "@/components/ui/PillTabs";
+import { gradeQuestion } from "@/lib/quiz/grading";
+import { btnPrimary, btnSecondary } from "@/components/ui/styles";
 import { QuizPlacementFields } from "@/components/quiz/QuizPlacementFields";
-import { QuizStyleChip, QuizStyleField } from "@/components/quiz/QuizStyleField";
+import { QuizStyleField } from "@/components/quiz/QuizStyleField";
 import { TRYOUT_DEFAULTS } from "@/lib/quiz/styles";
 import { placementTree } from "@/lib/courses/placement";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -42,10 +45,20 @@ const QUESTION_TYPE_BUTTONS: { type: QuestionType; labelKey: MessageKey }[] = [
   { type: "WORKED", labelKey: "questionType.WORKED" },
 ];
 
-export default async function TutorQuizDetailPage({ params }: { params: Promise<{ quizId: string }> }) {
+type Tab = "questions" | "settings" | "results";
+
+export default async function TutorQuizDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ quizId: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const { quizId } = await params;
+  const { tab: requestedTab } = await searchParams;
   requireUuids(quizId);
   const t = await getT();
+  const tab: Tab = requestedTab === "settings" || requestedTab === "results" ? requestedTab : "questions";
   const [quiz, tree] = await Promise.all([
     db.quiz.findUnique({
       where: { id: quizId },
@@ -70,6 +83,43 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
   // the page already when the tutor picks Mixed review.
   const reviewPoolSize = (await reviewPool(quiz.id)).length;
   const unpracticable = quiz.questions.length - practicableIds.size;
+  const graded = isGradedStyle(quiz.style);
+  const hintless = quiz.questions.filter((q) => (Array.isArray(q.hints) ? q.hints.length : 0) === 0).length;
+
+  // The other half of a lesson's pair, and how many students the course has.
+  const partnerStyle = quiz.style === "WARMUP" ? "CHECK" : quiz.style === "CHECK" ? "WARMUP" : null;
+  const [partner, enrolled] = await Promise.all([
+    partnerStyle && quiz.lessonId
+      ? db.quiz.findFirst({ where: { lessonId: quiz.lessonId, style: partnerStyle }, select: { id: true } })
+      : null,
+    quiz.chapter ? db.enrollment.count({ where: { courseId: quiz.chapter.course.id } }) : 0,
+  ]);
+
+  // Students who have tried it, the average, and the question missed most.
+  const done = quiz.submissions.filter((s) => s.status !== "PENDING_REVIEW");
+  const tried = graded
+    ? new Set(quiz.submissions.map((s) => s.studentId)).size
+    : quiz.practiceProgress.length;
+  const average =
+    graded && done.length > 0 && totalPoints > 0
+      ? Math.round(
+          (done.reduce((n, s) => n + ((s.autoScore ?? 0) + (s.manualScore ?? 0)) / totalPoints, 0) / done.length) * 100
+        )
+      : null;
+  let mostMissed: { n: number; wrong: number; of: number } | null = null;
+  if (graded && quiz.style !== "PROJECT" && done.length > 0) {
+    const misses = new Map<string, number>();
+    for (const s of done) {
+      const answers = Array.isArray(s.answers) ? (s.answers as { questionId?: string; response?: unknown }[]) : [];
+      for (const q of quiz.questions) {
+        const a = answers.find((x) => x?.questionId === q.id);
+        if (gradeQuestion(q, a?.response).correct === false) misses.set(q.id, (misses.get(q.id) ?? 0) + 1);
+      }
+    }
+    let best: [string, number] | null = null;
+    for (const entry of misses) if (!best || entry[1] > best[1]) best = entry;
+    if (best) mostMissed = { n: quiz.questions.findIndex((q) => q.id === best[0]) + 1, wrong: best[1], of: done.length };
+  }
 
   // A project's steps with the answer key, in place of the question list.
   let keySteps: AnswerKeyStep[] = [];
@@ -90,38 +140,78 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
     }));
   }
 
+  // The "ready to publish?" list: ok items, and the ones still to fix.
+  const checks: { ok: boolean; text: string }[] = [];
+  if (quiz.style !== "DRILL" && quiz.style !== "REVIEW") {
+    checks.push(
+      quiz.questions.length > 0
+        ? { ok: true, text: t("quizDetail.readyQuestions", { n: quiz.questions.length }) }
+        : { ok: false, text: t("quizDetail.readyNoQuestions") }
+    );
+  }
+  if (!graded && quiz.style !== "DRILL" && quiz.style !== "REVIEW" && quiz.questions.length > 0) {
+    checks.push(
+      unpracticable === 0
+        ? { ok: true, text: t("quizDetail.readyAllInstant") }
+        : { ok: false, text: t("quizDetail.readyNotInstant", { n: unpracticable }) }
+    );
+  }
+  if (quiz.style === "WARMUP" && quiz.questions.length > 0) {
+    checks.push(
+      hintless === 0
+        ? { ok: true, text: t("quizDetail.readyAllHints") }
+        : { ok: false, text: t("quizDetail.readyHints", { n: hintless }) }
+    );
+  }
+  if (partnerStyle && quiz.lessonId) {
+    checks.push(
+      quiz.style === "WARMUP"
+        ? { ok: !!partner, text: t(partner ? "quizDetail.readyHasCheck" : "quizDetail.readyNoCheck") }
+        : { ok: !!partner, text: t(partner ? "quizDetail.readyHasWarmup" : "quizDetail.readyNoWarmup") }
+    );
+  }
+  if (quiz.style === "CHECK") {
+    checks.push(
+      quiz.timeLimitMinutes
+        ? { ok: true, text: t("quizDetail.readyTimed", { n: quiz.timeLimitMinutes }) }
+        : { ok: false, text: t("quizDetail.readyUntimed") }
+    );
+  }
+  checks.push({ ok: quiz.status === "PUBLISHED", text: t(quiz.status === "PUBLISHED" ? "quizDetail.readyLive" : "quizDetail.readyDraft") });
+
+  const base = `/tutor/quizzes/${quiz.id}`;
+  const slotNumber = quiz.style === "WARMUP" ? "1 · " : quiz.style === "CHECK" ? "2 · " : "";
+  const resultsCount = graded ? quiz.submissions.length : quiz.practiceProgress.length;
+
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
+    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
       <PageHeader
         crumbs={[
-          { label: t("nav.home"), href: "/tutor" },
           { label: t("nav.quizzes"), href: "/tutor/quizzes" },
           ...(quiz.chapter ? [{ label: quiz.chapter.course.title, href: `/tutor/courses/${quiz.chapter.course.id}` }] : []),
+          ...(quiz.chapter ? [{ label: quiz.lesson ? `${quiz.chapter.title} · ${quiz.lesson.title}` : quiz.chapter.title }] : []),
           { label: quiz.title },
         ]}
         title={
-          <span className="flex flex-wrap items-center gap-3">
-            {quiz.title}
-            <span
-              className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-                quiz.status === "PUBLISHED" ? "bg-success-soft text-success-ink" : "bg-warning-soft text-warning-ink"
-              }`}
-            >
-              {quiz.status === "PUBLISHED" ? t("courseStatus.PUBLISHED") : t("status.draft")}
+          <span className="flex flex-col gap-2">
+            <span className="flex flex-wrap items-center gap-2 font-sans text-xs font-bold tracking-normal">
+              <span className={`rounded-full px-2.5 py-1 ${graded ? "bg-surface-sunken text-ink" : "bg-brand-soft text-brand-ink"}`}>
+                {slotNumber}
+                {t(quizStyleKey(quiz.style))} · {t(graded ? "quizDetail.graded" : "quizDetail.ungraded")}
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-1 ${
+                  quiz.status === "PUBLISHED" ? "bg-success-soft text-success-ink" : "bg-warning-soft text-warning-ink"
+                }`}
+              >
+                {quiz.status === "PUBLISHED" ? t("courseStatus.PUBLISHED") : t("status.draft")}
+              </span>
             </span>
-            <QuizStyleChip style={quiz.style} />
+            <span>{quiz.title}</span>
           </span>
         }
         meta={
           <>
-            {quiz.chapter
-              ? `${quiz.chapter.title} › ${
-                  quiz.lesson
-                    ? t("quizDetail.afterLessonMeta", { title: quiz.lesson.title })
-                    : t("quizDetail.endOfChapterMeta")
-                }`
-              : t("quizDetail.notPlaced")}
-            {" · "}
             {quiz.style === "DRILL"
               ? t("drill.meta", {
                   seconds: quiz.drillSeconds ?? DRILL_DEFAULTS.drillSeconds,
@@ -129,15 +219,151 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
                 })
               : quiz.style === "PROJECT"
                 ? t("project.meta", { n: quiz.questions.length, p: totalPoints })
-                : isGradedStyle(quiz.style)
+                : graded
                 ? t("quizDetail.metaCounts", { q: quiz.questions.length, p: totalPoints })
                 : t(quiz.questions.length === 1 ? "practice.metaOne" : "practice.meta", { n: quiz.questions.length })}
+            {quiz.style === "WARMUP" && ` · ${t("quizDetail.hinted", { n: quiz.questions.length - hintless })}`}
+            {` · ${t("quizDetail.tried", { n: tried })}`}
+            {!quiz.chapter && ` · ${t("quizDetail.notPlaced")}`}
+          </>
+        }
+        actions={
+          <>
+            {quiz.style === "PROJECT" && (
+              <Link href={`/tutor/quizzes/${quiz.id}/preview`} className={btnSecondary}>
+                {t("quizDetail.previewProject")}
+              </Link>
+            )}
+            {quiz.style !== "PROJECT" && (
+              <SlideOverButton
+                label={t("quizDetail.copy")}
+                title={t("quizDuplicate.title")}
+                description={
+                  quiz.questions.length === 1
+                    ? t("quizDuplicate.descriptionOne")
+                    : t("quizDuplicate.description", { n: quiz.questions.length })
+                }
+                variant="secondary"
+                icon="none"
+              >
+                <DuplicateQuizForm
+                  sourceQuizId={quiz.id}
+                  defaultTitle={t("quizDuplicate.titleDefault", { title: quiz.title })}
+                  // Suggest another style — reuse in a different style is the point.
+                  defaultStyle={QUIZ_STYLES.find((s) => s !== quiz.style) ?? quiz.style}
+                  tree={tree}
+                  chapterId={quiz.chapterId}
+                  lessonId={quiz.lessonId}
+                />
+              </SlideOverButton>
+            )}
+            <form action={setQuizStatus.bind(null, quiz.id, quiz.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED")}>
+              <SubmitButton pendingLabel={t("lessonEditor.updating")} className={quiz.status === "PUBLISHED" ? btnSecondary : btnPrimary}>
+                {quiz.status === "PUBLISHED" ? t("lessonEditor.unpublish") : t("lessonEditor.publish")}
+              </SubmitButton>
+            </form>
           </>
         }
       />
 
-      <section className="space-y-4 rounded-xl border border-line bg-surface p-5">
-        <h2 className="font-medium">{t("quizDetail.settings")}</h2>
+      <PillTabs
+        label={t("pageTabs.sections")}
+        active={tab}
+        tabs={[
+          { key: "questions", label: t("quizDetail.tab.questions"), href: base, count: quiz.questions.length },
+          { key: "settings", label: t("quizDetail.tab.settings"), href: `${base}?tab=settings` },
+          { key: "results", label: t("quizDetail.tab.results"), href: `${base}?tab=results`, count: resultsCount },
+        ]}
+      />
+
+      {tab === "questions" && (
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 space-y-3">
+      {quiz.style === "REVIEW" ? (
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">{t("quizDetail.questions")}</h2>
+          <p className="rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-900">
+            {t("review.poolNote")} {t("review.poolSize", { n: reviewPoolSize })}
+          </p>
+        </section>
+      ) : quiz.style === "DRILL" ? (
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">{t("quizDetail.questions")}</h2>
+          <p className="rounded-md bg-warning-wash px-3 py-2 text-sm text-warning-ink">{t("drill.questionsUnused")}</p>
+        </section>
+      ) : (
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{quiz.style === "PROJECT" ? t("projectKey.heading") : t("quizDetail.questions")}</h2>
+        {quiz.style === "PROJECT" ? (
+          <ProjectAnswerKey steps={keySteps} />
+        ) : (
+          <QuestionsSection questions={quiz.questions} practice={!isGradedStyle(quiz.style)} withHints={quiz.style === "WARMUP"} />
+        )}
+
+        {/* A project's steps are written with the project, not added one type at a time. */}
+        {quiz.style === "PROJECT" ? (
+          <p className="rounded-md bg-indigo-50 px-3 py-2 text-sm text-indigo-800">{t("quizDetail.projectStepsByFile")}</p>
+        ) : (
+        <div className="rounded-xl border border-dashed border-line-strong p-4">
+          <p className="mb-3 text-sm font-medium text-ink-muted">{t("quizDetail.addQuestion")}</p>
+          <div className="flex flex-wrap gap-2">
+            {QUESTION_TYPE_BUTTONS.map(({ type, labelKey }) => (
+              <form key={type} action={addQuestion.bind(null, quiz.id, type)}>
+                <SubmitButton
+                  pendingLabel={t("action.adding")}
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm hover:bg-surface-sunken disabled:opacity-50"
+                >
+                  + {t(labelKey)}
+                </SubmitButton>
+              </form>
+            ))}
+          </div>
+        </div>
+        )}
+      </section>
+      )}
+          </div>
+          <aside className="flex flex-col gap-3 lg:sticky lg:top-4">
+            <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-[18px]">
+              <h2 className="font-display text-base font-bold text-ink">{t("quizDetail.ready")}</h2>
+              <ul className="flex flex-col gap-1.5 text-sm">
+                {checks.map((c, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <span aria-hidden className={`mt-0.5 shrink-0 font-bold ${c.ok ? "text-success" : "text-warning-ink"}`}>
+                      {c.ok ? "✓" : "!"}
+                    </span>
+                    <span className={c.ok ? "text-ink-soft" : "text-warning-ink"}>{c.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="flex flex-col gap-1.5 rounded-[20px] bg-surface-sunken p-[18px] text-sm">
+              <h2 className="font-display text-base font-bold text-ink">{t("quizDetail.fromStudents")}</h2>
+              {graded ? (
+                done.length === 0 ? (
+                  <p className="text-ink-muted">{t("quizDetail.noAttemptsYet")}</p>
+                ) : (
+                  <>
+                    {average !== null && <p className="text-ink">{t("quizDetail.average", { n: average })}</p>}
+                    {mostMissed && <p className="text-ink-soft">{t("quizDetail.mostMissed", mostMissed)}</p>}
+                  </>
+                )
+              ) : (
+                <p className="text-ink">
+                  {t("quizDetail.practiceDone", { done: quiz.practiceProgress.filter((p) => p.completedAt).length, n: enrolled })}
+                </p>
+              )}
+              <Link href={`${base}?tab=results`} scroll={false} className="mt-1 text-sm font-semibold text-brand-ink hover:underline">
+                {t("quizDetail.tab.results")} →
+              </Link>
+            </section>
+          </aside>
+        </div>
+      )}
+
+      {tab === "settings" && (
+      <section className="max-w-3xl space-y-4 rounded-[20px] border border-line bg-surface p-5 sm:p-6">
+        <h2 className="font-display text-base font-bold text-ink">{t("quizDetail.settings")}</h2>
         <form action={updateQuizMeta.bind(null, quiz.id)} className="space-y-3">
           <div>
             <label className={labelCls}>{t("courseEditor.title")}</label>
@@ -262,51 +488,7 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
             {t("quizDetail.saveSettings")}
           </SubmitButton>
         </form>
-
         <div className="flex flex-wrap gap-2 border-t border-line-soft pt-4">
-          <form action={setQuizStatus.bind(null, quiz.id, quiz.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED")}>
-            <SubmitButton
-              pendingLabel={t("lessonEditor.updating")}
-              className={`rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50 ${
-                quiz.status === "PUBLISHED"
-                  ? "bg-warning-soft text-warning-ink hover:bg-amber-200"
-                  : "bg-green-600 text-white hover:bg-green-500"
-              }`}
-            >
-              {quiz.status === "PUBLISHED" ? t("lessonEditor.unpublish") : t("lessonEditor.publish")}
-            </SubmitButton>
-          </form>
-          {quiz.style === "PROJECT" && (
-            <Link
-              href={`/tutor/quizzes/${quiz.id}/preview`}
-              className="rounded-md border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink-soft hover:bg-surface-muted"
-            >
-              {t("quizDetail.previewProject")}
-            </Link>
-          )}
-          {quiz.style !== "PROJECT" && (
-          <SlideOverButton
-            label={t("quizDuplicate.button")}
-            title={t("quizDuplicate.title")}
-            description={
-              quiz.questions.length === 1
-                ? t("quizDuplicate.descriptionOne")
-                : t("quizDuplicate.description", { n: quiz.questions.length })
-            }
-            variant="secondary"
-            icon="none"
-          >
-            <DuplicateQuizForm
-              sourceQuizId={quiz.id}
-              defaultTitle={t("quizDuplicate.titleDefault", { title: quiz.title })}
-              // Suggest another style — reuse in a different style is the point.
-              defaultStyle={QUIZ_STYLES.find((s) => s !== quiz.style) ?? quiz.style}
-              tree={tree}
-              chapterId={quiz.chapterId}
-              lessonId={quiz.lessonId}
-            />
-          </SlideOverButton>
-          )}
           <form action={deleteQuiz.bind(null, quiz.id)}>
             <ConfirmButton
               message={t("quizDetail.deleteConfirm", { title: quiz.title })}
@@ -317,51 +499,10 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
           </form>
         </div>
       </section>
-
-      {quiz.style === "REVIEW" ? (
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold">{t("quizDetail.questions")}</h2>
-          <p className="rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-900">
-            {t("review.poolNote")} {t("review.poolSize", { n: reviewPoolSize })}
-          </p>
-        </section>
-      ) : quiz.style === "DRILL" ? (
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold">{t("quizDetail.questions")}</h2>
-          <p className="rounded-md bg-warning-wash px-3 py-2 text-sm text-warning-ink">{t("drill.questionsUnused")}</p>
-        </section>
-      ) : (
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{quiz.style === "PROJECT" ? t("projectKey.heading") : t("quizDetail.questions")}</h2>
-        {quiz.style === "PROJECT" ? (
-          <ProjectAnswerKey steps={keySteps} />
-        ) : (
-          <QuestionsSection questions={quiz.questions} practice={!isGradedStyle(quiz.style)} withHints={quiz.style === "WARMUP"} />
-        )}
-
-        {/* A project's steps are written with the project, not added one type at a time. */}
-        {quiz.style === "PROJECT" ? (
-          <p className="rounded-md bg-indigo-50 px-3 py-2 text-sm text-indigo-800">{t("quizDetail.projectStepsByFile")}</p>
-        ) : (
-        <div className="rounded-xl border border-dashed border-line-strong p-4">
-          <p className="mb-3 text-sm font-medium text-ink-muted">{t("quizDetail.addQuestion")}</p>
-          <div className="flex flex-wrap gap-2">
-            {QUESTION_TYPE_BUTTONS.map(({ type, labelKey }) => (
-              <form key={type} action={addQuestion.bind(null, quiz.id, type)}>
-                <SubmitButton
-                  pendingLabel={t("action.adding")}
-                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm hover:bg-surface-sunken disabled:opacity-50"
-                >
-                  + {t(labelKey)}
-                </SubmitButton>
-              </form>
-            ))}
-          </div>
-        </div>
-        )}
-      </section>
       )}
 
+      {tab === "results" && (
+      <div className="max-w-4xl space-y-8">
       {!isGradedStyle(quiz.style) ? (
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">{t("quizDetail.practiceProgress")}</h2>
@@ -504,6 +645,8 @@ export default async function TutorQuizDetailPage({ params }: { params: Promise<
         )}
       </section>
       </>
+      )}
+      </div>
       )}
     </div>
   );
