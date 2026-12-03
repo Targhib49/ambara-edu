@@ -56,6 +56,16 @@ export async function createStudent(
   const created = await db.user.create({
     data: { id: data.user.id, email: placeholder, name, role: "STUDENT", studentGroup },
   });
+  // Courses picked in the panel, if any; ones that no longer exist are skipped.
+  const courseIds = [...new Set(formData.getAll("courseId").map(String).filter(Boolean))];
+  if (courseIds.length > 0) {
+    const courses = await db.course.findMany({ where: { id: { in: courseIds } }, select: { id: true } });
+    await db.enrollment.createMany({
+      data: courses.map((c) => ({ studentId: created.id, courseId: c.id })),
+      skipDuplicates: true,
+    });
+    for (const c of courses) revalidatePath(`/tutor/courses/${c.id}`);
+  }
   const url = await issueInvite(created.id, email);
   const emailed = email ? await sendInviteEmail({ to: email, name, language: created.language, url }) : false;
 

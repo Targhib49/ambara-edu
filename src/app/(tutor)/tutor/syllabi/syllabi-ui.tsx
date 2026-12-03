@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Combobox, type ComboOption } from "@/components/ui/Combobox";
 import { useSlideOver } from "@/components/ui/SlideOver";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { btnPrimary, btnSecondary, hintCls, inputCls, labelCls } from "@/components/ui/styles";
+import { btnPrimary, btnSecondary, btnSmall, hintCls, inputCls, labelCls } from "@/components/ui/styles";
 import {
   addSyllabusCourse,
   approveRequest,
@@ -77,6 +77,11 @@ export function SyllabusSettingsForm({
   const t = useT();
   const [state, action] = useActionState(updateSyllabus, empty);
   const [chosen, setChosen] = useState<SyllabusAccess>(access);
+  const slideOver = useSlideOver();
+  const saved = state.ok === true;
+  useEffect(() => {
+    if (saved) slideOver?.close();
+  }, [saved, slideOver]);
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="id" value={id} />
@@ -163,10 +168,14 @@ export function AddCourseForm({ syllabusId, courses }: { syllabusId: string; cou
   );
 }
 
-/** One course's row in the builder: order, pass mark, whether it's gated. */
+/**
+ * One course's step in the builder: its number on the chain, and what opening
+ * it takes — passing the course before it with a mark, or nothing.
+ */
 export function SyllabusCourseRow({
   id,
   title,
+  previousTitle,
   index,
   count,
   passScore,
@@ -174,6 +183,7 @@ export function SyllabusCourseRow({
 }: {
   id: string;
   title: string;
+  previousTitle: string | null;
   index: number;
   count: number;
   passScore: number;
@@ -182,60 +192,68 @@ export function SyllabusCourseRow({
   const t = useT();
   const [state, action] = useActionState(updateSyllabusCourse, empty);
   const [pending, setPending] = useState(false);
+  const [gated, setGated] = useState(requiresPrevious);
   const move = async (direction: "up" | "down") => {
     setPending(true);
     await moveSyllabusCourse(id, direction);
     setPending(false);
   };
+  const last = index === count - 1;
+  const iconBtn = "flex h-9 w-9 items-center justify-center rounded-[9px] text-sm text-ink-subtle hover:bg-surface-sunken disabled:opacity-30";
   return (
-    <li className="flex flex-wrap items-center gap-3 px-4 py-3">
-      <span className="w-5 shrink-0 text-right text-xs tabular-nums text-ink-faint">{index + 1}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-ink">{title}</span>
-        <span className="block text-xs text-ink-subtle">{index === 0 ? t("syllabus.first") : t("syllabus.passScoreShort", { n: passScore })}</span>
-      </span>
-
-      <form action={action} className="flex items-center gap-2">
-        <input type="hidden" name="id" value={id} />
-        <label className="flex items-center gap-1.5 text-xs text-ink-muted">
-          <input
-            name="passScore"
-            defaultValue={passScore}
-            inputMode="numeric"
-            aria-label={t("syllabus.passScore")}
-            className="w-14 rounded border border-line-strong px-2 py-1 text-sm"
-          />
-          %
-        </label>
-        {index > 0 && (
-          <label className="flex items-center gap-1.5 text-xs text-ink-muted" title={t("syllabus.requiresPrevious")}>
-            <input type="checkbox" name="requiresPrevious" defaultChecked={requiresPrevious} />
-            🔒
-          </label>
-        )}
-        <SubmitButton pendingLabel="…" className={`${btnSecondary} px-2 py-1 text-xs`}>
-          {t("invoice.save")}
-        </SubmitButton>
-      </form>
-
-      <div className="flex items-center gap-1">
-        <button type="button" disabled={pending || index === 0} onClick={() => move("up")} aria-label="↑" className="rounded px-1.5 py-1 text-xs text-ink-subtle hover:bg-surface-sunken disabled:opacity-30">
-          ↑
-        </button>
-        <button type="button" disabled={pending || index === count - 1} onClick={() => move("down")} aria-label="↓" className="rounded px-1.5 py-1 text-xs text-ink-subtle hover:bg-surface-sunken disabled:opacity-30">
-          ↓
-        </button>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => confirm(t("quizDetail.deleteConfirm", { title })) && removeSyllabusCourse(id)}
-          aria-label={t("action.delete")}
-          className="rounded px-1.5 py-1 text-xs text-ink-faint hover:text-danger disabled:opacity-30"
-        >
-          ✕
-        </button>
+    <li className="flex gap-3">
+      <div className="flex w-8 shrink-0 flex-col items-center">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">{index + 1}</span>
+        {!last && <span aria-hidden className="w-0.5 flex-1 bg-brand-line" />}
       </div>
-      {state.error && <p className="w-full text-xs text-danger-ink">{state.error}</p>}
+      <div className={`flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line bg-surface px-4 py-3 ${last ? "" : "mb-3"}`}>
+        <span className="min-w-0 flex-[1_1_180px] truncate font-semibold text-ink">{title}</span>
+        {index === 0 || !previousTitle ? (
+          // Saved alongside the mark: the first course's gate is never read.
+          <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-bold text-success-ink">{t("syllabus.openRightAway")}</span>
+        ) : (
+          <form action={action} className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+            <input type="hidden" name="id" value={id} />
+            <label className="flex items-center gap-1.5" title={t("syllabus.requiresPrevious")}>
+              <input type="checkbox" name="requiresPrevious" checked={gated} onChange={(e) => setGated(e.target.checked)} />
+              <span className="max-w-[220px] truncate">
+                {gated ? t("syllabus.passWith", { title: previousTitle }) : t("syllabus.notGated", { title: previousTitle })}
+              </span>
+            </label>
+            <span className="flex items-center gap-1">
+              <input
+                name="passScore"
+                defaultValue={passScore}
+                inputMode="numeric"
+                aria-label={t("syllabus.passScore")}
+                className="h-9 w-14 rounded-[9px] border border-line-strong px-2 text-center text-sm font-semibold"
+              />
+              %
+            </span>
+            <SubmitButton pendingLabel="…" className={btnSmall}>
+              {t("invoice.save")}
+            </SubmitButton>
+          </form>
+        )}
+        <div className="ml-auto flex items-center">
+          <button type="button" disabled={pending || index === 0} onClick={() => move("up")} aria-label={t("lessonEditor.moveUp")} className={iconBtn}>
+            ↑
+          </button>
+          <button type="button" disabled={pending || last} onClick={() => move("down")} aria-label={t("lessonEditor.moveDown")} className={iconBtn}>
+            ↓
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => confirm(t("quizDetail.deleteConfirm", { title })) && removeSyllabusCourse(id)}
+            aria-label={t("action.delete")}
+            className={`${iconBtn} hover:text-danger`}
+          >
+            ✕
+          </button>
+        </div>
+        {state.error && <p className="w-full text-xs text-danger-ink">{state.error}</p>}
+      </div>
     </li>
   );
 }

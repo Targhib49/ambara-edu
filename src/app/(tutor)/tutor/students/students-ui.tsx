@@ -11,7 +11,7 @@ import { DataTable, type Column, type Tab } from "@/components/ui/DataTable";
 import { Combobox, type ComboOption } from "@/components/ui/Combobox";
 import { SlideOverButton, useSlideOver } from "@/components/ui/SlideOver";
 import { InviteLinkCard, NewInviteLinkPanel } from "@/components/students/InviteLink";
-import { btnPrimary, btnSecondary, hintCls, inputCls, labelCls } from "@/components/ui/styles";
+import { btnPrimary, btnSecondary, hintCls, inputCls } from "@/components/ui/styles";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { Translate } from "@/lib/i18n/translate";
@@ -230,8 +230,10 @@ export function StudentTable({
 }
 
 /** Lives in the "Add student" panel. */
-export function CreateStudentForm() {
+export function CreateStudentForm({ courses = [] }: { courses?: ComboOption[] }) {
   const t = useT();
+  const [group, setGroup] = useState("");
+  const [chosen, setChosen] = useState<string[]>([]);
   const panel = useSlideOver();
   const [state, formAction, pending] = useActionState<CreateStudentState, FormData>(createStudent, {});
   // Cleared by "Add another" so the next student starts from a blank form.
@@ -245,7 +247,11 @@ export function CreateStudentForm() {
         <p className="text-sm text-ink-muted">{t("createStudent.created", { name: invite.name })}</p>
         <InviteLinkCard invite={invite} />
         <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
-          <button type="button" onClick={() => setDismissed(state)} className={btnSecondary}>
+          <button type="button" onClick={() => {
+            setDismissed(state);
+            setGroup("");
+            setChosen([]);
+          }} className={btnSecondary}>
             {t("createStudent.addAnother")}
           </button>
           {panel && (
@@ -258,30 +264,83 @@ export function CreateStudentForm() {
     );
   }
 
+  const groups = [
+    { value: "JUNIOR_HIGH", label: t("group.JUNIOR_HIGH") },
+    { value: "UNDERGRAD", label: t("group.UNDERGRAD") },
+    { value: "GRAD", label: t("group.GRAD") },
+  ];
+  const picked = courses.filter((c) => chosen.includes(c.value));
   return (
-    <form action={formAction} className="space-y-4">
-      <div>
-        <label className={labelCls} htmlFor="student-name">
+    <form action={formAction} className="space-y-5">
+      <div className="space-y-1.5">
+        <label className="block text-sm font-semibold text-ink" htmlFor="student-name">
           {t("createStudent.fullName")}
         </label>
-        <input id="student-name" name="name" required className={inputCls} />
+        <input id="student-name" name="name" required autoFocus className={`${inputCls} h-12 text-base`} />
       </div>
-      <div>
-        <label className={labelCls} htmlFor="student-group">
+      <div className="space-y-1.5">
+        <span id="student-group-label" className="block text-sm font-semibold text-ink">
           {t("createStudent.group")}
-        </label>
-        <select id="student-group" name="studentGroup" className={inputCls} defaultValue="">
-          <option value="">{t("group.notSet")}</option>
-          <option value="JUNIOR_HIGH">{t("group.JUNIOR_HIGH")}</option>
-          <option value="UNDERGRAD">{t("group.UNDERGRAD")}</option>
-          <option value="GRAD">{t("group.GRAD")}</option>
-        </select>
+        </span>
+        <input type="hidden" name="studentGroup" value={group} />
+        <div role="radiogroup" aria-labelledby="student-group-label" className="flex gap-2">
+          {groups.map((g) => {
+            const on = group === g.value;
+            return (
+              <button
+                key={g.value}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                // A second click clears it: the group can stay unset.
+                onClick={() => setGroup(on ? "" : g.value)}
+                className={`h-11 flex-1 rounded-control text-sm font-semibold ${
+                  on ? "border-2 border-brand bg-brand-soft text-brand-ink" : "border border-line-strong bg-surface text-ink-soft hover:bg-surface-muted"
+                }`}
+              >
+                {g.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <div>
-        <label className={labelCls} htmlFor="student-email">
-          {t("createStudent.emailOptional")}
+      {courses.length > 0 && (
+        <div className="space-y-1.5">
+          <span className="block text-sm font-semibold text-ink">
+            {t("createStudent.courses")} <span className="font-normal text-ink-subtle">{t("createStudent.coursesLater")}</span>
+          </span>
+          {picked.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {picked.map((c) => (
+                <span key={c.value} className="inline-flex max-w-full items-center gap-1 rounded-full bg-brand-soft py-1 pl-3 pr-1 text-sm font-semibold text-brand-ink">
+                  <input type="hidden" name="courseId" value={c.value} />
+                  <span className="truncate">{c.label}</span>
+                  <button
+                    type="button"
+                    onClick={() => setChosen((list) => list.filter((id) => id !== c.value))}
+                    aria-label={t("createStudent.removeCourse", { title: c.label })}
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full hover:bg-brand/15"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          <Combobox
+            options={courses.filter((c) => !chosen.includes(c.value))}
+            value=""
+            onChange={(id) => id && setChosen((list) => [...list, id])}
+            placeholder={t("createStudent.coursesSearch")}
+            aria-label={t("createStudent.courses")}
+          />
+        </div>
+      )}
+      <div className="space-y-1.5">
+        <label className="block text-sm font-semibold text-ink" htmlFor="student-email">
+          {t("createStudent.email")} <span className="font-normal text-ink-subtle">{t("createStudent.emailWhy")}</span>
         </label>
-        <input id="student-email" name="email" type="email" className={inputCls} />
+        <input id="student-email" name="email" type="email" placeholder="nama@contoh.id" className={inputCls} />
         <p className={hintCls}>{t("createStudent.emailHint")}</p>
       </div>
 
@@ -296,7 +355,7 @@ export function CreateStudentForm() {
           </button>
         )}
         <button disabled={pending} className={btnPrimary}>
-          {pending ? t("action.creating") : t("createStudent.submit")}
+          {pending ? t("action.creating") : t("createStudent.submitLink")}
         </button>
       </div>
     </form>

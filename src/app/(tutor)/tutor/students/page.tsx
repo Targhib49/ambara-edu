@@ -88,9 +88,9 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
             defaultOpen={openNew}
             label={t("tutorStudents.add")}
             title={t("tutorStudents.add")}
-            description={t("tutorStudents.addDescription")}
+            description={t("createStudent.panelHint")}
           >
-            <CreateStudentForm />
+            <CreateStudentForm courses={courses} />
           </SlideOverButton>
         }
       />
