@@ -212,6 +212,22 @@ export function matchesWrittenAnswer(expected: string, given: string): boolean {
   return left.toLowerCase() === right.toLowerCase();
 }
 
+/**
+ * Grades a question the way its quiz scores it. A quiz with a wrongPenalty
+ * (minus scoring: +4 right, −1 wrong, 0 blank) takes that many points off for
+ * an answered question that is auto-graded wrong; a blank one stays at 0.
+ */
+export function gradeForQuiz(
+  quiz: { wrongPenalty: number | null },
+  question: { type: QuestionType; points: number; correctAnswer: unknown },
+  response: unknown
+): QuestionGrade {
+  const grade = gradeQuestion(question, response);
+  if (!quiz.wrongPenalty || grade.status !== "AUTO_GRADED" || grade.correct !== false || grade.earnedPoints !== 0) return grade;
+  if (tryParseResponse(question.type, response) === null) return grade; // left blank
+  return { ...grade, earnedPoints: -quiz.wrongPenalty };
+}
+
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Aggregates per-question grades into the Submission-level fields. */

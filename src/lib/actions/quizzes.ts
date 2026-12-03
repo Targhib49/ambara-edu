@@ -11,7 +11,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireTutor, requireStudent } from "@/lib/auth";
 import { parseWorkbook, validateRows, type ImportResult } from "@/lib/quiz/import";
-import { gradeQuestion, aggregateSubmission } from "@/lib/quiz/grading";
+import { gradeForQuiz, aggregateSubmission } from "@/lib/quiz/grading";
 import { submissionAnswersSchema, correctAnswerSchemas } from "@/lib/quiz/schema";
 import { countAttemptsUsed, shuffle } from "@/lib/quiz/attempts";
 import type { QuestionType, QuizStatus, QuizStyle } from "@/generated/prisma/enums";
@@ -549,7 +549,7 @@ export async function submitQuizAnswers(quizId: string, rawAnswers: unknown) {
 
   const grades = quiz.questions.map((q) => {
     const answer = answers.find((a) => a.questionId === q.id);
-    return gradeQuestion(q, answer?.response ?? null);
+    return gradeForQuiz(quiz, q, answer?.response ?? null);
   });
   const { autoScore, status } = aggregateSubmission(grades);
 

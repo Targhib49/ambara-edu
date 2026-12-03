@@ -29,6 +29,7 @@ export async function QuizStart({
   drill,
   practiceDone,
   lastScore,
+  scoring = null,
 }: {
   quizId: string;
   title: string;
@@ -44,6 +45,8 @@ export async function QuizStart({
   drill: { seconds: number; target: number } | null;
   practiceDone: boolean;
   lastScore: { pct: number; pending: boolean; when: string } | null;
+  /** Minus scoring: points for a right answer and what a wrong one costs. */
+  scoring?: { right: number; wrong: number } | null;
 }) {
   const t = await getT();
   const graded = isGradedStyle(style);
@@ -63,6 +66,7 @@ export async function QuizStart({
           : style === "WARMUP"
             ? [{ label: t("start.hints"), value: hintCount > 0 ? t("start.yes") : t("start.no") }]
             : []),
+        ...(scoring ? [{ label: t("start.scoring"), value: t("start.scoringValue", scoring) }] : []),
         { label: t("start.graded"), value: graded ? t("start.yes") : t("start.no") },
       ];
 
@@ -132,6 +136,7 @@ export async function QuizStart({
         <div className="space-y-2.5">
           <h2 className="text-[15px] font-semibold text-ink">{t("start.before")}</h2>
           <ul className="list-disc space-y-1.5 pl-5 leading-relaxed text-ink-soft">
+            {scoring && <li className="font-semibold text-ink">{t("start.rule.penalty", scoring)}</li>}
             {rules.map((r) => (
               <li key={r}>{t(r)}</li>
             ))}

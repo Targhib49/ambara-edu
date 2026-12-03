@@ -12,7 +12,7 @@ import { getT } from "@/lib/i18n/server";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth";
-import { gradeQuestion } from "@/lib/quiz/grading";
+import { gradeForQuiz } from "@/lib/quiz/grading";
 import { formatResponse } from "@/lib/quiz/format";
 import { seededPermutation } from "@/lib/quiz/shuffle";
 import { submissionAnswersSchema } from "@/lib/quiz/schema";
@@ -237,6 +237,7 @@ export default async function StudentQuizPage({
       drill={quiz.style === "DRILL" ? { seconds: quiz.drillSeconds ?? DRILL_DEFAULTS.drillSeconds, target: quiz.drillTarget ?? DRILL_DEFAULTS.drillTarget } : null}
       practiceDone={isPractice && practice?.completedAt != null}
       lastScore={lastScore}
+      scoring={quiz.wrongPenalty ? { right: Math.max(...quiz.questions.map((q) => q.points)), wrong: quiz.wrongPenalty } : null}
     />
   );
 
@@ -292,6 +293,7 @@ async function QuizResults({
   quiz: {
     id: string;
     title: string;
+    wrongPenalty: number | null;
     questions: {
       id: string;
       type: import("@/generated/prisma/enums").QuestionType;
@@ -318,7 +320,7 @@ async function QuizResults({
   const answers = parsedAnswers.success ? parsedAnswers.data : [];
   const rows = quiz.questions.map((q, i) => {
     const answer = answers.find((a) => a.questionId === q.id);
-    return { q, i, answer, grade: gradeQuestion(q, answer?.response ?? null) };
+    return { q, i, answer, grade: gradeForQuiz(quiz, q, answer?.response ?? null) };
   });
   const pendingCount = rows.filter((r) => r.grade.status === "PENDING_REVIEW").length;
   const correctCount = rows.filter((r) => r.grade.status === "AUTO_GRADED" && r.grade.correct).length;
@@ -329,6 +331,11 @@ async function QuizResults({
   const scorePct = totalPoints > 0 ? Math.round((displayScore / totalPoints) * 100) : 0;
   const toReview = rows.filter((r) => !(r.grade.status === "AUTO_GRADED" && r.grade.correct));
   const correct = rows.filter((r) => r.grade.status === "AUTO_GRADED" && r.grade.correct);
+
+  // In a minus-scored test a wrong answer costs points, so a blank one (0) is told apart from it.
+  const isBlank = (grade: (typeof rows)[number]["grade"]) =>
+    !!quiz.wrongPenalty && grade.status === "AUTO_GRADED" && !grade.correct && grade.earnedPoints === 0;
+  const signed = (n: number) => String(n).replace("-", "−");
 
   const renderRow = ({ q, i, answer, grade }: (typeof rows)[number]) => (
     <div key={q.id} className="space-y-3 border-b border-line-soft px-5 py-4 last:border-b-0">
@@ -341,13 +348,15 @@ async function QuizResults({
                 : "bg-warning-soft text-warning-ink"
               : grade.correct
                 ? "bg-[#e2f5e9] text-[#157a3c]"
-                : grade.earnedPoints > 0
+                : isBlank(grade)
+                  ? "bg-surface-sunken text-ink-subtle"
+                  : grade.earnedPoints > 0
                   ? "bg-warning-soft text-warning-ink"
                   : "bg-danger-soft text-danger-ink"
           }`}
           aria-hidden
         >
-          {grade.status === "AUTO_GRADED" ? (grade.correct ? "✓" : grade.earnedPoints > 0 ? "½" : "✕") : "…"}
+          {grade.status === "AUTO_GRADED" ? (grade.correct ? "✓" : isBlank(grade) ? "–" : grade.earnedPoints > 0 ? "½" : "✕") : "…"}
         </span>
         <div className="min-w-0 flex-1 space-y-1">
           <p className="text-xs font-semibold text-ink-subtle">{t("exam.question", { n: i + 1 })}</p>
@@ -374,7 +383,11 @@ async function QuizResults({
               ? t("quiz.correct")
               : grade.earnedPoints > 0
                 ? t("quiz.partial", { earned: grade.earnedPoints, total: q.points })
-                : t("quiz.incorrect")
+                : grade.earnedPoints < 0
+                  ? t("quiz.incorrectPenalty", { points: signed(grade.earnedPoints) })
+                  : isBlank(grade)
+                    ? t("quiz.blankNoPenalty")
+                    : t("quiz.incorrect")
             : submission.status === "REVIEWED"
               ? t("quizPage.reviewedByTutor")
               : t("quizPage.awaitingReview")}

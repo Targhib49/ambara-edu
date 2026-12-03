@@ -483,6 +483,10 @@ model Quiz {
   // A guided project's starter files, { "main.py": "…", "data.py": "…" }. Only
   // read when style is PROJECT; the steps themselves are its questions.
   projectFiles           Json?
+  // Minus scoring (olympiad style, Targhib 2026-12-03): the points a wrong
+  // answer costs. A blank answer costs nothing. Null = a wrong answer scores 0,
+  // as everywhere else. Only auto-graded questions are penalised.
+  wrongPenalty           Float?
   questions     Question[]
   submissions   Submission[]
   submissionAttempts SubmissionAttempt[]

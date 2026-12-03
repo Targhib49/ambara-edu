@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { MathText } from "@/components/quiz/MathText";
 import { getT } from "@/lib/i18n/server";
 import { db } from "@/lib/db";
-import { gradeQuestion } from "@/lib/quiz/grading";
+import { gradeForQuiz, gradeQuestion } from "@/lib/quiz/grading";
 import { formatCorrectAnswer, formatResponse } from "@/lib/quiz/format";
 import { submissionAnswersSchema } from "@/lib/quiz/schema";
 import { CodeSubmissionView } from "@/components/quiz/CodeSubmissionView";
@@ -134,7 +134,7 @@ export default async function SubmissionReviewPage({
 
   const rows = submission.quiz.questions.map((q) => {
     const answer = answers.find((a) => a.questionId === q.id);
-    const grade = gradeQuestion(q, answer?.response ?? null);
+    const grade = gradeForQuiz(submission.quiz, q, answer?.response ?? null);
     return {
       question: q,
       response: answer?.response,
@@ -193,7 +193,7 @@ export default async function SubmissionReviewPage({
                     grade.correct ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink"
                   }`}
                 >
-                  {t("review.autoGradedVerdict", { verdict: grade.correct ? t("quiz.correct") : t("quiz.incorrect") })}
+                  {t("review.autoGradedVerdict", { verdict: grade.correct ? t("quiz.correct") : grade.earnedPoints < 0 ? t("quiz.incorrectPenalty", { points: String(grade.earnedPoints).replace("-", "−") }) : t("quiz.incorrect") })}
                 </span>
               ) : submission.status === "REVIEWED" ? (
                 <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-brand-ink">
