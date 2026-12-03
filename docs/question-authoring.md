@@ -135,10 +135,13 @@ What that means when writing one:
 
 ## Quiz styles
 
-A quiz's `style` decides how it's played. Only three are graded:
+A quiz's `style` decides how it's played. CLASSIC, TRYOUT, EXAM, CHECK and
+PROJECT are graded (`isGradedStyle`); the rest are practice.
 
 | style | graded | questions | extra fields |
 |---|---|---|---|
+| `WARMUP` (Pemanasan) | practice | yes, instantly checkable only; each with `hints` | — |
+| `CHECK` (Uji pemahaman) | yes | yes | `timeLimitMinutes` (timed only when set) |
 | `CLASSIC` | yes | yes | — |
 | `TRYOUT` | yes | yes | `timeLimitMinutes`, `maxAttempts`, `randomizeQuestionOrder` |
 | `EXAM` | yes | yes | as TRYOUT, with `maxAttempts: 1` |
@@ -147,6 +150,17 @@ A quiz's `style` decides how it's played. Only three are graded:
 | `REVIEW` | practice | **none** — drawn from earlier chapters | `reviewCount` |
 
 Don't write questions for `DRILL` or `REVIEW` quizzes; they're never shown.
+
+**After a lesson** a quiz with `lessonId` set is one of a pair: the WARMUP
+first, then the CHECK (the student pages order them by style, not by date).
+
+**Hints.** `Question.hints` is a list of strings (default `[]`). A WARMUP shows
+them one at a time when the student asks, before or after a wrong try; other
+styles ignore them. Write 2–4 per question, each a step towards the answer
+(the first a nudge, the last nearly the method), never the answer itself.
+Hints render with `$…$` maths like prompts, but the Intermediate Math
+scripts keep to Unicode maths. A WARMUP skips anything not instantly
+checkable (WORKED, CODE without tests, PROJECT_STEP).
 Practice styles ignore `points` in the student's view, but it still has to
 be positive. A `REVIEW` quiz draws from published quizzes in **earlier
 chapters of the same course**, so published questions there feed it.

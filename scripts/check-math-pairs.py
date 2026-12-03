@@ -1,0 +1,206 @@
+"""Recomputes the answers of the new Intermediate Math after-lesson pairs
+(scripts/content/math-bab<N>-pairs.ts) independently of the content file.
+setup-math-pairs.ts validate checks that each key is accepted by the grader;
+this checks that the key is mathematically right.
+
+    python3 scripts/check-math-pairs.py
+"""
+from fractions import Fraction as F
+from math import gcd, lcm, isqrt
+
+checks = 0
+
+
+def eq(label, got, want):
+    global checks
+    checks += 1
+    assert got == want, f"{label}: computed {got!r}, content says {want!r}"
+
+
+def divisors(n):
+    return [d for d in range(1, n + 1) if n % d == 0]
+
+
+def is_prime(n):
+    return n > 1 and all(n % p for p in range(2, isqrt(n) + 1))
+
+
+DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+
+# ── Bab 1 Sesi 1
+eq("S1 W between -3..2", len([x for x in range(-10, 10) if -3 < x < 2]), 4)
+eq("S1 W order", sorted([-3, 7, 0, -9, 2]), [-9, -3, 0, 2, 7])
+eq("S1 C order desc 3rd", sorted([-2, 9, -17, 4, 0, -6], reverse=True)[2], 0)
+eq("S1 C max x", max(x for x in range(-20, 20) if -7 < x < -2), -3)
+eq("S1 C P,Q,between", (-3 - 4, -3 - 4 + 9, len(range(-7 + 1, 2))), (-7, 2, 8))
+
+# ── Bab 1 Sesi 2
+eq("S2 W", (-7 + 3, -5 + -6, 3 - -8, -2 - 7, -4 - -10, -3 + 8), (-4, -11, 11, -9, 6, 5))
+eq("S2 C dasar", (-12 + 20, -3 - 5, 0 - -9), (8, -8, 9))
+eq("S2 C smart", 47 + -18 + 53 + -82, 0)
+eq("S2 C diver", (-18 + 7, -18 + 7 - 12), (-11, -23))
+eq("S2 C positive", [-9 + 4, -3 - -8, 5 - 11, -2 + -1], [-5, 5, -6, -3])
+eq("S2 C Nia", -15 + 6 - -4, -5)
+eq("S2 C box", next(x for x in range(-50, 50) if -14 - x == 6), -20)
+eq("S2 C city B", -4 + (9 - -13), 18)
+eq("S2 C rounds", (15 - 22, 15 - 22 - 8, 15 - 22 - 8 + 11), (-7, -15, -4))
+
+# ── Bab 1 Sesi 3
+eq("S3 W", (4 * -6, -7 * -3, -36 // 4, -4 + 3 * -2, (-20) // (-4) * 2), (-24, 21, -9, -10, 10))
+eq("S3 W sign", (-2) * 5 * (-1) * (-3) < 0, True)
+eq("S3 C dasar", (-9 * 6, 72 // -8, (-1) ** 4, -5 * 0 * -12), (-54, -9, 1, 0))
+eq("S3 C menengah", ((-3) * (-4) - 20, 18 - (-24) // 6, 7 * -12, 56 // -7), (-8, 22, -84, -8))
+eq("S3 C chain", F(-2 * -3 * -4, -6) - -5, 9)
+wrong = (12 * 5 - 46) // 2
+eq("S3 C quiz blank", 20 - 12 - wrong, 1)
+eq("S3 C mountain", (5 * -2, 7 + 5 * -2, next(k for k in range(20) if 7 - 2 * k == -5)), (-10, -3, 6))
+
+# ── Bab 1 Sesi 4
+eq("S4 W factors 24", [x for x in (5, 6, 8, 9) if 24 % x == 0], [6, 8])
+eq("S4 W composites", [x for x in (17, 21, 2, 25) if not is_prime(x)], [21, 25])
+eq("S4 W div3", [x for x in (412, 507, 1001, 82) if x % 3 == 0], [507])
+eq("S4 W 60", 2 ** 2 * 3 * 5, 60)
+eq("S4 W 16", len(divisors(16)), 5)
+eq("S4 C not factor 48", [x for x in (6, 8, 9, 12) if 48 % x], [9])
+eq("S4 C prime>30", next(n for n in range(31, 100) if is_prime(n)), 31)
+eq("S4 C div5", [x for x in (135, 502, 940, 1051) if x % 5 == 0], [135, 940])
+eq("S4 C 280", 2 ** 3 * 5 * 7, 280)
+eq("S4 C 126", (2 * 3 ** 2 * 7, 2 ** 2 * 3 * 7), (126, 84))
+eq("S4 C primes 40-60", len([n for n in range(41, 60) if is_prime(n)]), 5)
+eq("S4 C pairs 18", [(-2) * (-9), (-3) * 6, (-6) * (-3), 1 * 18], [18, -18, 18, 18])
+eq("S4 C 72", (2 ** 3 * 3 ** 2, len(divisors(72))), (72, 12))
+eq("S4 C prime n", [n for n in (21, 39, 41, 51) if is_prime(n)], [41])
+
+# ── Bab 1 Sesi 5
+eq("S5 W", (gcd(12, 18), lcm(4, 6), gcd(12, 18), lcm(12, 18), lcm(15, 20), gcd(30, 45)), (6, 12, 6, 36, 60, 15))
+eq("S5 C dasar", (gcd(28, 42), lcm(6, 15), lcm(2 ** 3 * 5, 2 * 3 * 5 ** 2), gcd(13, 26)), (14, 30, 600, 13))
+eq("S5 C bells", lcm(6, 10, 15), 30)
+g = gcd(360, 240)
+eq("S5 C tiles", (g, (360 // g) * (240 // g)), (120, 6))
+eq("S5 C laps", lcm(4, 6), 12)
+eq("S5 C lcm from product", 432 // 6, 72)
+eq("S5 C rem 1", next(n for n in range(2, 1000) if n % 4 == n % 6 == n % 9 == 1), 37)
+eq("S5 C piket", DAYS[(0 + lcm(6, 8)) % 7], "Kamis")
+
+# ── Bab 1 Sesi 6
+eq("S6 W", ((-2) ** 3, -(4 ** 2), 9 ** 0, divmod(53, 8), DAYS[10 % 7], 29 % 6, 3 ** 2 - 17 // 5), (-8, -16, 1, (6, 5), "Kamis", 5, 6))
+eq("S6 W only -16", [(-4) ** 2, -(4 ** 2), (-2) ** 4, 4 ** 2].count(-16), 1)
+eq("S6 C dasar", (5 ** 3, (-1) ** 7, 75 // 8), (125, -1, 9))
+eq("S6 C menengah", ((-3) ** 3 + 3 ** 3, 100 // 7 * 7 + 100 % 7, 3 ** 4, (9 + 100) % 24), (0, 100, 81, 13))
+eq("S6 C units 7^14", 7 ** 14 % 10, 9)
+eq("S6 C mixed", -(3 ** 2) + (-2) ** 3 * (-1) ** 5, -1)
+eq("S6 C 2^n>1000", next(n for n in range(1, 30) if 2 ** n > 1000), 10)
+
+# ── Bab 2 Sesi 7
+eq("S7 W", (F(20, 28), F(4, 5), F(3, 4) * 100, 1 + F(3, 4), F(45, 100)), (F(5, 7), F("0.8"), 75, F(7, 4), F(9, 20)))
+eq("S7 C dasar", (F(9, 25) * 100, F("-1.2")), (36, F(-6, 5)))
+eq("S7 C 5/16", F(5, 16), F("0.3125"))
+eq("S7 C midpoint", (F(1, 3) + F(1, 2)) / 2, F(5, 12))
+
+
+def terminates(fr):
+    d = fr.denominator
+    for p in (2, 5):
+        while d % p == 0:
+            d //= p
+    return d == 1
+
+
+eq("S7 C repeating", [x for x in (F(7, 40), F(11, 12), F(3, 50), F(13, 20)) if not terminates(x)], [F(11, 12)])
+eq("S7 C 0.2727", F(27, 99), F(3, 11))
+eq("S7 C n/40", sum(terminates(F(n, 40)) for n in range(1, 40)), 39)
+eq("S7 C 3.125", (F("3.125"), F("3.125") * 100), (F(25, 8), F("312.5")))
+
+# ── Bab 2 Sesi 8
+eq("S8 W", (F(3, 8) < F(1, 2), F(2, 5) > F(2, 7), (F(3, 4) * 12, F(5, 6) * 12), F(-1, 2) > F(-3, 4), F(3, 5) == F(60, 100)), (True, True, (9, 10), True, True))
+eq("S8 W order", sorted([F("0.5"), F(2, 5), F("0.45")]), [F("0.4"), F("0.45"), F("0.5")])
+eq("S8 W min", min([F("-0.2"), F(-1, 4), F(0), F("-0.15")]), F(-1, 4))
+eq("S8 C less half", [x for x in (F(4, 7), F(5, 9), F(6, 13), F(7, 12)) if x < F(1, 2)], [F(6, 13)])
+eq("S8 C dec", [F("0.09") > F("0.1"), F("0.3") < F("0.29"), F("0.45") > F("0.405"), F("1.2") < F("1.02")], [False, False, True, False])
+eq("S8 C 5/8 vs 0.6", F(5, 8) > F("0.6"), True)
+eq("S8 C order desc", sorted([F("0.8"), F(3, 4), F(7, 9), F(81, 100)], reverse=True), [F(81, 100), F("0.8"), F(7, 9), F(3, 4)])
+eq("S8 C x/10", len([x for x in range(-50, 50) if F(1, 4) < F(x, 10) < F(4, 5)]), 5)
+eq("S8 C neg order", sorted([F("-0.6"), F(-2, 3), F("-0.66"), F(-5, 8)]), [F(-2, 3), F("-0.66"), F(-5, 8), F("-0.6")])
+eq("S8 C basket", max([("Ayu", F(18, 30)), ("Bela", F(55, 100)), ("Caca", F(5, 8)), ("Dita", F("0.58"))], key=lambda t: t[1])[0], "Caca")
+eq("S8 C n/8", max(n for n in range(-50, 50) if F(n, 8) < F(5, 7)), 5)
+eq("S8 C closest 1", min([F(7, 8), F(9, 10), F(11, 12), F(5, 6)], key=lambda x: 1 - x), F(11, 12))
+eq("S8 C k/12", [k for k in range(-20, 20) if F(-1, 2) < F(k, 12) < F(-1, 3)], [-5])
+
+# ── Bab 2 Sesi 9
+eq("S9 W", (F(3, 7) + F(2, 7), F(1, 3) + F(1, 4), F(5, 6) - F(1, 2), F("3.6") + F("1.45"), F(-3, 4) + F(1, 2), F(2, 3) + F(1, 5)), (F(5, 7), F(7, 12), F(1, 3), F("5.05"), F(-1, 4), F(13, 15)))
+eq("S9 W mixed", F(5, 2) + F(4, 3), F(23, 6))
+eq("S9 W estimate", round(F(23, 8) + F(7, 6)), 4)
+eq("S9 C dasar", (F(5, 8) - F(3, 8), F(2, 3) + F(1, 6), 7 - F("2.35"), F(-1, 3) - F(1, 3)), (F(1, 4), F(5, 6), F("4.65"), F(-2, 3)))
+eq("S9 C menengah", (F(9, 4) + F(11, 6), F("-2.4") + F("3.15") - F("0.5"), round(F("6.9") - F(17, 8))), (F(49, 12), F("0.25"), 5))
+eq("S9 C flour", (F(3, 2) + F(3, 4), 3 - F(3, 2) - F(3, 4)), (F(9, 4), F(3, 4)))
+eq("S9 C box", F(3, 5) - F(-1, 10), F(7, 10))
+eq("S9 C rope cm", (5 - F("1.75") - F("2.15")) * 100, 110)
+eq("S9 C alt", 1 - F(1, 2) + F(1, 3) - F(1, 4), F(7, 12))
+
+# ── Bab 2 Sesi 10
+eq("S10 W", (F(2, 3) * F(3, 5), F(1, 2) * F(3, 4), 1 / F(4, 9), F(3, 4) / F(3, 8), F("0.3") * F("0.4"), F("2.4") / F("0.3"), F(-2, 3) * F(9, 4)), (F(2, 5), F(3, 8), F(9, 4), 2, F("0.12"), 8, F(-3, 2)))
+eq("S10 C dasar", (F(4, 9) * F(3, 8), F(7, 8) / F(7, 16), F("0.25") * F("0.8"), 1 / F("0.2")), (F(1, 6), 2, F("0.2"), 5))
+eq("S10 C menengah", (F(5, 3) * F(9, 4), F("3.15") / F("0.05"), F(25, 2) / F(5, 8)), (F(15, 4), 63, 20))
+eq("S10 C >30", [x for x in (30 * F("0.75"), 30 / F("1.5"), 30 / F("0.6"), 30 * F(2, 3)) if x > 30], [50])
+eq("S10 C chain", F(-2, 5) / F(-4, 15) + F(1, 2) * -3, 0)
+eq("S10 C Rina", F(30000) / ((1 - F(2, 3)) * F(3, 4)), 120000)
+eq("S10 C wire", (int(F("9.4") / F("1.5")), F("9.4") - 6 * F("1.5")), (6, F("0.4")))
+
+# ── Bab 2 Sesi 11 (the two Python outputs are run for real)
+from fractions import Fraction
+eq("S11 W", (250 * F(10, 100), 60000 * F(25, 100), 120000 * F(15, 100), 120000 * F(85, 100), round(5.374, 1), F(9, 10) ** 2, F(50 - 40, 40) * 100), (25, 15000, 18000, 102000, 5.4, F(81, 100), 25))
+eq("S11 W Fraction print", str(Fraction(1, 2) + Fraction(1, 3)), "5/6")
+eq("S11 C dasar", (450 * F(30, 100), round(12.0583, 2), 1500000 * F(9, 10)), (135, 12.06, 1350000))
+eq("S11 C menengah", (F(11, 10) * F(9, 10) * 100, F(40 - 34, 40) * 100, 2400000 * F(5, 100) / 2), (99, 15, 60000))
+eq("S11 C float", 0.1 + 0.2 == 0.3, False)
+eq("S11 C before discount", F(156000) / F(65, 100), 240000)
+eq("S11 C promos", 200000 * F(7, 10) - 200000 * F(8, 10) * F(85, 100), 4000)
+eq("S11 C back", 1 - 1 / F(125, 100), F(1, 5))
+
+# ── Bab 3 Sesi 12
+eq("S12 W", (F(3, 8), 24 // 12, 36 // 12, 45 // 9 * 4, 45 // 9 * 5, F(50, 100), F(150, 100), F(15, 3)), (F(3, 8), 2, 3, 20, 25, F(1, 2), F(3, 2), 5))
+eq("S12 C dasar", (F(8, 12), 28 * F(4, 7), F("2.5") / 1, F(1, 6)), (F(2, 3), 16, F(5, 2), F(1, 6)))
+eq("S12 C menengah", (20000 // 2 * 3, F(30, 120), 5 * 56 // 14, F(150, 10) * 3), (30000, F(1, 4), 20, 45))
+eq("S12 C umur", next(t for t in range(100) if 35 + t == 2 * (10 + t)), 15)
+eq("S12 C pq", F(5 + 3, 5 - 3), 4)
+eq("S12 C kelereng", next(5 * k for k in range(1, 50) if 3 * k + 10 == 5 * k), 25)
+
+# ── Bab 3 Sesi 13
+eq("S13 W", (4 * 5, 10000 // 4, 10000 // 4 * 6, 4 * 15 == 6 * 10, F(2, 3) > F(3, 5), 3 * 5, 6000 // 3 * 7), (20, 2500, 15000, True, True, 15, 14000))
+eq("S13 C dasar", (F(20 * 9, 36), F(9, 20) != F(3, 5), F(150, 15), 5 * 8), (5, True, 10, 40))
+eq("S13 C kelas", max([("A", F(18, 24)), ("B", F(21, 28)), ("C", F(20, 25))], key=lambda x: x[1])[0], "C")
+eq("S13 C menengah", (F("1.5") * F(10, 4), F("1.5") * 24 / 2, 36000 // 4 * 7), (F("3.75"), 18, 63000))
+eq("S13 C dua bilangan", next(10 * k for k in range(1, 50) if 2 * (3 * k + 4) == 7 * k + 4), 40)
+eq("S13 C kue", min(F(600, 250) * 20, F(1000, 400) * 20), 48)
+eq("S13 C parkir", 5 * 3000 - (3000 + 4 * 2000), 4000)
+
+# ── Bab 3 Sesi 14 (km = cm / 100000)
+eq("S14 W", (F(100000, 100000), 5 * F(300000, 100000), 6 * 3, F(4, 12), 800000 // 2, F("2.4") * 50 / 100, 9 * F(10, 6)), (1, 15, 18, F(1, 3), 400000, F("1.2"), 15))
+eq("S14 C dasar", (4 * F(2500000, 100000), F(21 * 20, 100), 14 * F(1, 2), [F(a, b) == F(2, 3) for a, b in ((8, 12), (6, 8), (10, 15), (5, 7))]), (100, F("4.2"), 7, [True, False, True, False]))
+eq("S14 C menengah", (F(36 * 100000, 600000), F(15 * 400, 100), 75 * 100000 // 5, 12 ** 2 // 3 ** 2), (6, 60, 1500000, 16))
+eq("S14 C peta B", F(8 * 300000, 800000), 3)
+eq("S14 C ubin", (F(6 * 250, 100) / F(1, 2)) * (F(4 * 250, 100) / F(1, 2)), 600)
+eq("S14 C cetak ulang", 45 * 100000 // 6, 750000)
+
+# ── Bab 3 Sesi 15
+eq("S15 W", (240 // 4, 65000 // 5, 65000 // 5 * 3, F(72, F("3.6")), F(19000, 5) < F(12000, 3), 8 * 10, 45 * (2 + F(1, 3)), F(120, 3)), (60, 13000, 39000, 20, True, 80, 105, 40))
+eq("S15 C dasar", (1500 // 5, 20 * F("3.6"), 1800 // 60, 2400 // 6), (300, 72, 30, 400))
+eq("S15 C minyak", min([("1", F(18000, 1)), ("2", F(34000, 2)), ("5", F(87500, 5))], key=lambda x: x[1])[0], "2")
+eq("S15 C menengah", (F(100, 80) * 60, 180 // 12, 18 * 4), (75, 15, 72))
+eq("S15 C tantangan", (F(450, 15 - 3), F(210, 40 + 30), F(400 + 200, F(72000, 3600))), (F("37.5"), 3, 30))
+
+# ── Bab 3 Sesi 16 (the two Python outputs are run for real)
+import io, contextlib
+def run(code):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        exec(code, {})
+    return buf.getvalue().splitlines()
+eq("S16 W", (F(40 * 3, 60), 6 * 10, F(60, 4), {x * y for x, y in ((1, 12), (2, 6), (3, 4), (4, 3))}, 50 * 16000, 480000 // 12000), (2, 60, 15, {12}, 800000, 40))
+eq("S16 W python", run("harga = 2500\nfor n in [2, 4]:\n    print(n * harga)")[-1], "10000")
+eq("S16 C dasar", (F(12 * 10, 15), 350000 // 17500), (8, 20))
+eq("S16 C menengah", (F(3000000, 3000000 + 4500000) * 1500000, {x * y for x, y in ((2, 30), (3, 20), (5, 12))}, F(60 * 4, 3)), (600000, {60}, 80))
+eq("S16 C python", run("for v in [20, 40, 60]:\n    print(v, 120 / v)")[1], "40 3.0")
+eq("S16 C tantangan", (F(40 * 20, 50), (3240000 // 12000 - 200) * 11800, (1 - 1 / F(125, 100)) * 100), (16, 826000, 20))
+
+print(f"✓ {checks} checks passed")

@@ -20,7 +20,6 @@ import { useT } from "@/lib/i18n/client";
 type PdfDoc = {
   numPages: number;
   getPage: (n: number) => Promise<PdfPage>;
-  destroy: () => Promise<void>;
 };
 type PdfPage = {
   getViewport: (opts: { scale: number }) => { width: number; height: number };
@@ -55,7 +54,8 @@ export function PdfFlipViewer({ blockId, fileName }: { blockId: string; fileName
 
   useEffect(() => {
     let cancelled = false;
-    let loaded: PdfDoc | null = null;
+    // pdf.js 6 frees a document through its loading task; the document itself has no destroy().
+    let task: { destroy: () => Promise<void> } | null = null;
     (async () => {
       try {
         const pdfjs = await import("pdfjs-dist");
@@ -68,13 +68,14 @@ export function PdfFlipViewer({ blockId, fileName }: { blockId: string; fileName
         } catch {
           pdfjs.GlobalWorkerOptions.workerPort = null;
         }
-        const task = pdfjs.getDocument({ url: `/api/files/${blockId}?inline=1` });
-        const pdf = (await task.promise) as unknown as PdfDoc;
+        const loading = pdfjs.getDocument({ url: `/api/files/${blockId}?inline=1` });
+        task = loading;
         if (cancelled) {
-          await pdf.destroy();
+          void loading.destroy();
           return;
         }
-        loaded = pdf;
+        const pdf = (await loading.promise) as unknown as PdfDoc;
+        if (cancelled) return;
         const first = await pdf.getPage(1);
         const view = first.getViewport({ scale: 1 });
         first.cleanup();
@@ -88,7 +89,7 @@ export function PdfFlipViewer({ blockId, fileName }: { blockId: string; fileName
     })();
     return () => {
       cancelled = true;
-      void loaded?.destroy();
+      void task?.destroy();
     };
   }, [blockId, t]);
 
