@@ -28,8 +28,9 @@ import { questionRow, type BookBabContent, type Block } from "./content/math-typ
 import { BAB2 } from "./content/math-bab2";
 import { BAB3 } from "./content/math-bab3";
 import { BAB4 } from "./content/math-bab4";
+import { BAB5 } from "./content/math-bab5";
 
-const CONTENT: Record<string, BookBabContent> = { "2": BAB2, "3": BAB3, "4": BAB4 };
+const CONTENT: Record<string, BookBabContent> = { "2": BAB2, "3": BAB3, "4": BAB4, "5": BAB5 };
 
 const BOOK_DIR = path.resolve(__dirname, "../../Elementary Maths and Python/Mid Math/Buku");
 const BACKUP_DIR = path.join(BOOK_DIR, "backups");
@@ -132,7 +133,8 @@ async function main() {
     });
     if (courses.length !== 1) throw new Error(`expected exactly one course matching "${COURSE_TITLE_MATCH}", found ${courses.length}`);
     const course = courses[0];
-    const chapter = course.chapters.find((c) => new RegExp(`^bab\\s*${bab}\\b`, "i").test(c.title));
+    // "[Arsip] Bab N" too: archive-math-old.ts parks a not-yet-remade bab under that name, and apply renames it back.
+    const chapter = course.chapters.find((c) => new RegExp(`^(\\[Arsip\\]\\s*)?bab\\s*${bab}\\b`, "i").test(c.title));
     if (!chapter) throw new Error(`course has no "Bab ${bab}" chapter`);
 
     const lessons = await db.lesson.findMany({

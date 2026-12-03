@@ -267,4 +267,70 @@ eq("S22 C tantangan", (next(n for n in range(1, 99) if term(3, 5, n) == term(52,
                        same(lambda n: 2 * (n + 5) - n, lambda n: n + 10), [run(sol, i) for i in ("2\n5\n10", "40\n-3\n10", "100\n-7\n15", "1\n1\n1000", "9\n0\n5")]),
    (8, 40, 9, True, ["47", "13", "2", "1000", "9"]))
 
+# ── Bab 5 Sesi 23 (angles in degrees; clock: minute 6°/min, hour 30°/h + 0.5°/min)
+def clock(h, m):
+    d = abs((h % 12) * 30 + m * 0.5 - m * 6)
+    return min(d, 360 - d)
+eq("S23 W", (90 - 34, 180 - 58, (41, 180 - 41), 360 - 120 - 100, clock(1, 0), next((x, x + 20) for x in range(181) if x + x + 20 == 180)), (56, 122, (41, 139), 140, 30, (80, 100)))
+eq("S23 C dasar", (90 - 61, 180 - 99, 25 + 65, 180 - 128, clock(8, 0), 360 // 6), (29, 81, 90, 52, 120, 60))
+eq("S23 C menengah", (next(2 * p for p in range(181) if 3 * p == 180), next(x for x in range(91) if x + x + 20 == 90), next(4 * a + 10 for a in range(100) if 4 * a + 10 == 6 * a - 30),
+                      next(3 * x for x in range(100) if 6 * x + 90 == 360), (65, 180 - 65), 360 - clock(5, 0), all((90 - x) + (180 - x) == 270 - 2 * x for x in range(1, 90))), (120, 35, 90, 135, (65, 115), 210, True))
+eq("S23 C tantangan", (next(x for x in range(91) if 180 - x == 3 * (90 - x)), clock(3, 30), 180 - 50 - 70, clock(6, 20), next(x for x in range(91) if x - (90 - x) == 24)), (45, 75, 60, 70, 57))
+eq("S23 PDF", (clock(4, 0), clock(2, 30), clock(3, 15), next(k for k in range(50) if 5 * k - 20 == 3 * k + 10), next(x for x in range(91) if 6 * x == 180)), (120, 105, 7.5, 15, 30))
+
+# ── Bab 5 Sesi 24: figure angles 1..8 — odd = a, even = 180 - a (transversal on two parallels)
+def eight(k, v):
+    a = v if k % 2 else 180 - v
+    return {i: (a if i % 2 else 180 - a) for i in range(1, 9)}
+eq("S24 W", (eight(1, 75)[5], eight(1, 75)[6], next(x for x in range(90) if 2 * x + 20 == 80), 180 - 54), (75, 105, 30, 126))
+eq("S24 C dasar", (eight(3, 81)[5], eight(4, 112)[5], eight(7, 44)[1], eight(2, 139)[7], sum(1 for v in eight(1, 50).values() if v == 50)), (81, 68, 44, 41, 4))
+eq("S24 C menengah", (next(7 * x - 12 for x in range(60) if 7 * x - 12 == 4 * x + 24), next(3 * p + 10 for p in range(60) if 5 * p + 5 == 180), next(x for x in range(90) if x + 30 + 2 * x + 15 == 180),
+                      next((4 * y, y + 30) for y in range(60) if 5 * y + 30 == 180), 104 + 76, 28 + 51, eight(4, 72)[1]), (72, 115, 45, (120, 60), 180, 79, 108))
+eq("S24 C tantangan", ((180 - 145) + (180 - 150), next(4 * b for b in range(1, 90) if 5 * b == 180), next(5 * a for a in range(60) if 8 * a + 20 == 180), 180 - 115 != 70), (65, 144, 100, True))
+eq("S24 PDF", (eight(6, 128)[1], eight(2, 108)[1], next(5 * x - 20 for x in range(60) if 5 * x - 20 == 3 * x + 30), next((2 * a, 3 * a) for a in range(60) if 5 * a == 180), (180 - 130) + (180 - 120)), (52, 72, 105, (72, 108), 110))
+
+# ── Bab 5 Sesi 25: triangle 180, quadrilateral 360, exterior = sum of remote interiors
+ratio = lambda parts, total: [total * q // sum(parts) for q in parts]
+eq("S25 W", (180 - 70 - 45, 90 - 27, 180 // 3, 180 - 2 * 72, 38 + 57, 360 - 300, (75, 180 - 75), ratio([1, 1, 2], 180)), (65, 63, 60, 36, 95, 60, (75, 105), [45, 45, 90]))
+eq("S25 C dasar", (180 - 81 - 44, 90 - 61, (180 - 80) // 2, 52 + 73, 360 - 75 - 105 - 100, [sum(t) == 180 for t in ((50, 60, 80), (40, 60, 80), (90, 45, 45), (20, 20, 140))], 180 - 124), (55, 29, 50, 125, 80, [False, True, True, True], 56))
+eq("S25 C menengah", (max(ratio([1, 2, 6], 180)), 110 - 46, next(3 * x - 10 for x in range(60) if 6 * x == 180), next(p for p in range(90) if 5 * p == 180), (180 - 30) / 2, max(ratio([1, 2, 3, 4], 360)), 360 - 220 - 60), (120, 64, 80, 36, 75, 144, 80))
+eq("S25 C tantangan", (4 * 180, 720 // 6, 3 * 180 - 180, 180 - 35 - 70), (720, 120, 360, 75))
+eq("S25 PDF", (180 - 52 - 71, (180 - 50) // 2, 140 - 60, (360 - 170) // 2, ratio([2, 3, 4], 180), 180 - 47 - 68, (180 - 40) // 2, 125 - 50, 360 - 290, 540 // 5, 180 - 60, 180 - 80), (57, 65, 80, 95, [40, 60, 80], 65, 70, 75, 70, 108, 120, 100))
+
+# ── Bab 5 Sesi 26: similarity of rectangles/triangles (exact fractions)
+from fractions import Fraction as Fr
+sim = lambda a, b: Fr(b[0], a[0]) == Fr(b[1], a[1])
+eq("S26 W", (sim((2, 3), (4, 6)), 12 // 4, 8 * Fr(10, 5), sim((6, 6), (6, 9)), (Fr(6, 3), 5 * Fr(6, 3)), 18 * Fr(4, 12)), (True, 3, 16, False, (2, 10), 6))
+eq("S26 C dasar", ([sim((3, 4), x) for x in ((9, 12), (5, 6), (6, 7), (4, 5))], Fr(9, 2), 7 * Fr(12, 4), 10 * Fr(1, 2), 25 * Fr(1, 5)), ([True, False, False, False], Fr(9, 2), 21, 5, 5))
+eq("S26 C menengah", (12 * Fr(6, 8), 10 * Fr(6, 8), 6 * Fr(15, 9), 4 * Fr(9, 6), Fr(9, 6) == Fr(15, 10) == Fr(3, 2), 60 * Fr(10, 40), [sim((2, 5), x) for x in ((6, 15), (4, 10), (3, 6), (5, 12))]),
+                     (9, Fr(15, 2), 10, 6, True, 15, [True, True, False, False]))
+eq("S26 C tantangan", (Fr(12 * 15, 4 * 5), 2 * (8 + 28), round(7 / 3, 2), sim((6, 8), (8, 10)), 5 * Fr(48, 16)), (9, 72, 2.33, False, 15))
+eq("S26 PDF", (180 * Fr(10, 120), sim((120, 180), (100, 160)), (6 * Fr(10, 4), 5 * Fr(10, 4)), 5 * Fr(20, 8), 9 * Fr(4, 6), 4 * Fr(25, 10), round(297 / 210, 2), round(210 / 148.5, 2)), (15, False, (15, Fr(25, 2)), Fr(25, 2), 6, 10, 1.41, 1.41))
+
+# ── Bab 5 Sesi 27: similar triangles (nested: BC = DE·AB/AD; bow-tie: DE = AB·CE/AC)
+def sss(a, b):
+    a, b = sorted(a), sorted(b)
+    r = {Fr(y).limit_denominator() / Fr(x).limit_denominator() for x, y in zip(a, b)}
+    return r.pop() if len(r) == 1 else None
+third = lambda x, y: 180 - x - y
+nest = lambda ad, ab, de: Fr(de) * Fr(ab) / Fr(ad)
+eq("S27 W", (max(35, 80, third(35, 80)), sss((3, 5, 6), (9, 15, 18)), nest(2, 6, 3), nest(5, 10, 4), nest(2, 6, 3), 7 * Fr(8, 4)), (80, 3, 9, 8, 9, 14))
+eq("S27 C dasar", (sorted((30, 70, third(30, 70))) == sorted((70, 80, third(70, 80))), sorted((55, 60, third(55, 60))) == sorted((55, 70, third(55, 70))), sss((2, 3, 4), (6, 8, 4)), nest(4, 12, 5), nest(3, 9, 2), nest(5, 10, 4), 6 * Fr(8, 12)), (True, False, 2, 15, 6, 8, 4))
+eq("S27 C menengah", (6 * Fr(10, 4), 6 * Fr(10, 4) - 6, Fr(9, 2) / Fr(9, 6), nest(2, 6, 3), 8 * Fr(15, 10), round(6 / 9, 2)), (15, 9, 3, 9, 12, 0.67))
+eq("S27 C tantangan", (Fr(6 * 6, 10), 20 * Fr(2, 5), 9 * Fr(63, 21), next(Fr(ab, 10) * Fr(7, 3) for ab in range(1, 200) if Fr(ab, 10) * Fr(10, 3) == 15)), (Fr(18, 5), 8, 27, Fr(21, 2)))
+eq("S27 PDF", (sss((4, 7, 6), (10.5, 9, 6)), nest(4, 10, 5), 16 * Fr(3, 12), 3 * Fr(6, 4), nest(3, 9, 4), sss((4, 6, 8), (9, 12, 6)), Fr(2, 1) / Fr(16, 5) * Fr(12, 5), 4 * Fr(2, 1) / Fr(16, 5)), (Fr(3, 2), Fr(25, 2), 4, Fr(9, 2), 12, Fr(3, 2), Fr(3, 2), Fr(5, 2)))
+
+# ── Bab 5 Sesi 28: indirect measurement + the Python similarity checker
+SEB = "def sebangun(s1, s2):\n    a, b, c = sorted(s1)\n    p, q, r = sorted(s2)\n    return p * b == q * a and p * c == r * a\n"
+seb = lambda x, y: run(SEB + f"print(sebangun({x}, {y}))")
+eq("S28 W", (15 * Fr(2, 3), 12 * Fr(15, 10) / 3, 3 * Fr(24, 4), run("print(sorted([8, 3, 5]))"), seb([2, 2, 3], [4, 4, 6]), (4 * 2, 20 // 2)), (10, 6, 18, "[3, 5, 8]", "True", (8, 10)))
+eq("S28 C dasar", (Fr(9) / Fr(12, 10), 2 * Fr(25, 40), 15 * Fr(14, 10) / 2, 7 * Fr(40, 8), run("print(sorted([12, 5, 13]))"), seb([1, 2, 2], [3, 6, 6]), seb([2, 4, 5], [4, 8, 9])), (Fr(15, 2), Fr(5, 4), Fr(21, 2), 35, "[5, 12, 13]", "True", "False"))
+eq("S28 C menengah", (30 * Fr(16, 10) / 2, 6 / Fr(15, 10) * Fr(1, 2), 18 * Fr(15, 10) / 9, 10 * Fr(15, 10) / 2, run("k = 1 / 1.25\nprint(10 * k)"), 45 / Fr(30, 6)), (24, 2, 3, Fr(15, 2), "8.0", 9))
+eq("S28 C tantangan", (8 * (Fr(45, 10) / 6), round(4.8 / 1.8, 2), run("print(0.1 * 3)"), 50), (6, 2.67, "0.30000000000000004", 50))
+SOL = "a, b, c = sorted(map(int, input().split()))\np, q, r = sorted(map(int, input().split()))\nif p * b == q * a and p * c == r * a:\n    print(\"sebangun\")\nelse:\n    print(\"tidak\")"
+eq("S28 C code", [run(SOL, i) for i in ("3 4 5\n10 6 8", "2 3 4\n4 6 9", "7 7 7\n2 2 2", "5 12 13\n39 15 36", "3 3 5\n6 6 9", "4 6 8\n4 6 8")], ["sebangun", "tidak", "sebangun", "sebangun", "tidak", "sebangun"])
+eq("S28 editors", (seb([5, 12, 13], [15, 36, 39]), run("mata = 1.6\nke_cermin = 2\ncermin_ke_gedung = 10\nprint(cermin_ke_gedung * mata / ke_cermin)")), ("True", "8.0"))
+eq("S28 PDF", (12 * Fr(15, 10) / 2, 6 / Fr(8, 10), 16 * Fr(15, 10) / 2, 6 * Fr(20, 5), 8 / Fr(16, 10), 10 * Fr(16, 10) / 2, 2 * Fr(18, 30), 5 * Fr(30, 6), seb([5, 12, 13], [26, 10, 24]), seb([1, 1, 1], [7, 7, 7]), seb([3, 3, 5], [6, 6, 9]), 9 * Fr(1, 2), Fr(9, 2) * Fr(8, 10)),
+   (9, Fr(15, 2), 12, 24, 5, 8, Fr(6, 5), 25, "True", "True", "False", Fr(9, 2), Fr(18, 5)))
+
 print(f"✓ {checks} checks passed")

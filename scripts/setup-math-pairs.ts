@@ -30,9 +30,10 @@ import { BAB1_PAIRS } from "./content/math-bab1-pairs";
 import { BAB2_PAIRS } from "./content/math-bab2-pairs";
 import { BAB3_PAIRS } from "./content/math-bab3-pairs";
 import { BAB4_PAIRS } from "./content/math-bab4-pairs";
+import { BAB5_PAIRS } from "./content/math-bab5-pairs";
 import { SESI as BAB1_SESI, CHAPTER_TITLE as BAB1_TITLE } from "./content/math-bab1";
 
-const CONTENT: Record<string, BabPairs> = { "1": BAB1_PAIRS, "2": BAB2_PAIRS, "3": BAB3_PAIRS, "4": BAB4_PAIRS };
+const CONTENT: Record<string, BabPairs> = { "1": BAB1_PAIRS, "2": BAB2_PAIRS, "3": BAB3_PAIRS, "4": BAB4_PAIRS, "5": BAB5_PAIRS };
 // The course was "Intermediate Math" until Dec 2026, then renamed to signal
 // grade 7; local fixtures still carry the old name, so match either.
 const COURSE_TITLES = ["Matematika SMP Kelas 7", "Intermediate Math"];

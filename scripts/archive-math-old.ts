@@ -1,6 +1,6 @@
 /**
  * Clears Intermediate Math down to the new structure (Targhib, 2026-12-03):
- * Bab 1–4 keep only their lessons and each lesson's Pemanasan + Uji pemahaman
+ * Bab 1–5 keep only their lessons and each lesson's Pemanasan + Uji pemahaman
  * pair; everything older is archived.
  *
  *   npx tsx scripts/archive-math-old.ts plan     read-only: lists what apply would archive or edit
@@ -8,13 +8,13 @@
  *
  * Run after setup-math-pairs.ts <bab> publish, so the pairs are already live.
  *
- * - Bab 1–4: every chapter-level quiz (Latihan Penguasaan, Terpadu, Drill,
+ * - Bab 1–5: every chapter-level quiz (Latihan Penguasaan, Terpadu, Drill,
  *   Try Out, Ujian, Persiapan UAS, UAS…) and any lesson quiz that is not
  *   the pair is archived.
  * - Any other chapter (the old Bab 5 onward): its lessons become DRAFT, its
  *   quizzes are archived and the chapter is titled "[Arsip] …". A chapter with
  *   nothing published is hidden from students.
- * - Closing-text lines in Bab 1–4 lessons that send students to those quizzes
+ * - Closing-text lines in Bab 1–5 lessons that send students to those quizzes
  *   are removed or repointed at the pair.
  *
  * Archiving = DRAFT + "[Arsip] " title (a lesson quiz is also detached from its
@@ -27,7 +27,7 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const COURSE_ID = "e6865dd7-47ab-4b04-b7d3-0f073262c07d"; // Intermediate Math (Kelas VII); its title is changing
-const KEEP_BAB = /^bab\s*[1-4]\b/i;
+const KEEP_BAB = /^bab\s*[1-5]\b/i;
 const PAIR = /— (Pemanasan|Uji pemahaman)$/;
 const ARSIP = "[Arsip] ";
 const BACKUP_DIR = path.resolve(__dirname, "../../Elementary Maths and Python/Mid Math/Buku/backups");
