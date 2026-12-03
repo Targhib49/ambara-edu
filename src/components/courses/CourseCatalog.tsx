@@ -21,6 +21,7 @@ export type CatalogCourse = {
   level: string | null;
   status: CourseStatus;
   coverSrc: string | null;
+  maintenance: boolean;
   chapters: number;
   lessons: number;
   quizzes: number;
@@ -66,6 +67,10 @@ function StatusPill({ status, tr }: { status: CourseStatus; tr: Translate }) {
   );
 }
 
+function MaintenancePill({ tr }: { tr: Translate }) {
+  return <span className="whitespace-nowrap rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-ink">{tr("course.maintenance")}</span>;
+}
+
 function Cover({ course, className }: { course: CatalogCourse; className: string }) {
   if (course.coverSrc) {
     // Signed URL behind a redirect — not something next/image can optimise.
@@ -93,6 +98,7 @@ const makeListColumns = (tr: Translate): Column<CatalogCourse>[] => [
           <span className="flex items-center gap-2">
             <span className="truncate font-medium text-ink">{c.title}</span>
             <StatusPill status={c.status} tr={tr} />
+            {c.maintenance && <MaintenancePill tr={tr} />}
           </span>
           <span className="block truncate text-xs text-ink-subtle">{facetsOf(c) || tr("tutorCourses.noSubject")}</span>
         </span>
@@ -284,6 +290,7 @@ export function CourseCatalog({ courses, suggestions }: { courses: CatalogCourse
                     <Cover course={c} className="aspect-[16/9] w-full" />
                     <span className="absolute left-2 top-2">
                       <StatusPill status={c.status} tr={tr} />
+                      {c.maintenance && <MaintenancePill tr={tr} />}
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-4">

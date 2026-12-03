@@ -22,6 +22,7 @@ export default async function TutorCoursesPage() {
         level: true,
         status: true,
         coverImagePath: true,
+        maintenance: true,
         updatedAt: true,
         _count: { select: { enrollments: true, chapters: true } },
         chapters: {
@@ -44,6 +45,7 @@ export default async function TutorCoursesPage() {
     level: c.level,
     status: c.status,
     coverSrc: c.coverImagePath ? `/api/courses/${c.id}/cover?v=${encodeURIComponent(c.coverImagePath)}` : null,
+    maintenance: c.maintenance,
     chapters: c._count.chapters,
     lessons: c.chapters.reduce((n, ch) => n + ch._count.lessons, 0),
     quizzes: c.chapters.reduce((n, ch) => n + ch._count.quizzes, 0),

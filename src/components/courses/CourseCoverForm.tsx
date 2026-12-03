@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { removeCourseCover, setCourseCover, type CoverState } from "@/lib/actions/courses";
+import { removeCourseCover, removeCourseIcon, setCourseCover, setCourseIcon, type CoverState } from "@/lib/actions/courses";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { useT } from "@/lib/i18n/client";
 
@@ -11,27 +11,43 @@ export function coverSrc(courseId: string, coverImagePath: string) {
   return `/api/courses/${courseId}/cover?v=${encodeURIComponent(coverImagePath)}`;
 }
 
-export function CourseCoverForm({ courseId, coverImagePath }: { courseId: string; coverImagePath: string | null }) {
+/**
+ * Upload or remove one course image: the landscape cover (default) or, with
+ * kind="icon", the square icon. Both post the file as "cover".
+ */
+export function CourseCoverForm({
+  courseId,
+  coverImagePath,
+  kind = "cover",
+}: {
+  courseId: string;
+  coverImagePath: string | null;
+  kind?: "cover" | "icon";
+}) {
   const t = useT();
-  const [state, formAction] = useActionState<CoverState, FormData>(setCourseCover.bind(null, courseId), {});
+  const icon = kind === "icon";
+  const [state, formAction] = useActionState<CoverState, FormData>((icon ? setCourseIcon : setCourseCover).bind(null, courseId), {});
   const [preview, setPreview] = useState<string | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
 
-  const current = preview ?? (coverImagePath ? coverSrc(courseId, coverImagePath) : null);
+  const current =
+    preview ?? (coverImagePath ? (icon ? `/api/courses/${courseId}/icon?v=${encodeURIComponent(coverImagePath)}` : coverSrc(courseId, coverImagePath)) : null);
 
   return (
     <section className="max-w-xl rounded-xl border border-line bg-surface p-4">
-      <h2 className="text-sm font-medium text-ink">{t("courseEditor.coverImage")}</h2>
-      <p className="mt-0.5 text-xs text-ink-subtle">{t("cover.hint")}</p>
+      <h2 className="text-sm font-medium text-ink">{t(icon ? "courseEditor.iconImage" : "courseEditor.coverImage")}</h2>
+      <p className="mt-0.5 text-xs text-ink-subtle">{t(icon ? "icon.hint" : "cover.hint")}</p>
 
-      <div className="mt-3 aspect-[16/9] w-full overflow-hidden rounded-lg border border-dashed border-line-strong bg-surface-muted">
+      <div
+        className={`mt-3 overflow-hidden rounded-lg border border-dashed border-line-strong bg-surface-muted ${icon ? "aspect-square w-28" : "aspect-[16/9] w-full"}`}
+      >
         {current ? (
           // A signed, short-lived storage URL behind a redirect (or a local blob
           // preview) — not a static asset next/image can optimise.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={current} alt={t("cover.alt")} className="h-full w-full object-cover" />
+          <img src={current} alt={t(icon ? "icon.alt" : "cover.alt")} className="h-full w-full object-cover" />
         ) : (
-          <div className="grid h-full place-items-center text-xs text-ink-faint">{t("cover.none")}</div>
+          <div className="grid h-full place-items-center text-center text-xs text-ink-faint">{t(icon ? "icon.none" : "cover.none")}</div>
         )}
       </div>
 
@@ -68,9 +84,9 @@ export function CourseCoverForm({ courseId, coverImagePath }: { courseId: string
       </form>
 
       {coverImagePath && !preview && (
-        <form action={removeCourseCover.bind(null, courseId)} className="mt-2">
+        <form action={(icon ? removeCourseIcon : removeCourseCover).bind(null, courseId)} className="mt-2">
           <SubmitButton pendingLabel={t("cover.removing")} className="text-xs text-danger hover:underline disabled:opacity-50">
-            {t("cover.remove")}
+            {t(icon ? "icon.remove" : "cover.remove")}
           </SubmitButton>
         </form>
       )}

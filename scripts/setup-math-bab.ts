@@ -34,7 +34,11 @@ const CONTENT: Record<string, BookBabContent> = { "2": BAB2, "3": BAB3, "4": BAB
 const BOOK_DIR = path.resolve(__dirname, "../../Elementary Maths and Python/Mid Math/Buku");
 const BACKUP_DIR = path.join(BOOK_DIR, "backups");
 const BUCKET = "attachments";
-const COURSE_TITLE_MATCH = "Intermediate Math";
+// The course was "Intermediate Math" until Dec 2026, then renamed to signal
+// grade 7; local fixtures still carry the old name, so match either.
+const COURSE_TITLES = ["Matematika SMP Kelas 7", "Intermediate Math"];
+const COURSE_TITLE_MATCH = COURSE_TITLES.join(" / ");
+const COURSE_WHERE = { OR: COURSE_TITLES.map((t) => ({ title: { contains: t, mode: "insensitive" as const } })) };
 
 const bab = process.argv[2] ?? "";
 const mode = process.argv[3] ?? "plan";
@@ -123,7 +127,7 @@ async function main() {
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
   try {
     const courses = await db.course.findMany({
-      where: { title: { contains: COURSE_TITLE_MATCH, mode: "insensitive" } },
+      where: COURSE_WHERE,
       include: { chapters: { orderBy: { order: "asc" } } },
     });
     if (courses.length !== 1) throw new Error(`expected exactly one course matching "${COURSE_TITLE_MATCH}", found ${courses.length}`);

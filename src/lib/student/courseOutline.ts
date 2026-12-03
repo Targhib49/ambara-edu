@@ -80,6 +80,8 @@ export async function loadCourseOutline(courseId: string, studentId: string) {
       title: true,
       description: true,
       coverImagePath: true,
+      iconImagePath: true,
+      maintenance: true,
       chapters: {
         orderBy: { order: "asc" },
         select: {
@@ -144,6 +146,8 @@ export async function loadCourseOutline(courseId: string, studentId: string) {
     title: course.title,
     description: course.description,
     coverImagePath: course.coverImagePath,
+    iconImagePath: course.iconImagePath,
+    maintenance: course.maintenance,
     chapters,
     lessonCount: lessons.length,
     lessonsDone: lessons.filter((l) => l.complete).length,

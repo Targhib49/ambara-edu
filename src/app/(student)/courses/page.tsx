@@ -33,6 +33,7 @@ export default async function StudentCoursesPage() {
       description: course.description,
       subject: [course.subject, course.level].filter(Boolean).join(" · "),
       coverSrc: course.coverImagePath ? `/api/courses/${course.id}/cover?v=${encodeURIComponent(course.coverImagePath)}` : null,
+      maintenance: course.maintenance,
       lessonCount: lessons.length,
       // Without course_v2 there is no lesson completion to report.
       completed: progress.completed,

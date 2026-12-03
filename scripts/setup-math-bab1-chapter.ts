@@ -87,7 +87,7 @@ async function main() {
 
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
   try {
-    const course = await db.course.findFirstOrThrow({ where: { title: { contains: "Intermediate Math", mode: "insensitive" } } });
+    const course = await db.course.findFirstOrThrow({ where: { OR: ["Matematika SMP Kelas 7", "Intermediate Math"].map((t) => ({ title: { contains: t, mode: "insensitive" as const } })) } });
     const chapter = await db.chapter.findFirstOrThrow({ where: { courseId: course.id, title: "Bab 1: Bilangan Bulat" } });
     const existing = await db.quiz.findMany({
       where: { chapterId: chapter.id, lessonId: null },

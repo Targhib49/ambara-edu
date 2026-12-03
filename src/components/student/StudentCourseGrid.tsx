@@ -6,6 +6,7 @@ import { SearchIcon } from "@/components/ui/icons";
 import { badgeColorForKey } from "@/lib/ui/palette";
 import { cardCls, inputCls } from "@/components/ui/styles";
 import { useT } from "@/lib/i18n/client";
+import { MaintenanceChip } from "@/components/student/MaintenanceChip";
 
 export type StudentCourseCard = {
   id: string;
@@ -14,6 +15,7 @@ export type StudentCourseCard = {
   /** Subject · level, when the tutor has set them. */
   subject: string;
   coverSrc: string | null;
+  maintenance: boolean;
   lessonCount: number;
   /** Null when lesson progress isn't switched on. */
   completed: number | null;
@@ -66,6 +68,8 @@ export function StudentCourseGrid({ courses }: { courses: StudentCourseCard[] })
                 href={`/courses/${course.id}`}
                 className={`${cardCls} group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md`}
               >
+                <div className="relative">
+                {course.maintenance && <MaintenanceChip label={t("course.maintenance")} className="absolute left-2 top-2 shadow-sm" />}
                 {course.coverSrc ? (
                   // Signed URL behind a redirect — not something next/image can optimise.
                   // eslint-disable-next-line @next/next/no-img-element
@@ -75,6 +79,7 @@ export function StudentCourseGrid({ courses }: { courses: StudentCourseCard[] })
                     <span className="text-4xl font-semibold opacity-70">{course.title.charAt(0).toUpperCase()}</span>
                   </div>
                 )}
+                </div>
                 <div className="flex flex-1 flex-col p-3">
                   {course.subject && (
                     <p className="truncate text-[11px] font-medium uppercase tracking-wide text-ink-subtle">{course.subject}</p>

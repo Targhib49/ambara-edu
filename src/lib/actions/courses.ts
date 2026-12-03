@@ -53,6 +53,8 @@ export async function updateCourse(courseId: string, formData: FormData) {
       ...((COURSE_STATUSES as string[]).includes(statusRaw) ? { status: statusRaw as CourseStatus } : {}),
       // OPEN makes it the free course anyone signed in can start.
       ...(accessRaw === "OPEN" || accessRaw === "ENROLLED" ? { access: accessRaw } : {}),
+      // A checkbox: absent from the form data when unticked.
+      maintenance: formData.get("maintenance") === "on",
     },
   });
   revalidateCourse(courseId);
@@ -126,13 +128,18 @@ function revalidateCourse(courseId: string) {
   revalidatePath(`/courses/${courseId}`);
 }
 
+/** The two course images: the landscape cover (cards + banner) and the square icon. */
+export type CourseImageKind = "cover" | "icon";
+const IMAGE_FIELD = { cover: "coverImagePath", icon: "iconImagePath" } as const;
+const IMAGE_DIR = { cover: "course-covers", icon: "course-icons" } as const;
+
 /**
- * Replace a course's cover image. The new file is uploaded before the old one
- * is removed, so a failed upload never leaves the course without a cover.
+ * Replace one of a course's images. The new file is uploaded before the old one
+ * is removed, so a failed upload never leaves the course without an image.
  * Checked here as well as in the browser: the size limit is what keeps the
  * request under Vercel's payload ceiling, so it can't only live client-side.
  */
-export async function setCourseCover(courseId: string, _prev: CoverState, formData: FormData): Promise<CoverState> {
+async function setCourseImage(kind: CourseImageKind, courseId: string, formData: FormData): Promise<CoverState> {
   const t = await getT();
   await requireTutor();
   const file = formData.get("cover");
@@ -141,27 +148,42 @@ export async function setCourseCover(courseId: string, _prev: CoverState, formDa
   if (!ext) return { error: t("action.imageType") };
   if (file.size > MAX_COVER_BYTES) return { error: t("action.imageTooBig") };
 
-  const course = await db.course.findUnique({ where: { id: courseId }, select: { coverImagePath: true } });
+  const field = IMAGE_FIELD[kind];
+  const course = await db.course.findUnique({ where: { id: courseId }, select: { coverImagePath: true, iconImagePath: true } });
   if (!course) return { error: t("action.courseGone") };
 
-  const path = `course-covers/${courseId}/${crypto.randomUUID()}.${ext}`;
+  const path = `${IMAGE_DIR[kind]}/${courseId}/${crypto.randomUUID()}.${ext}`;
   const supabase = createSupabaseAdminClient();
   const { error } = await supabase.storage.from(ATTACHMENTS_BUCKET).upload(path, file, { contentType: file.type });
   if (error) return { error: t("action.uploadFailed", { message: error.message }) };
 
-  await db.course.update({ where: { id: courseId }, data: { coverImagePath: path } });
-  if (course.coverImagePath) {
-    await supabase.storage.from(ATTACHMENTS_BUCKET).remove([course.coverImagePath]);
-  }
+  await db.course.update({ where: { id: courseId }, data: { [field]: path } });
+  const old = course[field];
+  if (old) await supabase.storage.from(ATTACHMENTS_BUCKET).remove([old]);
   revalidateCourse(courseId);
-  return { success: t("action.coverUpdated") };
+  return { success: t(kind === "icon" ? "action.iconUpdated" : "action.coverUpdated") };
 }
 
-export async function removeCourseCover(courseId: string) {
+async function removeCourseImage(kind: CourseImageKind, courseId: string) {
   await requireTutor();
-  const course = await db.course.findUnique({ where: { id: courseId }, select: { coverImagePath: true } });
-  if (!course?.coverImagePath) return;
-  await db.course.update({ where: { id: courseId }, data: { coverImagePath: null } });
-  await createSupabaseAdminClient().storage.from(ATTACHMENTS_BUCKET).remove([course.coverImagePath]);
+  const field = IMAGE_FIELD[kind];
+  const course = await db.course.findUnique({ where: { id: courseId }, select: { coverImagePath: true, iconImagePath: true } });
+  const old = course?.[field];
+  if (!old) return;
+  await db.course.update({ where: { id: courseId }, data: { [field]: null } });
+  await createSupabaseAdminClient().storage.from(ATTACHMENTS_BUCKET).remove([old]);
   revalidateCourse(courseId);
+}
+
+export async function setCourseCover(courseId: string, _prev: CoverState, formData: FormData): Promise<CoverState> {
+  return setCourseImage("cover", courseId, formData);
+}
+export async function removeCourseCover(courseId: string) {
+  await removeCourseImage("cover", courseId);
+}
+export async function setCourseIcon(courseId: string, _prev: CoverState, formData: FormData): Promise<CoverState> {
+  return setCourseImage("icon", courseId, formData);
+}
+export async function removeCourseIcon(courseId: string) {
+  await removeCourseImage("icon", courseId);
 }

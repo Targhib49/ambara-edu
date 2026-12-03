@@ -83,6 +83,8 @@ async function loadCourse(courseId: string) {
       level: true,
       status: true,
       coverImagePath: true,
+      iconImagePath: true,
+      maintenance: true,
       access: true,
       _count: { select: { enrollments: true } },
       chapters: {
@@ -566,6 +568,13 @@ async function SettingsTab({ course, quizCount }: { course: Course; quizCount: n
             ))}
           </div>
         </fieldset>
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line px-3 py-2.5 hover:border-line-strong has-[:checked]:border-warning-line has-[:checked]:bg-warning-soft/60">
+          <input type="checkbox" name="maintenance" defaultChecked={course.maintenance} className="mt-0.5 h-4 w-4 accent-amber-600" />
+          <span>
+            <span className="block text-sm font-medium text-ink">{t("courseEditor.maintenance")}</span>
+            <span className="block text-xs text-ink-subtle">{t("courseEditor.maintenanceHint")}</span>
+          </span>
+        </label>
         <div className="flex justify-end border-t border-line-soft pt-4">
           <SubmitButton pendingLabel={t("action.saving")} className={btnPrimary}>
             {t("courseEditor.saveChanges")}
@@ -581,6 +590,7 @@ async function SettingsTab({ course, quizCount }: { course: Course; quizCount: n
             <CourseCoverForm courseId={course.id} coverImagePath={course.coverImagePath} />
           </div>
         </section>
+        <CourseCoverForm courseId={course.id} coverImagePath={course.iconImagePath} kind="icon" />
         <section className={`${cardCls} border-danger-line p-5`}>
           <h2 className="text-sm font-semibold text-danger-ink">{t("courseEditor.deleteCourse")}</h2>
           <p className="mt-1 text-sm text-ink-muted">

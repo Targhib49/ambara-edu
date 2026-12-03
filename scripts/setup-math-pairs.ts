@@ -33,7 +33,11 @@ import { BAB4_PAIRS } from "./content/math-bab4-pairs";
 import { SESI as BAB1_SESI, CHAPTER_TITLE as BAB1_TITLE } from "./content/math-bab1";
 
 const CONTENT: Record<string, BabPairs> = { "1": BAB1_PAIRS, "2": BAB2_PAIRS, "3": BAB3_PAIRS, "4": BAB4_PAIRS };
-const COURSE_TITLE_MATCH = "Intermediate Math";
+// The course was "Intermediate Math" until Dec 2026, then renamed to signal
+// grade 7; local fixtures still carry the old name, so match either.
+const COURSE_TITLES = ["Matematika SMP Kelas 7", "Intermediate Math"];
+const COURSE_TITLE_MATCH = COURSE_TITLES.join(" / ");
+const COURSE_WHERE = { OR: COURSE_TITLES.map((t) => ({ title: { contains: t, mode: "insensitive" as const } })) };
 const BOOK_DIR = path.resolve(__dirname, "../../Elementary Maths and Python/Mid Math/Buku");
 const BACKUP_DIR = path.join(BOOK_DIR, "backups");
 
@@ -178,7 +182,7 @@ async function buildLocalCourse() {
   const host = new URL(process.env.DATABASE_URL!).hostname;
   if (host !== "127.0.0.1" && host !== "localhost") throw new Error(`--create-course is for the local stack only (database is ${host})`);
   if (bab !== "1") throw new Error("--create-course only knows Bab 1 so far");
-  if (await db.course.findFirst({ where: { title: { contains: COURSE_TITLE_MATCH } } })) {
+  if (await db.course.findFirst({ where: COURSE_WHERE })) {
     console.log("local course already exists; --create-course skipped");
     return;
   }
@@ -231,7 +235,7 @@ async function main() {
   if (mode === "validate") return;
   if (createCourse) await buildLocalCourse();
 
-  const courses = await db.course.findMany({ where: { title: { contains: COURSE_TITLE_MATCH, mode: "insensitive" } }, include: { chapters: true } });
+  const courses = await db.course.findMany({ where: COURSE_WHERE, include: { chapters: true } });
   if (courses.length !== 1) throw new Error(`expected exactly one course matching "${COURSE_TITLE_MATCH}", found ${courses.length}`);
   const course = courses[0];
   const chapter = course.chapters.find((c) => content.chapterMatch.test(c.title));

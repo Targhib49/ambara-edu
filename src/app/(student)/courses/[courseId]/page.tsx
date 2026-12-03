@@ -11,6 +11,8 @@ import { loadCourseOutline, type OutlineChapter } from "@/lib/student/courseOutl
 import { QuizChip } from "@/components/student/QuizChip";
 import { courseTone } from "@/lib/ui/courseTone";
 import { ArrowRightIcon } from "@/components/student/art";
+import { MaintenanceChip } from "@/components/student/MaintenanceChip";
+import { courseCoverSrc, courseIconSrc } from "@/lib/courseImageRoute";
 
 export default async function StudentCoursePage({ params }: { params: Promise<{ courseId: string }> }) {
   const { courseId } = await params;
@@ -61,6 +63,8 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
   });
 
   const tone = courseTone(course.title);
+  const bannerSrc = courseCoverSrc(course);
+  const iconSrc = courseIconSrc(course);
   const lessons = course.chapters.flatMap((c) => c.lessons);
   const resume = lessons.find((l) => !l.complete);
   const pct = course.lessonCount ? Math.round((course.lessonsDone / course.lessonCount) * 100) : 0;
@@ -77,20 +81,37 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
         <span className="truncate">{course.title}</span>
       </nav>
 
-      <section className={`flex flex-wrap items-center gap-6 rounded-[28px] p-6 sm:p-8 ${tone.soft}`}>
-        <span className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[22px] ${tone.solid}`} aria-hidden>
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z" />
-            <path d="M22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" />
-          </svg>
-        </span>
+      <section className={`overflow-hidden rounded-[28px] ${tone.soft}`}>
+        {bannerSrc && (
+          // Signed URL behind a redirect — not something next/image can optimise.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={bannerSrc} alt="" className="h-36 w-full object-cover sm:h-52" />
+        )}
+        <div className="flex flex-wrap items-center gap-6 p-6 sm:p-8">
+        {iconSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={iconSrc}
+            alt=""
+            className={`h-[72px] w-[72px] shrink-0 rounded-[22px] object-cover ${bannerSrc ? "-mt-16 ring-4 ring-white sm:-mt-20 sm:h-[88px] sm:w-[88px]" : ""}`}
+          />
+        ) : (
+          <span className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[22px] ${tone.solid}`} aria-hidden>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z" />
+              <path d="M22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" />
+            </svg>
+          </span>
+        )}
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5">
           <div className="space-y-1">
+            {course.maintenance && <MaintenanceChip label={t("course.maintenance")} className="mb-1" />}
             <h1 className="font-display text-[28px] font-extrabold leading-tight tracking-tight text-ink sm:text-[32px]">{course.title}</h1>
             <p className="text-[15px] text-ink-soft">
               {t("course.facts", { chapters: course.chapters.length, lessons: course.lessonCount })}
               {course.description ? ` · ${course.description}` : ""}
             </p>
+            {course.maintenance && <p className="max-w-xl text-[13px] text-warning-ink">{t("course.maintenanceNotice")}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <div className="flex max-w-sm flex-[1_1_240px] items-center gap-2.5">
@@ -119,6 +140,7 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
             <ArrowRightIcon className="h-[18px] w-[18px] shrink-0" />
           </Link>
         )}
+        </div>
       </section>
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

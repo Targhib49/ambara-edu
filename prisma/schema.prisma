@@ -198,6 +198,12 @@ model Course {
   // Storage path of the uploaded cover in the attachments bucket. Served through
   // an access-checked route, never linked directly; null shows the letter tile.
   coverImagePath String?
+  // A square icon for the course, same bucket and access rules as the cover;
+  // null shows the generic book tile.
+  iconImagePath  String?
+  // The tutor is reworking this course: students still get in, but see an
+  // "under maintenance" label and a notice that content may change.
+  maintenance    Boolean      @default(false)
   // Catalogue facets for finding a course among hundreds. Free text on purpose:
   // the catalogue spans curricula (Kurikulum Merdeka, Cambridge…) and general
   // courses (Excel for beginners…) that nobody can enumerate up front. The

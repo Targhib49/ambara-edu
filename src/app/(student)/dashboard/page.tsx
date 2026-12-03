@@ -11,6 +11,8 @@ import { courseTone } from "@/lib/ui/courseTone";
 import { studyDaysThisWeek } from "@/lib/student/activity";
 import { WeekRing } from "@/components/student/WeekRing";
 import { ArrowRightIcon, RatioArt } from "@/components/student/art";
+import { MaintenanceChip } from "@/components/student/MaintenanceChip";
+import { courseCoverSrc, courseIconSrc } from "@/lib/courseImageRoute";
 
 const GREETINGS: [number, MessageKey][] = [
   [11, "dash.greeting.morning"],
@@ -45,6 +47,9 @@ export default async function StudentDashboardPage() {
           select: {
             id: true,
             title: true,
+            coverImagePath: true,
+            iconImagePath: true,
+            maintenance: true,
             chapters: {
               orderBy: { order: "asc" },
               select: {
@@ -118,7 +123,18 @@ export default async function StudentDashboardPage() {
     const summary = summarizeCourseProgress(lessons);
     const resume = summary.resumeLessonId ? lessons.find((l) => l.id === summary.resumeLessonId) : undefined;
     const lastViewed = Math.max(0, ...lessons.flatMap((l) => l.progress.map((p) => p.lastViewedAt.getTime())));
-    return { id: course.id, title: course.title, pct: summary.pct, done: summary.completed, total: summary.total, resume, lastViewed };
+    return {
+      id: course.id,
+      title: course.title,
+      coverSrc: courseCoverSrc(course),
+      iconSrc: courseIconSrc(course),
+      maintenance: course.maintenance,
+      pct: summary.pct,
+      done: summary.completed,
+      total: summary.total,
+      resume,
+      lastViewed,
+    };
   });
   // The big card is whatever the student touched last that still has a next lesson.
   const hero = [...courses].filter((c) => c.resume).sort((a, b) => b.lastViewed - a.lastViewed)[0];
@@ -180,6 +196,7 @@ export default async function StudentDashboardPage() {
                   <span className={`h-2 w-2 rounded-full ${courseTone(hero.title).bar}`} />
                   <span className="line-clamp-1">{hero.title}</span>
                 </span>
+                {hero.maintenance && <MaintenanceChip label={t("course.maintenance")} />}
                 <div className="space-y-1">
                   <p className="text-xs font-semibold uppercase tracking-wider text-brand-ink">{hero.done > 0 ? t("dash.pickUp") : t("dash.upNextFor")}</p>
                   <h2 id="hero-title" className="font-display text-2xl font-extrabold leading-tight tracking-tight text-ink [text-wrap:balance] sm:text-[32px]">
@@ -204,7 +221,13 @@ export default async function StudentDashboardPage() {
                 </Link>
               </div>
               <div className="hidden flex-[0_0_260px] justify-center sm:flex">
-                <RatioArt />
+                {hero.coverSrc ? (
+                  // Signed URL behind a redirect — not something next/image can optimise.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={hero.coverSrc} alt="" className="aspect-[16/9] w-[260px] rounded-[20px] object-cover shadow-sm" />
+                ) : (
+                  <RatioArt />
+                )}
               </div>
             </section>
           ) : (
@@ -233,7 +256,15 @@ export default async function StudentDashboardPage() {
                   const tone = courseTone(c.title);
                   return (
                     <article key={c.id} className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-[18px]">
-                      <span className={`h-11 w-11 rounded-[14px] ${tone.soft}`} aria-hidden />
+                      <div className="flex items-start justify-between gap-2">
+                        {c.iconSrc ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={c.iconSrc} alt="" loading="lazy" className="h-11 w-11 rounded-[14px] object-cover" />
+                        ) : (
+                          <span className={`h-11 w-11 rounded-[14px] ${tone.soft}`} aria-hidden />
+                        )}
+                        {c.maintenance && <MaintenanceChip label={t("course.maintenance")} />}
+                      </div>
                       <div className="min-w-0 space-y-1">
                         <h3 className="line-clamp-2 text-[15px] font-semibold text-ink">{c.title}</h3>
                         <p className="truncate text-[13px] text-ink-subtle">
