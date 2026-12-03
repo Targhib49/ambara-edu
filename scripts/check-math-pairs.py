@@ -333,4 +333,74 @@ eq("S28 editors", (seb([5, 12, 13], [15, 36, 39]), run("mata = 1.6\nke_cermin = 
 eq("S28 PDF", (12 * Fr(15, 10) / 2, 6 / Fr(8, 10), 16 * Fr(15, 10) / 2, 6 * Fr(20, 5), 8 / Fr(16, 10), 10 * Fr(16, 10) / 2, 2 * Fr(18, 30), 5 * Fr(30, 6), seb([5, 12, 13], [26, 10, 24]), seb([1, 1, 1], [7, 7, 7]), seb([3, 3, 5], [6, 6, 9]), 9 * Fr(1, 2), Fr(9, 2) * Fr(8, 10)),
    (9, Fr(15, 2), 12, 24, 5, 8, Fr(6, 5), 25, "True", "True", "False", Fr(9, 2), Fr(18, 5)))
 
+# ── Bab 6 Sesi 29: tallies, ranges, groups, percents
+from collections import Counter
+pets = "kucing ikan kucing burung kucing ikan kucing anjing ikan kucing burung kucing".split()
+shoe = [37, 38, 38, 39, 37, 38, 40, 38, 39, 37]
+mandi = [5, 8, 12, 7, 15, 10, 6, 9, 11, 14, 4, 13, 8, 10, 16, 7]
+pct = lambda a, b: Fr(a * 100, b)
+eq("S29 W", (Counter(pets)["kucing"], 3 + 5 + 4 + 2, max([4, 9, 6, 12, 7, 5]) - min([4, 9, 6, 12, 7, 5]), (5 + 4, pct(9, 20)), pct(10, 25)), (6, 14, 8, (9, 45), 40))
+eq("S29 C dasar", (Counter(shoe)[38], max(shoe) - min(shoe), max({2: 1, 3: 4, 4: 6, 5: 3}.items(), key=lambda kv: kv[1])[0], 6 + 3, 5 + 5 + 3), (4, 3, 4, 9, 13))
+eq("S29 C menengah", (sum(10 <= x <= 14 for x in mandi), sum(5 <= x <= 9 for x in mandi), pct(8 + 4 + 2, 20), max([6, 11, 3, 9, 14, 8]) - min([6, 11, 3, 9, 14, 8]), 40 - 14 - 6 - 8), (6, 7, 70, 11, 12))
+eq("S29 C tantangan", (next(3 * v for v in range(30) if 4 * v == 26 - 6), 10 - 8, pct(9, 20) - pct(12, 32), (7 * 5 + 4 + 6) // 5, (7 * 5 + 4 + 6) % 5), (15, 2, Fr(15, 2), 9, 0))
+saudara = [2, 1, 1, 0, 3, 2, 1, 2, 4, 1, 0, 2, 1, 3, 1, 2, 1, 3, 0, 1, 2, 3, 1, 2]
+trip = [5, 8, 12, 15, 15, 18, 20, 22, 25, 25, 27, 30, 32, 35, 38, 40, 12, 9, 17, 28]
+skor = [3, 7, 12, 15, 18, 21, 22, 25, 9, 14, 27, 11, 16, 4, 19]
+step = [4, 7, 8, 6, 9, 12, 5, 7, 8, 10, 11, 6, 7, 9]
+eq("S29 PDF", (sorted(Counter(saudara).items()), sorted(Counter(x // 10 for x in trip).items()), round(7 / 24 * 100), sorted(Counter("J S M M A J M S M J A M S M J M A M S M".split()).items()),
+               sorted(Counter(x // 10 for x in skor).items()), (sum(x >= 8 for x in step), max(step) - min(step), sorted(Counter((x - 4) // 3 for x in step).items())), next((12 - 0, 6) for k in [6] if 3 * k == 30 - 8 - 4)),
+   ([(0, 3), (1, 9), (2, 7), (3, 4), (4, 1)], [(0, 3), (1, 6), (2, 6), (3, 4), (4, 1)], 29, [("A", 3), ("J", 4), ("M", 9), ("S", 4)], [(0, 4), (1, 7), (2, 4)], (7, 8, [(0, 4), (1, 7), (2, 3)]), (12, 6)))
+
+# ── Bab 6 Sesi 30: data types (percents and ranges)
+eq("S30 W", (max({"IPA": 6, "Matematika": 8, "Bahasa": 4, "Seni": 2}.values()), pct(8, 20)), (8, 40))
+eq("S30 C", (pct(14, 40), Fr("6") - Fr("0.8"), 12 + 30 + 8 + 25 + 15, 32 - (Fr(125, 1000) * 32 + Fr(25, 100) * 32)), (35, Fr(26, 5), 90, 20))
+eq("S30 PDF", (pct(12, 30), 6 - 2, 2 + 3 + 3 + 4 + 2 + 5 + 3 + 6, pct(10, 25), (30 - 8, 15 + 8 + 22 + 30 + 12 + 18)), (40, 4, 28, 40, (22, 105)))
+
+# ── Bab 6 Sesi 31: pictograms, line charts, truncated axes
+uks = [4, 9, 7, 15, 6]
+eq("S31 W", (7 * 3, Fr(7, 2) * 10, max(uks), uks[3] - uks[2], (3 * 8, Fr(3, 2) * 8)), (21, 35, 15, 8, (24, 12)))
+eq("S31 C dasar", (4 * 6, Fr(5, 2) * 6, 4 * 6 + Fr(5, 2) * 6 + 5 * 6, uks[3] - uks[4], max(range(4), key=lambda i: uks[i + 1] - uks[i])), (24, 15, 69, 9, 2))
+eq("S31 C menengah", (Fr(40, 5), Fr(42, 12), Fr(64 - 58, 60 - 58), Fr(4, 1) * 5 + Fr(5, 2), (30 + 26) / 2), (8, Fr(7, 2), 3, Fr(45, 2), 28))
+eq("S31 C tantangan", (Fr(5, 2) * Fr(78, Fr(13, 2)), (18 - 12) + (24 - 15), Fr(13, 4) * 20), (30, 15, 65))
+eq("S31 PDF", ([k * 5 for k in (4, 6, Fr(5, 2), 5)], 30 - Fr(25, 2), [k * 4 for k in (5, 3, Fr(9, 2), 2, 6)], sum(k * 4 for k in (5, 3, Fr(9, 2), 2, 6)), (Fr(960 - 900, 40), Fr(1020 - 900, 40)), round((1020 - 960) / 960 * 100, 1),
+               max(range(5), key=lambda i: [10, 15, 40, 55, 20, 45][i + 1] - [10, 15, 40, 55, 20, 45][i]), min(range(5), key=lambda i: [10, 15, 40, 55, 20, 45][i + 1] - [10, 15, 40, 55, 20, 45][i]), (52 - 45, 48 - 45), Fr(54, Fr(9, 2)),
+               max(range(10), key=lambda i: [0, 0, .5, 1.5, 3, 5, 6.5, 7.5, 8.2, 8.6, 9][i + 1] - [0, 0, .5, 1.5, 3, 5, 6.5, 7.5, 8.2, 8.6, 9][i])),
+   ([20, 30, Fr(25, 2), 25], Fr(35, 2), [20, 12, 18, 8, 24], 82, (Fr(3, 2), 3), 6.2, 1, 3, (7, 3), 12, 4))
+
+# ── Bab 6 Sesi 32: bar and double-bar charts
+panen = {"cabai": 12, "tomat": 30, "terong": 18, "kangkung": 24, "bayam": 6}
+a7, b7 = [8, 14, 11, 9], [12, 10, 11, 15]
+eq("S32 W", (panen["tomat"] - panen["cabai"], panen["tomat"] // panen["bayam"], sum(panen.values()), (sum(a7), sum(b7))), (18, 5, 90, (42, 48)))
+eq("S32 C dasar", (panen["kangkung"] - panen["terong"], round(30 / 90 * 100), [k for k, v in panen.items() if v * 2 == panen["kangkung"]], b7[3] - a7[3], [i for i in range(4) if a7[i] == b7[i]]), (6, 33, ["cabai"], 6, [2]))
+eq("S32 C menengah", (sum(b > a for a, b in zip(a7, b7)), max(range(4), key=lambda i: abs(a7[i] - b7[i])), 30 - 4 - 9 - 11 - 2, max(84 - 78, 81 - 76), Fr(36, 9) * Fr(3, 2)), (2, 3, 4, 6, 6))
+eq("S32 C tantangan", (120 + 5 * 3, next(2 * b for b in range(40) if 4 * b + 20 == 80), pct(8, 20) - pct(14, 40), 60 // 5), (135, 30, 5, 12))
+teh, jus = [30, 25, 35, 28, 40], [18, 22, 20, 30, 24]
+P, Q = [280, 250, 210, 150, 90, 60], [180, 200, 230, 190, 120, 70]
+eq("S32 PDF", ([i for i in range(5) if jus[i] > teh[i]], max(range(5), key=lambda i: teh[i] - jus[i]), (sum(teh), sum(jus)), 46 + 38 + 22 + 14 + 9, round(46 / 129 * 100), 38 - 9, (14 + 9 + 5 + 7, pct(14, 35)),
+               (max(range(4), key=lambda i: abs([12, 15, 10, 18][i] - [14, 11, 16, 13][i])), sum([12, 15, 10, 18]), sum([14, 11, 16, 13])), 100 - 22 - 30 - 25, 100 - 16, (P.index(max(P)), Q.index(max(Q)), sum(q > p for p, q in zip(P, Q)), sum(P), sum(Q))),
+   ([3], 4, (158, 114), 129, 36, 29, (35, 40), (2, 55, 54), 23, 84, (0, 2, 4, 1040, 990)))
+
+# ── Bab 6 Sesi 33: pie charts (central angle = f/n · 360)
+ang = lambda f, n: Fr(f * 360, n)
+eq("S33 W", (Fr(90, 360) * 100, Fr(20, 100) * 360, ang(10, 30), Fr(360, 60), 360 - 150 - 120, Fr(30, 100) * 200, (ang(8, 24), ang(10, 24))), (25, 72, 120, 6, 90, 60, (120, 150)))
+eq("S33 C dasar", (Fr(180, 360) * 100, Fr(54, 360) * 100, Fr(40, 100) * 360, ang(15, 45), 360 - 290, Fr(20, 100) * 150, Fr(30, 100) * 360), (50, 15, 144, 120, 70, 30, 108))
+eq("S33 C menengah", (15 * Fr(360, 60), Fr(35, 100) * 400000, ang(20, 72), [Fr(p, 100) * 360 for p in (25, 35, 40)], Fr(63, 360) * 100, Fr(135 - 45, 360) * 80), (90, 140000, 100, [90, 126, 144], Fr(35, 2), 20))
+eq("S33 C tantangan", (Fr(99, 360) * 40 - Fr(150, 360) * 24, Fr(4, 9) * 360, ang(24 - 8 - 7, 24), Fr(126, Fr(84, 14)), 60 + 45 + 30), (1, 160, 135, 21, 135))
+eq("S33 PDF", ([ang(f, 36) for f in (15, 9, 6, 6)], [ang(f, 40) for f in (16, 10, 8, 6)], [Fr(a, 360) * 100 for a in (180, 36, 108, 270)], [Fr(p, 100) * 360 for p in (20, 45, 35, 5, Fr(125, 2))], [ang(f, 24) for f in (6, 4, 10, 4)],
+               [Fr(p, 100) * 20000 for p in (45, 30, 25)], 360 - 120 - 90 - 75, 12 * Fr(360, 40), (Fr(120, 360) * 30, Fr(96, 360) * 45), [Fr(p, 100) * 360 for p in (40, 25, 20, 10, 5)], (Fr(40, 100) * 600, Fr(10, 100) * 600), round(180 / 540 * 100)),
+   ([150, 90, 60, 60], [144, 90, 72, 54], [50, 10, 30, 75], [72, 162, 126, 18, 225], [90, 60, 150, 60], [9000, 6000, 5000], 75, 108, (10, 12), [144, 90, 72, 36, 18], (240, 60), 33))
+
+# ── Bab 6 Sesi 34: Python data tools
+eq("S34 W", (run("data = [3, 5, 3, 3, 8]\nprint(data.count(3))"), run("data = [3, 5, 3, 3, 8]\nprint(len(data))"), run('print("#" * 3)'), list(range(2, 6)), run("f = 6\nn = 24\nprint(f * 360 / n)"), run("data = [4, 9, 6, 2, 7]\nprint(max(data))\nprint(max(data) - min(data))").split()), ("3", "5", "###", [2, 3, 4, 5], "90.0", ["9", "7"]))
+pets = "data = ['kucing', 'ikan', 'kucing', 'burung', 'kucing', 'ikan']\n"
+eq("S34 C", (run(pets + "print(data.count('kucing'))"), run(pets + "print(len(data))"), round(float(run(pets + "print(data.count('ikan') * 100 / len(data))")), 2), run('print("*" * 4)'), list(range(1, 6)), run("print(18 * 360 / 40)"),
+             run("nilai = [70, 85, 90, 70, 60, 85, 70]\nprint(nilai.count(70) + nilai.count(85))"), run('skor = [2, 4, 4, 5]\nfor s in range(2, 6):\n    print(s, "#" * skor.count(s))').splitlines()[1], run("print(6 * 100 / 20)"),
+             run("gelas = [8, 5, 9, 8, 6, 10, 7]\nprint(gelas.count(8) + gelas.count(9) + gelas.count(10))"), round(3 * round(100 / 3, 1), 1), run("print(7 * 360 / 21)")),
+   ("3", "6", 33.33, "****", [1, 2, 3, 4, 5], "162.0", "5", "3 ", "30.0", "4", 99.9, "120.0"))
+TOP = "data = input().split()\nterbaik = data[0]\nfor x in data:\n    if data.count(x) > data.count(terbaik):\n        terbaik = x\nprint(terbaik, data.count(terbaik))"
+eq("S34 C code", [run(TOP, i) for i in ("teh jus teh air teh", "merah biru biru hijau merah biru", "a b a b", "kucing", "x y z z y z", "bola bola raket raket raket bola")], ["teh 3", "biru 3", "a 2", "kucing 1", "z 3", "bola 3"])
+eq("S34 >= variant", run(TOP.replace(" > ", " >= "), "a b a b"), "b 2")
+eq("S34 PDF", (run('data = ["roti"] * 9 + ["x"] * 15\nn = len(data)\nf = data.count("roti")\nprint("roti", f, f * 100 / n, f * 360 / n)'), [pct(f, 40) for f in (18, 12, 6, 4)], [ang(f, 40) for f in (18, 12, 6, 4)], sum(x >= 8 for x in [6, 8, 5, 7, 8, 4, 6, 9, 8, 7, 3, 8, 6, 7, 10, 8, 5, 6, 7, 8])),
+   ("roti 9 37.5 135.0", [45, 30, 15, 10], [162, 108, 54, 36], 8))
+
 print(f"✓ {checks} checks passed")

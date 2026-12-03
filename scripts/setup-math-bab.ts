@@ -7,6 +7,8 @@
  *   npx tsx scripts/setup-math-bab.ts 2 plan       read-only: prints the live chapter and what apply would change
  *   npx tsx scripts/setup-math-bab.ts 2 apply      backs up the chapter to JSON, then rewrites it
  *
+ * A bab the course has no chapter for yet (Bab 6 onward) is added as the last chapter.
+ *
  * The DB is shared with production and students are enrolled, so apply never
  * deletes anything a student produced:
  *   - existing lesson rows are REUSED in order, keeping LessonProgress; only title + blocks change
@@ -28,9 +30,10 @@ import { questionRow, type BookBabContent, type Block } from "./content/math-typ
 import { BAB2 } from "./content/math-bab2";
 import { BAB3 } from "./content/math-bab3";
 import { BAB4 } from "./content/math-bab4";
+import { BAB6 } from "./content/math-bab6";
 import { BAB5 } from "./content/math-bab5";
 
-const CONTENT: Record<string, BookBabContent> = { "2": BAB2, "3": BAB3, "4": BAB4, "5": BAB5 };
+const CONTENT: Record<string, BookBabContent> = { "2": BAB2, "3": BAB3, "4": BAB4, "5": BAB5, "6": BAB6 };
 
 const BOOK_DIR = path.resolve(__dirname, "../../Elementary Maths and Python/Mid Math/Buku");
 const BACKUP_DIR = path.join(BOOK_DIR, "backups");
@@ -134,8 +137,19 @@ async function main() {
     if (courses.length !== 1) throw new Error(`expected exactly one course matching "${COURSE_TITLE_MATCH}", found ${courses.length}`);
     const course = courses[0];
     // "[Arsip] Bab N" too: archive-math-old.ts parks a not-yet-remade bab under that name, and apply renames it back.
-    const chapter = course.chapters.find((c) => new RegExp(`^(\\[Arsip\\]\\s*)?bab\\s*${bab}\\b`, "i").test(c.title));
-    if (!chapter) throw new Error(`course has no "Bab ${bab}" chapter`);
+    let chapter = course.chapters.find((c) => new RegExp(`^(\\[Arsip\\]\\s*)?bab\\s*${bab}\\b`, "i").test(c.title));
+    if (!chapter) {
+      // A bab the course never had: apply adds it as the last chapter (its lessons start as DRAFT).
+      const order = Math.max(-1, ...course.chapters.map((c) => c.order)) + 1;
+      console.log(`\nCourse  ${course.title} (${course.status})\nChapter (none yet)  →  ${content.chapterTitle}, created at order ${order}`);
+      for (const spec of content.sesi) console.log(`  [new] DRAFT ${spec.title}`);
+      if (mode === "plan") {
+        console.log("\nplan only — nothing changed. Run with `apply` to execute.");
+        return;
+      }
+      chapter = await db.chapter.create({ data: { courseId: course.id, title: content.chapterTitle, order } });
+      console.log(`✓ chapter created`);
+    }
 
     const lessons = await db.lesson.findMany({
       where: { chapterId: chapter.id },
