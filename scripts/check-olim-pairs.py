@@ -1243,12 +1243,48 @@ EXPECTED["final"] = {
 }
 
 
+T1, T2, T5 = "Latihan Terpadu — Berhitung Cerdas", "Latihan Terpadu — Soal Cerita dan Aritmetika Terapan", "Latihan Terpadu — Kombinatorika Dasar"
+_digits = range(10)
+EXPECTED["terpadu1"] = seq(T1, [
+    98 * 102, 47**2 - 43**2, 125 * 48, sum(range(1, 60, 2)), sum(range(2, 81, 2)),
+    frac(sum(F(1, k * (k + 1)) for k in range(3, 12))),
+    1234 + 2341 + 3412 + 4123, (2031 * 2033 + 1) // 2032, digit_sum(10**10 - 1),
+    frac(math.prod(1 - F(1, k) for k in range(2, 31))),
+    "ABCD"[[2**50, 3**30, 5**20, 10**14].index(max([2**50, 3**30, 5**20, 10**14]))],
+    sum(1 for a in range(1, 10) for b in range(1, 10) if (10 * a + b) + (10 * b + a) == 99),
+    next(10 * b + a for a in _digits for b in range(1, 10) if a != b and 3 * a == 10 * b + a),
+    next(a + b + c for a in range(1, 10) for b in range(1, 10) for c in range(1, 10) if len({a, b, c}) == 3 and 11 * a + 11 * b == 101 * c + 10 * b),
+    "ABCD"[[F(7, 10), F(7, 100), F(7, 1000), F(49, 100)].index(next(x for x in [F(7, 10), F(7, 100), F(7, 1000), F(49, 100)] if x * x == F(49, 10000)))],
+    sum(100 - 2 * i - (99 - 2 * i) for i in range(50)),
+])
+EXPECTED["terpadu2"] = seq(T2, [
+    250000 * 8 // 10 * 9 // 10, (92000 - 80000) * 100 // 80000, 1200000 * 9 * 10 // (100 * 12), 80 - 80 * F(25, 1000),
+    240000 * 5 // 8, F(8, 35) * 175, 6 * 250000 // 100000, 12 * 15 // 20, 72500 // 5 * 8, 75 * F(144, 60),
+    F(210, 40 + 30), F(150 + 450, F(72 * 1000, 3600)), F(2 * 60, F(60, 30) + F(60, 60)),
+    next(x for x in range(1, 100) if 4 * x + 20 == 2 * (x + 20)),
+    next(k for k in range(31) if 2 * (30 - k) + 4 * k == 84),
+    "ABCD"[[F(1), F(104, 100), F(96, 100), F(80, 100)].index(F(12, 10) * F(8, 10))],  # sama / naik 4% / turun 4% / turun 20%
+])
+EXPECTED["terpadu5"] = seq(T5, [
+    4 * 3 * 2, 5**3, sum(1 for p in permutations(range(1, 7), 3)), fact(8) // fact(6), comb(9, 3),
+    sum(1 for p in permutations(range(8), 3)), comb(7, 4),
+    len(set(permutations("MATEMATIKA"))), comb(12, 2) - 12, comb(8, 3),
+    sum(1 for n_ in range(1, 101) if n_ % 2 == 0 or n_ % 5 == 0),
+    sum(1 for a in range(1, 8) for b in range(1, 8) if 7 - a - b >= 1),
+    frac(F(sum(1 for a in range(1, 7) for b in range(1, 7) if a + b == 8), 36)),
+    frac(F(comb(5, 2), comb(8, 2))),
+    "ABCD"[[fact(10) // fact(7), comb(10, 3), 10**3, 3**10].index(len({frozenset(c) for c in permutations(range(10), 3)}))],
+    MCv(F(sum(1 for t in iproduct("AG", repeat=3) if "A" in t), 8)),
+])
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else "1"
     # "t3" checks the Bab 3 chapter tests (scripts/setup-olim-tests.ts); a bare number checks the pairs.
     # "final" checks the course final, also in setup-olim-tests.ts.
+    # "terpadu1" etc. check the Latihan Terpadu sets.
     bab = arg if arg.startswith("t") or arg == "final" else int(arg)
-    tool, n = ("setup-olim-tests.ts", "final") if arg == "final" else ("setup-olim-tests.ts", arg[1:]) if arg.startswith("t") else ("setup-olim-pairs.ts", arg)
+    tool, n = ("setup-olim-tests.ts", arg) if arg == "final" or arg.startswith("terpadu") else ("setup-olim-tests.ts", arg[1:]) if arg.startswith("t") else ("setup-olim-pairs.ts", arg)
     out = subprocess.run(["npx", "tsx", f"scripts/{tool}", n, "dump"], capture_output=True, text=True, check=True).stdout
     questions = json.loads(out)
     expected = EXPECTED[bab]
@@ -1280,7 +1316,7 @@ def main():
         bad += 1
     if bad:
         sys.exit(f"\n{bad} problem(s)")
-    print(f"✓ {'Final' if arg == 'final' else 'Tests Bab ' + arg[1:] if arg.startswith('t') else 'Bab ' + arg}: {len(questions)} answers recomputed and matching")
+    print(f"✓ {'Final' if arg == 'final' else arg if arg.startswith('terpadu') else 'Tests Bab ' + arg[1:] if arg.startswith('t') else 'Bab ' + arg}: {len(questions)} answers recomputed and matching")
 
 
 main()

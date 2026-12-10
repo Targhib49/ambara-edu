@@ -12,6 +12,10 @@
  * (content/olim-final.ts): one EXAM in a last chapter, "Ujian Akhir
  * Olimpiade", which apply creates after Bab 11 if it isn't there yet.
  *
+ * `terpadu1`, `terpadu2` and `terpadu5` do the same for the Latihan Terpadu of
+ * those Bab (content/olim-terpadu.ts): MASTERY practice, placed just before
+ * the Bab's Ujian Bab, like the Bab 7–10 ones.
+ *
  * Nothing existing is changed or deleted.
  */
 import "dotenv/config";
@@ -26,6 +30,7 @@ import { TESTS_BAB3 } from "./content/olim-tests-bab3";
 import { TESTS_BAB4 } from "./content/olim-tests-bab4";
 import { TESTS_BAB5 } from "./content/olim-tests-bab5";
 import { TESTS_BAB6 } from "./content/olim-tests-bab6";
+import { TERPADU, TERPADU_SIZE } from "./content/olim-terpadu";
 import { FINAL_ISIAN, FINAL_MC, FINAL_POINTS, FINAL_URAIAN, OLIM_FINAL } from "./content/olim-final";
 import { isNew, type NewCheck, type NewWarmup, type OlimBabPairs } from "./content/olim-pairs-types";
 import { BAB1_PAIRS } from "./content/olim-pairs-bab1";
@@ -60,17 +65,26 @@ const FINAL_TITLE = "Ujian Akhir — Olimpiade Matematika SMP";
 
 const key = process.argv[2] ?? "";
 const mode = process.argv[3] ?? "plan";
-if (!(key in CONTENT) && key !== "final" && !(key === "all" && mode === "validate")) {
-  console.error(`usage: npx tsx scripts/setup-olim-tests.ts <${Object.keys(CONTENT).join("|")}|final|all> <validate|dump|plan|apply|publish>`);
+const TERPADU_KEYS = TERPADU.map((t) => `terpadu${t.bab}`);
+if (!(key in CONTENT) && key !== "final" && !TERPADU_KEYS.includes(key) && !(key === "all" && mode === "validate")) {
+  console.error(`usage: npx tsx scripts/setup-olim-tests.ts <${Object.keys(CONTENT).join("|")}|final|${TERPADU_KEYS.join("|")}|all> <validate|dump|plan|apply|publish>`);
   process.exit(1);
 }
 
 type TestQuiz = {
   title: string;
-  style: "TRYOUT" | "EXAM";
-  settings: { timeLimitMinutes: number; maxAttempts: number; randomizeQuestionOrder: boolean; wrongPenalty?: number };
+  style: "TRYOUT" | "EXAM" | "MASTERY";
+  settings: { timeLimitMinutes: number | null; maxAttempts: number | null; randomizeQuestionOrder: boolean; wrongPenalty?: number };
   questions: Question[];
 };
+/** A Bab's Latihan Terpadu: untimed Playground practice, 1 point a question. */
+function terpaduQuiz(bab: number): TestQuiz {
+  const t = TERPADU.find((x) => x.bab === bab)!;
+  return {
+    title: `Latihan Terpadu — ${TOPIC[bab]}`, style: "MASTERY", settings: { timeLimitMinutes: null, maxAttempts: null, randomizeQuestionOrder: false },
+    questions: t.questions.map((q) => ({ ...q, points: 1 })),
+  };
+}
 /** The course final: MC (+4/−1/0), then isian, then uraian, in that order. */
 function finalQuiz(): TestQuiz {
   return {
@@ -177,7 +191,7 @@ function validate(keys: string[]) {
   const problems: string[] = [];
   const seen = existingPrompts();
   const ours = new Map<string, string>();
-  const all: [string, TestQuiz][] = [...ALL.flatMap((t) => quizzesOf(t, TOPIC[t.bab]).map((q) => [String(t.bab), q] as [string, TestQuiz])), ["final", finalQuiz()]];
+  const all: [string, TestQuiz][] = [...ALL.flatMap((t) => quizzesOf(t, TOPIC[t.bab]).map((q) => [String(t.bab), q] as [string, TestQuiz])), ["final", finalQuiz()], ...TERPADU.map((t) => [`terpadu${t.bab}`, terpaduQuiz(t.bab)] as [string, TestQuiz])];
   for (const [owner, quiz] of all) {
     const mine = keys.includes(owner);
     for (const [i, q] of quiz.questions.entries()) {
@@ -192,7 +206,10 @@ function validate(keys: string[]) {
     const total = quiz.questions.reduce((n, q) => n + q.points, 0);
     const nWorked = quiz.questions.filter((q) => q.type === "WORKED").length;
     if (owner === "final") checkFinal(quiz, total, problems);
-    else {
+    else if (quiz.style === "MASTERY") {
+      if (quiz.questions.length !== TERPADU_SIZE) problems.push(`${quiz.title}: ${quiz.questions.length} soal, not ${TERPADU_SIZE}`);
+      if (quiz.questions.some((q) => q.points !== 1 || q.type === "WORKED")) problems.push(`${quiz.title}: practice questions are 1 point and auto-graded`);
+    } else {
       if (total !== 100) problems.push(`${quiz.title}: worth ${total} points, not 100`);
       if (quiz.style === "TRYOUT") {
         if (quiz.questions.length !== UJIAN_SIZE) problems.push(`${quiz.title}: ${quiz.questions.length} soal, not ${UJIAN_SIZE}`);
@@ -204,7 +221,7 @@ function validate(keys: string[]) {
       }
     }
     const types = Object.entries(quiz.questions.reduce<Record<string, number>>((m, q) => ((m[q.type] = (m[q.type] ?? 0) + 1), m), {})).map(([ty, n]) => `${ty} ${n}`).join(", ");
-    console.log(`  ${quiz.style.padEnd(6)} ${quiz.title.padEnd(58)} ${quiz.questions.length} soal · ${total} poin · ${quiz.settings.timeLimitMinutes}′ · ${quiz.settings.maxAttempts}×  ${types}`);
+    console.log(`  ${quiz.style.padEnd(6)} ${quiz.title.padEnd(58)} ${quiz.questions.length} soal · ${total} poin · ${quiz.settings.timeLimitMinutes ?? "∞"}′ · ${quiz.settings.maxAttempts ?? "∞"}×  ${types}`);
   }
   if (problems.length) {
     console.error(`\n✗ ${problems.length} problem(s):\n  ` + problems.join("\n  "));
@@ -250,8 +267,8 @@ function dump(quizzes: TestQuiz[]) {
 }
 
 async function main() {
-  if (mode === "dump") return dump(key === "final" ? [finalQuiz()] : quizzesOf(CONTENT[key], TOPIC[CONTENT[key].bab]));
-  validate(key === "all" ? [...Object.keys(CONTENT), "final"] : [key]);
+  if (mode === "dump") return dump(key === "final" ? [finalQuiz()] : key.startsWith("terpadu") ? [terpaduQuiz(Number(key.slice(7)))] : quizzesOf(CONTENT[key], TOPIC[CONTENT[key].bab]));
+  validate(key === "all" ? [...Object.keys(CONTENT), "final", ...TERPADU_KEYS] : [key]);
   if (mode === "validate") return;
   if (!["plan", "apply", "publish"].includes(mode)) throw new Error(`unknown mode "${mode}"`);
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
@@ -275,11 +292,11 @@ async function main() {
         console.log(`✓ created chapter "${FINAL_CHAPTER}" after "${bab11.title}"`);
       }
     } else {
-      const t = CONTENT[key];
-      chapter = course.chapters.find((c) => c.title.startsWith(`Bab ${t.bab}: `));
-      if (!chapter) throw new Error(`no chapter "Bab ${t.bab}: …" in ${course.title}`);
-      if (chapter.title !== `Bab ${t.bab}: ${TOPIC[t.bab]}`) throw new Error(`chapter is "${chapter.title}", expected "Bab ${t.bab}: ${TOPIC[t.bab]}"`);
-      quizzes = quizzesOf(t, TOPIC[t.bab]);
+      const bab = key.startsWith("terpadu") ? Number(key.slice(7)) : CONTENT[key].bab;
+      chapter = course.chapters.find((c) => c.title.startsWith(`Bab ${bab}: `));
+      if (!chapter) throw new Error(`no chapter "Bab ${bab}: …" in ${course.title}`);
+      if (chapter.title !== `Bab ${bab}: ${TOPIC[bab]}`) throw new Error(`chapter is "${chapter.title}", expected "Bab ${bab}: ${TOPIC[bab]}"`);
+      quizzes = key.startsWith("terpadu") ? [terpaduQuiz(bab)] : quizzesOf(CONTENT[key], TOPIC[bab]);
     }
     const titles = quizzes.map((q) => q.title);
     const existing = await db.quiz.findMany({
@@ -299,8 +316,15 @@ async function main() {
     }
     if (mode === "apply") {
       if (mine.length) throw new Error(`already created (${mine.map((q) => q.title).join(", ")}); apply refuses to run twice`);
-      // After every quiz already in the chapter, a second apart.
-      const base = Math.max(Date.now(), ...existing.map((q) => q.createdAt.getTime() + 1000));
+      // After every quiz already in the chapter, a second apart. A Latihan Terpadu goes
+      // just before the Bab's Ujian Bab instead (as in Bab 7–10), if that slot is free.
+      let base = Math.max(Date.now(), ...existing.map((q) => q.createdAt.getTime() + 1000));
+      const ujian = existing.find((q) => q.title.startsWith("Ujian Bab "));
+      if (key.startsWith("terpadu") && ujian) {
+        const slot = ujian.createdAt.getTime() - 500;
+        const taken = existing.some((q) => q.createdAt.getTime() >= slot && q.createdAt < ujian.createdAt);
+        if (!taken) base = slot;
+      }
       for (const [i, quiz] of quizzes.entries()) {
         await db.quiz.create({
           data: {
