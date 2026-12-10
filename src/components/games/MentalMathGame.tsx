@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { LEVELS, displayAnswer, isCorrect, makeFreshQuestion, type Level, type Question } from "@/lib/games/mentalMath";
+import { LEVELS, MENTAL_MATH_BEST_KEY, displayAnswer, isCorrect, makeFreshQuestion, type Level, type Question } from "@/lib/games/mentalMath";
 import { btnPrimary, btnSecondary, cardCls } from "@/components/ui/styles";
 import { nowMs } from "@/lib/sessions/format";
 import { useT } from "@/lib/i18n/client";
 
 const ROUND_MS = 60_000;
-const BEST_KEY = "lms:mentalMath:best";
+const BEST_KEY = MENTAL_MATH_BEST_KEY;
 
 type Answered = { prompt: string; given: string; answer: string; correct: boolean };
 

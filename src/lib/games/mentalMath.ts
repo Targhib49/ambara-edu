@@ -1,5 +1,8 @@
 import type { MessageKey } from "@/lib/i18n/messages";
 
+/** Where the game keeps each level's best round, in the browser only. */
+export const MENTAL_MATH_BEST_KEY = "lms:mentalMath:best";
+
 /**
  * Question generation and marking for Mental Math Sprint. Pure functions: the
  * random source is passed in, so the game calls these from event handlers only.
