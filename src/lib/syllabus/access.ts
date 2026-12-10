@@ -84,6 +84,9 @@ export type CourseAdmission =
   | { allowed: true }
   | { allowed: false; reason: "enroll-open" } // open to all: enrol them and let them in
   | { allowed: false; reason: "locked"; syllabusTitle: string; afterTitle: string; needed: number; have: number }
+  // Listed on Explore through a syllabus they haven't joined: show what's in
+  // it and how to get in (join, or ask the tutor).
+  | { allowed: false; reason: "syllabus"; syllabusId: string; syllabusAccess: "OPEN" | "REQUEST" }
   | { allowed: false; reason: "no-access" };
 
 export async function courseAdmission(studentId: string, courseId: string): Promise<CourseAdmission> {
@@ -101,11 +104,15 @@ export async function courseAdmission(studentId: string, courseId: string): Prom
   // In a syllabus the student is in, but behind a gate they haven't passed.
   const inSyllabi = await db.syllabusCourse.findMany({
     where: { courseId, syllabus: { status: "PUBLISHED" } },
-    select: { syllabusId: true, syllabus: { select: { title: true } } },
+    select: { syllabusId: true, syllabus: { select: { title: true, access: true } } },
   });
+  let notJoined: (typeof inSyllabi)[number] | undefined;
   for (const row of inSyllabi) {
     const joined = await db.enrollment.findFirst({ where: { studentId, syllabusId: row.syllabusId }, select: { studentId: true } });
-    if (!joined) continue;
+    if (!joined) {
+      notJoined ??= row;
+      continue;
+    }
     const steps = await syllabusSteps(studentId, row.syllabusId);
     const step = steps.find((s) => s.courseId === courseId);
     if (step && step.gate.state === "locked") {
@@ -119,5 +126,6 @@ export async function courseAdmission(studentId: string, courseId: string): Prom
       };
     }
   }
+  if (notJoined) return { allowed: false, reason: "syllabus", syllabusId: notJoined.syllabusId, syllabusAccess: notJoined.syllabus.access };
   return { allowed: false, reason: "no-access" };
 }

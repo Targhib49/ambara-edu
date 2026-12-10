@@ -5,8 +5,9 @@ import { ATTACHMENTS_BUCKET, createSupabaseAdminClient } from "@/lib/supabase/ad
 import { requireUuids } from "@/lib/params";
 
 /**
- * One of a course's images (cover or icon), for tutors and students enrolled on
- * it. Redirects to a short-lived signed URL, like lesson attachments. Callers
+ * One of a course's images (cover or icon), for tutors, students enrolled on
+ * it, and any student when the course is listed on Explore (published and open
+ * to all, or in a published syllabus). Redirects to a short-lived signed URL, like lesson attachments. Callers
  * put the storage path in the query string as a version, so a replaced image
  * gets a new URL and the browser can cache each one without ever showing a
  * stale image.
@@ -16,7 +17,10 @@ export async function serveCourseImage(courseId: string, field: "coverImagePath"
   if (!user) return new NextResponse("Unauthorized", { status: 401 });
 
   requireUuids(courseId);
-  const course = await db.course.findUnique({ where: { id: courseId }, select: { coverImagePath: true, iconImagePath: true } });
+  const course = await db.course.findUnique({
+    where: { id: courseId },
+    select: { coverImagePath: true, iconImagePath: true, status: true, access: true },
+  });
   const storagePath = course?.[field];
   if (!storagePath) return new NextResponse("Not found", { status: 404 });
 
@@ -24,7 +28,11 @@ export async function serveCourseImage(courseId: string, field: "coverImagePath"
     const enrolled = await db.enrollment.findUnique({
       where: { studentId_courseId: { studentId: user.id, courseId } },
     });
-    if (!enrolled) return new NextResponse("Not found", { status: 404 });
+    const listed =
+      course!.status === "PUBLISHED" &&
+      (course!.access === "OPEN" ||
+        (await db.syllabusCourse.count({ where: { courseId, syllabus: { status: "PUBLISHED" } } })) > 0);
+    if (!enrolled && !listed) return new NextResponse("Not found", { status: 404 });
   }
 
   const { data, error } = await createSupabaseAdminClient().storage.from(ATTACHMENTS_BUCKET).createSignedUrl(storagePath, 60 * 60);

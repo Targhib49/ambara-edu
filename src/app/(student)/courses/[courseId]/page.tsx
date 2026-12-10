@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { courseAdmission } from "@/lib/syllabus/access";
 import { StartOpenCourseButton } from "@/app/(student)/explore/explore-ui";
+import { SyllabusAccess, type OpenRequest } from "@/app/(student)/explore/SyllabusAccess";
+import { formatIDR } from "@/lib/billing/money";
 import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth";
 import { nowMs, formatSessionTime } from "@/lib/sessions/format";
@@ -52,6 +54,9 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
           </div>
         </div>
       );
+    }
+    if (admission.allowed === false && admission.reason === "syllabus") {
+      return <CoursePreview courseId={courseId} studentId={student.id} syllabusId={admission.syllabusId} />;
     }
     notFound();
   }
@@ -309,5 +314,75 @@ async function ChapterCard({
         ))}
       </ol>
     </details>
+  );
+}
+
+/**
+ * A course a student isn't in yet but can see on Explore: its cover, what's
+ * in it (chapter and lesson titles only), and how to get in.
+ */
+async function CoursePreview({ courseId, studentId, syllabusId }: { courseId: string; studentId: string; syllabusId: string }) {
+  const t = await getT();
+  const language = await getLanguage();
+  const [course, syllabus, request] = await Promise.all([
+    db.course.findUniqueOrThrow({
+      where: { id: courseId },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        coverImagePath: true,
+        iconImagePath: true,
+        chapters: {
+          where: { lessons: { some: { status: "PUBLISHED" } } },
+          orderBy: { order: "asc" },
+          select: { id: true, title: true, lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" }, select: { id: true, title: true } } },
+        },
+      },
+    }),
+    db.syllabus.findUniqueOrThrow({ where: { id: syllabusId }, select: { id: true, access: true, price: true } }),
+    db.syllabusRequest.findFirst({
+      where: { studentId, syllabusId, status: { in: ["PENDING", "AWAITING_PAYMENT", "DECLINED"] } },
+      select: { id: true, status: true, reply: true, invoiceId: true },
+    }),
+  ]);
+  const cover = courseCoverSrc(course);
+  const icon = courseIconSrc(course);
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:pt-0">
+      {cover && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={cover} alt="" className="h-40 w-full rounded-[24px] object-cover sm:h-52" />
+      )}
+      <header className="flex items-start gap-4">
+        {icon && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={icon} alt="" className="size-16 shrink-0 rounded-2xl" />
+        )}
+        <div className="min-w-0 space-y-1.5">
+          <h1 className="font-display text-[28px] font-extrabold tracking-tight text-ink">{course.title}</h1>
+          {course.description && <p className="text-[15px] text-ink-muted">{course.description}</p>}
+        </div>
+      </header>
+      <section className="space-y-3 rounded-[20px] border border-line bg-surface p-5">
+        <p className="text-sm text-ink-muted">{syllabus.access === "REQUEST" ? t("syllabus.previewRequest") : t("syllabus.previewJoin")}</p>
+        <SyllabusAccess
+          syllabus={syllabus}
+          request={(request ?? undefined) as OpenRequest | undefined}
+          price={syllabus.price > 0 ? formatIDR(syllabus.price, language) : null}
+        />
+      </section>
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-extrabold text-ink">{t("syllabus.previewTitle")}</h2>
+        <ol className="space-y-2">
+          {course.chapters.map((c) => (
+            <li key={c.id} className="rounded-2xl border border-line bg-surface px-4 py-3">
+              <span className="block font-semibold text-ink">{c.title}</span>
+              <span className="mt-0.5 block text-xs text-ink-faint">{c.lessons.map((l) => l.title).join(" · ")}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
   );
 }
