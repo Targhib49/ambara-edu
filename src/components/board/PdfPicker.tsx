@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { uploadSessionPdf } from "@/components/sessions/uploadSessionPdf";
 import type { BoardPdfOption } from "@/app/api/board/[sessionId]/pdfs/route";
 import type { PdfPages } from "./pdfPages";
 import { useT } from "@/lib/i18n/client";
@@ -12,8 +13,9 @@ const MAX_INSERT = 60;
 const MAX_ROWS = 40;
 
 /**
- * The tutor's "Insert PDF" dialog: find a lesson PDF, pick which of its pages,
- * and they go onto the board after the current page.
+ * The tutor's "Insert PDF" dialog: upload one (exported slides, a worksheet)
+ * or pick a PDF attached to the session or from a lesson, choose which of its
+ * pages, and they go onto the board after the current page.
  */
 export function PdfPicker({
   sessionId,
@@ -35,6 +37,28 @@ export function PdfPicker({
   const [describeError, setDescribeError] = useState(false);
   const [from, setFrom] = useState(1);
   const [to, setTo] = useState(1);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const upload = async (file: File) => {
+    setUploading(true);
+    setUploadError(null);
+    const result = await uploadSessionPdf(sessionId, file);
+    setUploading(false);
+    if (result.error || !result.material) return setUploadError(result.error ?? t("board.pdfFailed"));
+    const option: BoardPdfOption = {
+      blockId: result.material.id,
+      fileName: result.material.fileName,
+      lesson: "",
+      chapter: "",
+      course: "",
+      thisCourse: false,
+      uploaded: true,
+    };
+    setOptions((list) => [option, ...(list ?? [])]);
+    choose(option);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -106,7 +130,7 @@ export function PdfPicker({
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-ink">{chosen.fileName}</p>
               <p className="truncate text-xs text-ink-subtle">
-                {chosen.course} › {chosen.chapter} › {chosen.lesson}
+                {chosen.uploaded ? t("board.pdfUploaded") : `${chosen.course} › ${chosen.chapter} › ${chosen.lesson}`}
               </p>
             </div>
             {describeError ? (
@@ -163,7 +187,28 @@ export function PdfPicker({
           </div>
         ) : (
           <>
-            <div className="border-b border-line p-3">
+            <div className="space-y-2 border-b border-line p-3">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) void upload(file);
+                }}
+              />
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => fileRef.current?.click()}
+                className="w-full rounded-md border border-dashed border-brand/50 bg-brand-soft px-3 py-2 text-sm font-medium text-brand-ink hover:bg-brand-soft/70 disabled:opacity-60"
+              >
+                {uploading ? t("board.pdfUploading") : t("board.pdfUpload")}
+              </button>
+              <p className="text-xs text-ink-subtle">{t("board.pdfUploadHint")}</p>
+              {uploadError && <p className="text-xs text-danger">{uploadError}</p>}
               <label className="flex items-center gap-2 rounded-md border border-line-strong px-2.5 py-1.5 focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/20">
                 <SearchIcon className="h-4 w-4 text-ink-faint" />
                 <input
@@ -189,6 +234,11 @@ export function PdfPicker({
                       <button type="button" onClick={() => choose(o)} className="w-full px-4 py-2.5 text-left hover:bg-surface-muted">
                         <p className="flex items-center gap-2 truncate text-sm font-medium text-ink">
                           <span className="truncate">{o.fileName}</span>
+                          {o.uploaded && (
+                            <span className="shrink-0 rounded bg-success-soft px-1.5 py-0.5 text-[10px] font-semibold text-success-ink">
+                              {t("board.pdfUploadedTag")}
+                            </span>
+                          )}
                           {o.thisCourse && (
                             <span className="shrink-0 rounded bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand-ink">
                               {t("board.pdfThisCourse")}
@@ -196,7 +246,7 @@ export function PdfPicker({
                           )}
                         </p>
                         <p className="truncate text-xs text-ink-subtle">
-                          {o.course} › {o.chapter} › {o.lesson}
+                          {o.uploaded ? t("board.pdfUploaded") : `${o.course} › ${o.chapter} › ${o.lesson}`}
                         </p>
                       </button>
                     </li>

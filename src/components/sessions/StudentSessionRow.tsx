@@ -88,7 +88,7 @@ export function StudentSessionRow({
       {session.boardOpen && session.status !== "CANCELLED" && (
         <div className="mt-3">
           <Link href={`/board/${session.id}`} className={isPast ? smallBtn : primaryBtn}>
-            {isPast ? t("board.open") : t("board.join")}
+            {session.status === "COMPLETED" ? t("boardNotes.open") : isPast ? t("board.open") : t("board.join")}
           </Link>
         </div>
       )}

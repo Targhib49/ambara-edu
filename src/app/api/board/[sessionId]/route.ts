@@ -19,6 +19,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!user) return NextResponse.json({ error: "signed out" }, { status: 401 });
   const session = await boardSessionFor(sessionId, user.id);
   if (!session) return NextResponse.json({ error: "not found" }, { status: 404 });
+  // Marked done: the board is the session's notes now, and stays as it was.
+  if (session.status === "COMPLETED") return NextResponse.json({ error: "locked" }, { status: 409 });
 
   const parsed = boardDocSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid board" }, { status: 400 });

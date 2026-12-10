@@ -11,10 +11,12 @@ import { BOOKING_HORIZON_DAYS, generateSlots, fromLocalParts } from "@/lib/sched
 
 function revalidateSessions() {
   revalidatePath("/tutor/sessions");
+  // Each session's own page too.
+  revalidatePath("/tutor/sessions/[sessionId]", "page");
   revalidatePath("/profile");
 }
 
-export type CreateSessionState = { error?: string; success?: string };
+export type CreateSessionState = { error?: string; success?: string; sessionId?: string };
 
 /**
  * "2026-09-20T16:00" from the schedule form, read as app time (WIB). `new Date()`
@@ -42,7 +44,7 @@ export async function createSession(
 
   const student = await db.user.findUnique({ where: { id: studentId } });
   if (!student) return { error: t("action.studentGone") };
-  await db.session.create({
+  const created = await db.session.create({
     data: {
       studentId,
       tutorId: tutor.id,
@@ -52,6 +54,7 @@ export async function createSession(
       // What the session is for, so billing can price it by subject.
       courseId: String(formData.get("courseId") ?? "").trim() || null,
     },
+    select: { id: true },
   });
 
   // Email copy follows the recipient's language, not the tutor's.
@@ -68,7 +71,7 @@ export async function createSession(
   });
 
   revalidateSessions();
-  return { success: t("action.sessionScheduled", { name: student.name }) };
+  return { success: t("action.sessionScheduled", { name: student.name }), sessionId: created.id };
 }
 
 export async function updateSessionNotes(sessionId: string, notes: string) {

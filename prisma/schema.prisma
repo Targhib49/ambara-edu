@@ -375,6 +375,8 @@ model Session {
   invoiceItem     InvoiceItem?
   // The shared whiteboard drawn on during this session, once anyone opens it.
   board           SessionBoard?
+  // PDFs (lesson notes, exported slides) the tutor attached to put on the board.
+  materials       SessionMaterial[]
 
   @@index([tutorId, startTime])
   @@index([studentId, startTime])
@@ -392,6 +394,21 @@ model SessionBoard {
   doc       Json
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// A PDF the tutor attached to one session — exported slides, a worksheet —
+/// to put its pages on the board. Uploaded straight to storage (no server
+/// body limit), so whole slide decks fit.
+model SessionMaterial {
+  id          String   @id @default(uuid()) @db.Uuid
+  sessionId   String   @db.Uuid
+  session     Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  fileName    String
+  storagePath String
+  sizeBytes   Int
+  createdAt   DateTime @default(now())
+
+  @@index([sessionId])
 }
 
 // A weekly window the tutor is open to teach in, as a weekday plus a start

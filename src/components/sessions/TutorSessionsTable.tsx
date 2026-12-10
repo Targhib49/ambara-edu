@@ -255,7 +255,6 @@ function ActionPanel({ row, mode, onClose }: { row: TutorSessionTableRow; mode: 
 export function TutorSessionsTable({ sessions }: { sessions: TutorSessionTableRow[] }) {
   const t = useT();
   const [open, setOpen] = useState<{ id: string; mode: Mode } | null>(null);
-  const [pending, startTransition] = useTransition();
   const initialTab = sessions.some(needsAction) ? "needs" : "upcoming";
 
   const columns: Column<TutorSessionTableRow>[] = [
@@ -270,7 +269,9 @@ export function TutorSessionsTable({ sessions }: { sessions: TutorSessionTableRo
           <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${badgeColorForKey(s.studentName)}`}>
             {initialsFor(s.studentName)}
           </span>
-          <span className="whitespace-nowrap font-medium text-ink">{s.studentName}</span>
+          <Link href={`/tutor/sessions/${s.id}`} className="whitespace-nowrap font-medium text-ink hover:text-brand-ink hover:underline">
+            {s.studentName}
+          </Link>
         </span>
       ),
     },
@@ -333,50 +334,7 @@ export function TutorSessionsTable({ sessions }: { sessions: TutorSessionTableRo
       key: "actions",
       header: "",
       align: "right",
-      cell: (s) => {
-        if (s.status === "CANCELLED") return <span className="text-xs text-ink-faint">—</span>;
-        return (
-          <div className="flex flex-wrap justify-end gap-1.5">
-            <Link href={`/board/${s.id}`} className={smallBtn}>
-              {t("board.open")}
-            </Link>
-            {s.status === "RESCHEDULE_REQUESTED_BY_STUDENT" && (
-              <>
-                <button
-                  className={primaryBtn}
-                  disabled={pending}
-                  onClick={() => startTransition(() => tutorRespondToReschedule(s.id, "accept"))}
-                >
-                  {pending ? t("tutorSessions.accepting") : t("tutorSessions.accept")}
-                </button>
-                <button className={smallBtn} onClick={() => setOpen({ id: s.id, mode: "counter" })}>
-                  {t("tutorSessions.counter")}
-                </button>
-              </>
-            )}
-            {s.status === "CONFIRMED" && s.hasStarted && (
-              <button className={primaryBtn} onClick={() => setOpen({ id: s.id, mode: "done" })}>
-                {t("tutorSessions.markDone")}
-              </button>
-            )}
-            {s.status === "COMPLETED" && (
-              <button className={smallBtn} onClick={() => setOpen({ id: s.id, mode: "done" })}>
-                {t("tutorSessions.editNotes")}
-              </button>
-            )}
-            {(s.status === "CONFIRMED" || s.status === "PROPOSED") && !s.hasStarted && (
-              <button className={smallBtn} onClick={() => setOpen({ id: s.id, mode: "reschedule" })}>
-                {t("tutorSessions.reschedule")}
-              </button>
-            )}
-            {s.status !== "COMPLETED" && (
-              <button className={dangerBtn} onClick={() => setOpen({ id: s.id, mode: "cancel" })}>
-                {t("action.cancel")}
-              </button>
-            )}
-          </div>
-        );
-      },
+      cell: (s) => <ActionButtons row={s} onOpen={(mode) => setOpen({ id: s.id, mode })} />,
     },
   ];
 
@@ -398,5 +356,66 @@ export function TutorSessionsTable({ sessions }: { sessions: TutorSessionTableRo
         open ? <ActionPanel key={`${row.id}-${open.mode}`} row={row} mode={open.mode} onClose={() => setOpen(null)} /> : null
       }
     />
+  );
+}
+
+/**
+ * What the tutor can do with a session in its current state. Shared by the
+ * sessions table and the session's own page; `board` hides the board button
+ * where the page has its own.
+ */
+function ActionButtons({ row: s, onOpen, board = true }: { row: TutorSessionTableRow; onOpen: (mode: Mode) => void; board?: boolean }) {
+  const t = useT();
+  const [pending, startTransition] = useTransition();
+  if (s.status === "CANCELLED") return <span className="text-xs text-ink-faint">—</span>;
+  return (
+    <div className="flex flex-wrap justify-end gap-1.5">
+      {board && (
+        <Link href={`/board/${s.id}`} className={smallBtn}>
+          {s.status === "COMPLETED" ? t("boardNotes.open") : t("board.open")}
+        </Link>
+      )}
+      {s.status === "RESCHEDULE_REQUESTED_BY_STUDENT" && (
+        <>
+          <button className={primaryBtn} disabled={pending} onClick={() => startTransition(() => tutorRespondToReschedule(s.id, "accept"))}>
+            {pending ? t("tutorSessions.accepting") : t("tutorSessions.accept")}
+          </button>
+          <button className={smallBtn} onClick={() => onOpen("counter")}>
+            {t("tutorSessions.counter")}
+          </button>
+        </>
+      )}
+      {s.status === "CONFIRMED" && s.hasStarted && (
+        <button className={primaryBtn} onClick={() => onOpen("done")}>
+          {t("tutorSessions.markDone")}
+        </button>
+      )}
+      {s.status === "COMPLETED" && (
+        <button className={smallBtn} onClick={() => onOpen("done")}>
+          {t("tutorSessions.editNotes")}
+        </button>
+      )}
+      {(s.status === "CONFIRMED" || s.status === "PROPOSED") && !s.hasStarted && (
+        <button className={smallBtn} onClick={() => onOpen("reschedule")}>
+          {t("tutorSessions.reschedule")}
+        </button>
+      )}
+      {s.status !== "COMPLETED" && (
+        <button className={dangerBtn} onClick={() => onOpen("cancel")}>
+          {t("action.cancel")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** The same actions on a session's own page, with their panel opening underneath. */
+export function SessionActions({ row }: { row: TutorSessionTableRow }) {
+  const [mode, setMode] = useState<Mode | null>(null);
+  return (
+    <div className="space-y-3">
+      <ActionButtons row={row} onOpen={setMode} board={false} />
+      {mode && <ActionPanel key={mode} row={row} mode={mode} onClose={() => setMode(null)} />}
+    </div>
   );
 }

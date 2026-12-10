@@ -2,8 +2,6 @@
 
 Custom LMS for a private tutoring business. Phase 1: auth, Track → Module → Lesson content model, polymorphic content blocks (markdown / LaTeX equation / code snippet / file attachment), tutor authoring UI, student reading UI.
 
-Full product spec: [tutoring_lms_spec.md](./tutoring_lms_spec.md)
-
 ## Stack
 
 Next.js (App Router) + TypeScript · Supabase (Postgres, Auth, Storage) · Prisma 7 · Tailwind v4 · Vercel

@@ -13,9 +13,11 @@ export type BoardPdfOption = {
   course: string;
   /** This session's subject: listed first. */
   thisCourse: boolean;
+  /** Attached to this session by the tutor (slides, a worksheet): listed before everything. */
+  uploaded: boolean;
 };
 
-/** Every lesson PDF, for the tutor's "Insert PDF" picker on the board. */
+/** This session's attached PDFs, then every lesson PDF, for the tutor's "Insert PDF" picker. */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await params;
   if (!UUID.test(sessionId)) return NextResponse.json({ error: "not found" }, { status: 404 });
@@ -24,6 +26,11 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const session = await boardSessionFor(sessionId, user.id);
   if (!session || session.tutorId !== user.id) return NextResponse.json({ error: "not found" }, { status: 404 });
 
+  const materials = await db.sessionMaterial.findMany({
+    where: { sessionId },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, fileName: true },
+  });
   const blocks = await db.contentBlock.findMany({
     where: { type: "FILE_ATTACHMENT", data: { path: ["mimeType"], equals: "application/pdf" } },
     select: {
@@ -50,6 +57,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       chapter: b.lesson.chapter.title,
       course: course.title,
       thisCourse,
+      uploaded: false,
       sort: [thisCourse ? 0 : 1, course.title, b.lesson.chapter.order, b.lesson.order, b.order],
     };
   });
@@ -62,5 +70,27 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     }
     return 0;
   });
-  return NextResponse.json({ options: options.map((o) => ({ blockId: o.blockId, fileName: o.fileName, lesson: o.lesson, chapter: o.chapter, course: o.course, thisCourse: o.thisCourse })) });
+  const attached: BoardPdfOption[] = materials.map((m) => ({
+    blockId: m.id,
+    fileName: m.fileName,
+    lesson: "",
+    chapter: "",
+    course: "",
+    thisCourse: false,
+    uploaded: true,
+  }));
+  return NextResponse.json({
+    options: [
+      ...attached,
+      ...options.map((o) => ({
+        blockId: o.blockId,
+        fileName: o.fileName,
+        lesson: o.lesson,
+        chapter: o.chapter,
+        course: o.course,
+        thisCourse: o.thisCourse,
+        uploaded: false,
+      })),
+    ],
+  });
 }

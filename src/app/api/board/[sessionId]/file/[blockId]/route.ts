@@ -9,7 +9,8 @@ import { ATTACHMENTS_BUCKET, createSupabaseAdminClient } from "@/lib/supabase/ad
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * A PDF shown on a session's board. The tutor can open any lesson PDF; the
+ * A PDF shown on a session's board: a lesson PDF, or one the tutor attached
+ * to this session (the id is then a SessionMaterial's). The tutor can open any lesson PDF; the
  * student only the ones the tutor has already put on this board — which may be
  * from a course they aren't enrolled in, so the usual lesson check (in
  * /api/files) would turn them away. The board saves before it tells the
@@ -32,13 +33,19 @@ export async function GET(
     if (!onBoard) return new NextResponse("Not found", { status: 404 });
   }
 
-  const block = await db.contentBlock.findUnique({ where: { id: blockId } });
-  if (!block || block.type !== "FILE_ATTACHMENT") return new NextResponse("Not found", { status: 404 });
-  const data = parseBlockData("FILE_ATTACHMENT", block.data);
-  if (data.mimeType !== "application/pdf") return new NextResponse("Not found", { status: 404 });
+  let storagePath: string;
+  const material = await db.sessionMaterial.findFirst({ where: { id: blockId, sessionId }, select: { storagePath: true } });
+  if (material) storagePath = material.storagePath;
+  else {
+    const block = await db.contentBlock.findUnique({ where: { id: blockId } });
+    if (!block || block.type !== "FILE_ATTACHMENT") return new NextResponse("Not found", { status: 404 });
+    const data = parseBlockData("FILE_ATTACHMENT", block.data);
+    if (data.mimeType !== "application/pdf") return new NextResponse("Not found", { status: 404 });
+    storagePath = data.storagePath;
+  }
 
   const supabase = createSupabaseAdminClient();
-  const { data: signed, error } = await supabase.storage.from(ATTACHMENTS_BUCKET).createSignedUrl(data.storagePath, 60 * 10);
+  const { data: signed, error } = await supabase.storage.from(ATTACHMENTS_BUCKET).createSignedUrl(storagePath, 60 * 10);
   if (error || !signed) return new NextResponse("Could not create link", { status: 500 });
   return NextResponse.redirect(signed.signedUrl);
 }

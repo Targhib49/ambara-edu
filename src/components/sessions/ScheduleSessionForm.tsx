@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createSession, type CreateSessionState } from "@/lib/actions/sessions";
 import { createSeries, type BookingState } from "@/lib/actions/booking";
 import { WEEKDAY_LABELS } from "@/lib/scheduling";
@@ -36,11 +37,16 @@ export function ScheduleSessionForm({
   const [date, setDate] = useState(today);
   const [time, setTime] = useState("16:00");
 
-  // Close the panel once it worked — the new session showing up in the
-  // calendar behind it is the confirmation.
+  // A single session opens its own page, where the tutor attaches the slides
+  // for it. A weekly series closes the panel — the calendar behind it is the
+  // confirmation.
+  const router = useRouter();
   const [onceState, onceAction, oncePending] = useActionState<CreateSessionState, FormData>(async (prev, formData) => {
     const result = await createSession(prev, formData);
-    if (result.success) panel?.close();
+    if (result.success) {
+      panel?.close();
+      if (result.sessionId) router.push(`/tutor/sessions/${result.sessionId}`);
+    }
     return result;
   }, {});
   const [seriesState, seriesAction, seriesPending] = useActionState<BookingState, FormData>(async (prev, formData) => {

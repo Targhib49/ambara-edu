@@ -8,6 +8,7 @@ import { getLanguage, getT } from "@/lib/i18n/server";
 import { LanguageProvider } from "@/lib/i18n/client";
 import { formatSessionInstant } from "@/lib/sessions/format";
 import { LiveBoard } from "@/components/board/LiveBoard";
+import { BoardNotes } from "@/components/board/BoardNotes";
 
 export const metadata: Metadata = { title: "Board · AmbaraEdu" };
 
@@ -33,6 +34,24 @@ export default async function BoardPage({
   const t = await getT();
   const isTutor = session.tutorId === user.id;
   const other = isTutor ? session.student.name : session.tutor.name;
+  const backHref = isTutor ? `/tutor/sessions/${session.id}` : "/profile?tab=sessions";
+
+  // A finished session's board is its notes: read-only, downloadable.
+  if (session.status === "COMPLETED") {
+    const day = session.startTime.toISOString().slice(0, 10);
+    return (
+      <LanguageProvider language={language}>
+        <BoardNotes
+          sessionId={session.id}
+          doc={session.board ? parseDoc(session.board.doc) : emptyDoc()}
+          title={t("board.title", { name: other })}
+          subtitle={formatSessionInstant(session.startTime, language)}
+          backHref={backHref}
+          fileName={`${t("boardNotes.fileName")} ${session.student.name} ${day}.pdf`}
+        />
+      </LanguageProvider>
+    );
+  }
 
   return (
     <LanguageProvider language={language}>
@@ -43,7 +62,7 @@ export default async function BoardPage({
         initialPage={page}
         title={t("board.title", { name: other })}
         subtitle={formatSessionInstant(session.startTime, language)}
-        backHref={isTutor ? "/tutor/sessions" : "/profile?tab=sessions"}
+        backHref={backHref}
       />
     </LanguageProvider>
   );

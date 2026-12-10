@@ -136,7 +136,7 @@ async function main() {
     });
     if (courses.length !== 1) throw new Error(`expected exactly one course matching "${COURSE_TITLE_MATCH}", found ${courses.length}`);
     const course = courses[0];
-    // "[Arsip] Bab N" too: archive-math-old.ts parks a not-yet-remade bab under that name, and apply renames it back.
+    // "[Arsip] Bab N" too: the (since removed) archive-math-old.ts parked a not-yet-remade bab under that name, and apply renames it back.
     let chapter = course.chapters.find((c) => new RegExp(`^(\\[Arsip\\]\\s*)?bab\\s*${bab}\\b`, "i").test(c.title));
     if (!chapter) {
       // A bab the course never had: apply adds it as the last chapter (its lessons start as DRAFT).
