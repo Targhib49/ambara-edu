@@ -86,6 +86,8 @@ enum QuestionType {
   FIND_MISTAKE // a worked solution with one wrong step, for the student to spot
   PROJECT_STEP // one step of a guided project: an instruction plus the runs that check it
   WORKED // competition style: the student writes the working, the tutor marks it against a scheme
+  FILL_BLANKS // code with gaps to fill in, each gap checked
+  ORDER_LINES // lines of code to put in the right order
 }
 
 enum QuizStatus {

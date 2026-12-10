@@ -7,8 +7,8 @@ import katex from "katex";
  * that happens to contain underscores (`data_nilai`), asterisks and
  * backticks; running them through Markdown would italicise half a Python
  * identifier. So only `$…$` spans are touched, and everything outside them is
- * rendered as the text it is. The one exception is a fenced code block (see
- * `splitCode`), which is shown as a block of code.
+ * rendered as the text it is. The exceptions are code: a fenced block (see
+ * `splitCode`) is shown as a block, `name` between backticks inline.
  *
  * A span KaTeX can't parse is left as written, dollars and all, rather than
  * throwing — a mistyped formula should look wrong, not take down the page.
@@ -43,7 +43,7 @@ type Segment = { kind: "text" | "code"; value: string };
  * Pulls out fenced code blocks — three backticks on their own line, an
  * optional language after the opening ones. It is the one piece of Markdown
  * a prompt understands, because a program cannot be read with its line breaks
- * and indentation collapsed. Single backticks stay literal, as before.
+ * and indentation collapsed. Single backticks mark inline code (InlineCode).
  */
 export function splitCode(text: string): Segment[] {
   const segments: Segment[] = [];
@@ -63,7 +63,7 @@ export function splitCode(text: string): Segment[] {
 function InlineMath({ text, className }: { text: string; className?: string }) {
   const parts = splitMath(text);
   if (parts.length === 1 && parts[0].kind === "text") {
-    return className ? <span className={className}>{text}</span> : <>{text}</>;
+    return className ? <span className={className}><InlineCode text={text} /></span> : <InlineCode text={text} />;
   }
   return (
     <span className={className}>
@@ -71,10 +71,37 @@ function InlineMath({ text, className }: { text: string; className?: string }) {
         part.kind === "math" ? (
           <span key={i} dangerouslySetInnerHTML={{ __html: renderMath(part.value) }} />
         ) : (
-          <span key={i}>{part.value}</span>
+          <span key={i}>
+            <InlineCode text={part.value} />
+          </span>
         )
       )}
     </span>
+  );
+}
+
+/**
+ * `code` between single backticks on one line, shown as code — Python
+ * prompts name variables and calls all the time. A lone backtick stays as
+ * written.
+ */
+function InlineCode({ text }: { text: string }) {
+  if (!text.includes("`")) return <>{text}</>;
+  const pieces = text.split(/`([^`\n]+)`/);
+  if (pieces.length === 1) return <>{text}</>;
+  return (
+    <>
+      {pieces.map((piece, i) =>
+        i % 2 === 1 ? (
+          // pre-wrap: spaces inside code count ("[abc  ]" vs "[abc     ]" are different answers).
+          <code key={i} className="whitespace-pre-wrap rounded bg-surface-sunken px-1 py-0.5 font-mono text-[0.9em] text-ink">
+            {piece}
+          </code>
+        ) : (
+          piece
+        )
+      )}
+    </>
   );
 }
 

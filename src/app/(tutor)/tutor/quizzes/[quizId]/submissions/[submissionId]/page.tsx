@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n/server";
 import { db } from "@/lib/db";
 import { gradeForQuiz, gradeQuestion } from "@/lib/quiz/grading";
 import { formatCorrectAnswer, formatResponse } from "@/lib/quiz/format";
+import { CodeReadingResult } from "@/components/quiz/CodeReadingResult";
 import { submissionAnswersSchema } from "@/lib/quiz/schema";
 import { CodeSubmissionView } from "@/components/quiz/CodeSubmissionView";
 import { WorkedReview } from "@/components/quiz/WorkedReview";
@@ -173,6 +174,10 @@ export default async function SubmissionReviewPage({
                   </p>
                 )}
               </div>
+            ) : question.type === "FILL_BLANKS" || question.type === "ORDER_LINES" ? (
+              <div className="mt-3">
+                <CodeReadingResult type={question.type} correctAnswer={question.correctAnswer} response={response} withKey />
+              </div>
             ) : (
               <div className="mt-3 space-y-1 text-sm">
                 <p>
@@ -190,10 +195,22 @@ export default async function SubmissionReviewPage({
               {grade.status === "AUTO_GRADED" ? (
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    grade.correct ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink"
+                    grade.correct
+                      ? "bg-success-soft text-success-ink"
+                      : grade.earnedPoints > 0
+                        ? "bg-warning-soft text-warning-ink"
+                        : "bg-danger-soft text-danger-ink"
                   }`}
                 >
-                  {t("review.autoGradedVerdict", { verdict: grade.correct ? t("quiz.correct") : grade.earnedPoints < 0 ? t("quiz.incorrectPenalty", { points: String(grade.earnedPoints).replace("-", "−") }) : t("quiz.incorrect") })}
+                  {t("review.autoGradedVerdict", {
+                    verdict: grade.correct
+                      ? t("quiz.correct")
+                      : grade.earnedPoints > 0
+                        ? t("quiz.partial", { earned: grade.earnedPoints, total: question.points })
+                        : grade.earnedPoints < 0
+                          ? t("quiz.incorrectPenalty", { points: String(grade.earnedPoints).replace("-", "−") })
+                          : t("quiz.incorrect"),
+                  })}
                 </span>
               ) : submission.status === "REVIEWED" ? (
                 <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-brand-ink">

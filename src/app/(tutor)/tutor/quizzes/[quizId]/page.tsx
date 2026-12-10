@@ -43,6 +43,8 @@ const QUESTION_TYPE_BUTTONS: { type: QuestionType; labelKey: MessageKey }[] = [
   { type: "MULTI_PART", labelKey: "questionType.MULTI_PART" },
   { type: "FIND_MISTAKE", labelKey: "questionType.FIND_MISTAKE" },
   { type: "WORKED", labelKey: "questionType.WORKED" },
+  { type: "FILL_BLANKS", labelKey: "questionType.FILL_BLANKS" },
+  { type: "ORDER_LINES", labelKey: "questionType.ORDER_LINES" },
 ];
 
 type Tab = "questions" | "settings" | "results";

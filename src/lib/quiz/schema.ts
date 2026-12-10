@@ -4,9 +4,26 @@ import { projectStepResponseSchema, projectStepSchema } from "@/lib/projects/sch
 
 const LETTER = z.enum(["A", "B", "C", "D"]);
 
+/** How a gap is written in a FILL_BLANKS question's code. */
+export const BLANK_MARK = "[___]";
+
 export const testCaseSchema = z.object({
   input: z.string(), // fed to the program as stdin
   expectedOutput: z.string(), // compared against captured stdout
+  /**
+   * Code run after the student's program, for a problem that asks for a
+   * function ("def terbesar(angka): …"): `print(terbesar([3, 9, 2]))`. Its
+   * output is what gets compared, so the student writes the function only.
+   */
+  call: z.string().optional(),
+  /**
+   * Run with the others but not shown before submitting: the student sees
+   * only that it passed or failed, so the visible examples can't simply be
+   * printed back. Checks still run in the browser (same trust model as every
+   * code question), so this hides the answer from view, not from a determined
+   * student — the review is the backstop.
+   */
+  hidden: z.boolean().optional(),
 });
 export type TestCase = z.infer<typeof testCaseSchema>;
 
@@ -24,7 +41,40 @@ export const correctAnswerSchemas = {
     z.object({ kind: z.literal("exact"), value: z.string().min(1) }),
     z.object({ kind: z.literal("regex"), pattern: z.string().min(1), flags: z.string().default("i") }),
   ]),
-  CODE: z.object({ testCases: z.array(testCaseSchema).max(20).default([]) }),
+  CODE: z.object({
+    testCases: z.array(testCaseSchema).max(20).default([]),
+    /** What the editor starts with: broken code to fix, or a function header to fill in. */
+    starterCode: z.string().default(""),
+    /**
+     * Grade on the tests alone (points × share passed) instead of sending the
+     * question to the tutor's review queue. For practice-heavy courses where
+     * every lesson has code questions; the tutor can still adjust on review.
+     */
+    autoGrade: z.boolean().default(false),
+  }),
+  /**
+   * Code with gaps. `code` marks each gap with [___]; `blanks[i].answers` are
+   * the accepted fillings for the i-th gap, compared as code (spacing around
+   * symbols doesn't matter, letter case does).
+   */
+  FILL_BLANKS: z
+    .object({
+      code: z.string().min(1),
+      blanks: z.array(z.object({ answers: z.array(z.string().min(1)).min(1) })).min(1).max(10),
+    })
+    .refine((a) => a.code.split(BLANK_MARK).length - 1 === a.blanks.length, {
+      message: "the code needs exactly one [___] per blank",
+      path: ["blanks"],
+    }),
+  /**
+   * Lines of code to put in order. `lines` is the right program, top to
+   * bottom, each with its indentation; `distractors` are extra lines that
+   * belong nowhere and must be left out.
+   */
+  ORDER_LINES: z.object({
+    lines: z.array(z.string().min(1)).min(2).max(15),
+    distractors: z.array(z.string().min(1)).max(5).default([]),
+  }),
   // A problem worked through in order: each step asks something and expects
   // one short answer, checked the same way a short text answer is.
   STEPS: z.object({
@@ -92,6 +142,9 @@ export const responseSchemas = {
   CODE: z.object({ code: z.string(), testResults: z.array(testResultSchema).default([]) }),
   STEPS: z.object({ steps: z.array(z.string()).default([]) }),
   MULTI_PART: z.object({ parts: z.array(z.string()).default([]) }),
+  FILL_BLANKS: z.object({ blanks: z.array(z.string()).default([]) }),
+  /** The program as the student built it, top to bottom. */
+  ORDER_LINES: z.object({ lines: z.array(z.string()).default([]) }),
   FIND_MISTAKE: z.object({
     lineIndex: z.number().int().min(0).nullable().default(null),
     correction: z.string().default(""),

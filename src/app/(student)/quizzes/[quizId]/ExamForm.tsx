@@ -21,6 +21,8 @@ const TYPE_LABEL: Record<string, MessageKey> = {
   MULTI_PART: "exam.type.parts",
   FIND_MISTAKE: "exam.type.mistake",
   WORKED: "exam.type.worked",
+  FILL_BLANKS: "exam.type.blanks",
+  ORDER_LINES: "exam.type.order",
 };
 
 /**

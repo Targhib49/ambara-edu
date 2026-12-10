@@ -32,7 +32,9 @@ export function questionSnapshot(question: QuestionForForm, response: unknown, t
         ? s.parts.map((part, i) => `(${PART_LETTERS[i]}) ${part.prompt}`)
         : s?.kind === "lines"
           ? s.lines.map((line, i) => `${i + 1}. ${line}`)
-          : [];
+          : s?.kind === "order"
+            ? s.pool
+            : [];
 
   const r = (response ?? {}) as Record<string, unknown>;
   const answer: string[] = [];
@@ -69,13 +71,31 @@ export function questionSnapshot(question: QuestionForForm, response: unknown, t
       if (typeof r.lineIndex === "number") answer.push(t("board.qMistakeLine", { n: r.lineIndex + 1 }));
       if (typeof r.correction === "string" && r.correction.trim()) answer.push(t("board.qCorrection", { text: r.correction }));
       break;
+    case "FILL_BLANKS":
+      ((r.blanks as string[] | undefined) ?? []).forEach((v, i) => {
+        if (v?.trim()) answer.push(`[${i + 1}] ${v}`);
+      });
+      break;
+    case "ORDER_LINES":
+      if (Array.isArray(r.lines) && r.lines.length > 0) answer.push((r.lines as string[]).join("\n"));
+      break;
     case "WORKED":
       if (typeof r.working === "string" && r.working.trim()) answer.push(r.working);
       if (typeof r.finalAnswer === "string" && r.finalAnswer.trim()) answer.push(t("board.qFinal", { text: r.finalAnswer }));
       break;
   }
 
-  return { kind: "question", title, prompt: question.prompt, choices, items, answer, code: question.type === "CODE" };
+  // Code with gaps goes on the board as code, gaps shown as ___.
+  if (s?.kind === "blanks") items.push(s.pieces.join("___"));
+  return {
+    kind: "question",
+    title,
+    prompt: question.prompt,
+    choices,
+    items,
+    answer,
+    code: question.type === "CODE" || question.type === "FILL_BLANKS" || question.type === "ORDER_LINES",
+  };
 }
 
 /**

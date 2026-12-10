@@ -361,17 +361,21 @@ function ShortTextEditor({ question }: { question: QuestionForEdit }) {
   );
 }
 
+type EditCase = { input: string; expectedOutput: string; call?: string; hidden?: boolean };
+
 function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
   const t = useT();
-  const ca = question.correctAnswer as { testCases?: { input: string; expectedOutput: string }[] };
+  const ca = question.correctAnswer as { testCases?: EditCase[]; starterCode?: string; autoGrade?: boolean };
   const [prompt, setPrompt] = useState(question.prompt);
   const [points, setPoints] = useState(question.points);
   const [explanation, setExplanation] = useState(question.explanation);
-  const [testCases, setTestCases] = useState(ca.testCases ?? []);
+  const [testCases, setTestCases] = useState<EditCase[]>(ca.testCases ?? []);
+  const [starterCode, setStarterCode] = useState(ca.starterCode ?? "");
+  const [autoGrade, setAutoGrade] = useState(ca.autoGrade ?? false);
   const { pending, saved, error, save } = useSave(question.id);
 
-  function updateCase(i: number, field: "input" | "expectedOutput", value: string) {
-    setTestCases((prev) => prev.map((tc, idx) => (idx === i ? { ...tc, [field]: value } : tc)));
+  function updateCase(i: number, patch: Partial<EditCase>) {
+    setTestCases((prev) => prev.map((tc, idx) => (idx === i ? { ...tc, ...patch } : tc)));
   }
 
   function addCase() {
@@ -382,11 +386,18 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
     setTestCases((prev) => prev.filter((_, idx) => idx !== i));
   }
 
+  // An empty call or an unticked "hidden" is left out, so plain cases stay plain.
+  const cleanCases = testCases.map(({ call, hidden, ...tc }) => ({
+    ...tc,
+    ...(call?.trim() ? { call } : {}),
+    ...(hidden ? { hidden: true } : {}),
+  }));
+
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        save({ prompt, points, explanation, options: [], correctAnswer: { testCases } });
+        save({ prompt, points, explanation, options: [], correctAnswer: { testCases: cleanCases, starterCode, autoGrade } });
       }}
       className="space-y-3"
     >
@@ -399,32 +410,57 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
         setExplanation={setExplanation}
       />
       <div>
+        <label className={labelCls}>{t("qEditor.starterCode")}</label>
+        <textarea
+          value={starterCode}
+          onChange={(e) => setStarterCode(e.target.value)}
+          rows={Math.min(10, Math.max(2, starterCode.split("\n").length))}
+          className={`${inputCls} font-mono text-xs`}
+          spellCheck={false}
+        />
+        <p className={hintCls}>{t("qEditor.starterCodeHint")}</p>
+      </div>
+      <div>
         <label className={labelCls}>{t("qEditor.testCases")}</label>
         <div className="space-y-2">
           {testCases.map((tc, i) => (
-            <div key={i} className="flex items-start gap-2">
-              <textarea
-                value={tc.input}
-                onChange={(e) => updateCase(i, "input", e.target.value)}
-                placeholder="stdin"
-                rows={1}
-                className={`${inputCls} flex-1 font-mono text-xs`}
-              />
-              <textarea
-                value={tc.expectedOutput}
-                onChange={(e) => updateCase(i, "expectedOutput", e.target.value)}
-                placeholder={t("qEditor.expectedOutput")}
-                rows={1}
-                className={`${inputCls} flex-1 font-mono text-xs`}
-              />
-              <button
-                type="button"
-                onClick={() => removeCase(i)}
-                className="mt-2 text-xs text-red-500"
-                aria-label={t("qEditor.removeTestCase")}
-              >
-                ✕
-              </button>
+            <div key={i} className="space-y-1.5 rounded-md border border-line p-2">
+              <div className="flex items-start gap-2">
+                <textarea
+                  value={tc.input}
+                  onChange={(e) => updateCase(i, { input: e.target.value })}
+                  placeholder="stdin"
+                  rows={1}
+                  className={`${inputCls} flex-1 font-mono text-xs`}
+                />
+                <textarea
+                  value={tc.expectedOutput}
+                  onChange={(e) => updateCase(i, { expectedOutput: e.target.value })}
+                  placeholder={t("qEditor.expectedOutput")}
+                  rows={1}
+                  className={`${inputCls} flex-1 font-mono text-xs`}
+                />
+                <button
+                  type="button"
+                  onClick={() => removeCase(i)}
+                  className="mt-2 text-xs text-red-500"
+                  aria-label={t("qEditor.removeTestCase")}
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={tc.call ?? ""}
+                  onChange={(e) => updateCase(i, { call: e.target.value })}
+                  placeholder={t("qEditor.callPlaceholder")}
+                  className={`${inputCls} min-w-0 flex-1 font-mono text-xs`}
+                />
+                <label className="flex items-center gap-1.5 text-xs text-ink-subtle">
+                  <input type="checkbox" checked={tc.hidden ?? false} onChange={(e) => updateCase(i, { hidden: e.target.checked })} />
+                  {t("qEditor.hiddenTest")}
+                </label>
+              </div>
             </div>
           ))}
         </div>
@@ -434,12 +470,136 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
           </button>
         )}
       </div>
+      <label className="flex items-start gap-2 text-sm text-ink-soft">
+        <input type="checkbox" checked={autoGrade} onChange={(e) => setAutoGrade(e.target.checked)} className="mt-1" />
+        <span>
+          {t("qEditor.autoGrade")}
+          <span className={`block ${hintCls}`}>{t("qEditor.autoGradeHint")}</span>
+        </span>
+      </label>
       {error && <p className="text-sm text-danger">{error}</p>}
       <SaveButton pending={pending} saved={saved} />
     </form>
   );
 }
 
+/** Code with gaps: the code with [___] in each gap, then the accepted fillings per gap. */
+function FillBlanksEditor({ question }: { question: QuestionForEdit }) {
+  const t = useT();
+  const stored = question.correctAnswer as { code?: string; blanks?: { answers: string[] }[] };
+  const [prompt, setPrompt] = useState(question.prompt);
+  const [points, setPoints] = useState(question.points);
+  const [explanation, setExplanation] = useState(question.explanation);
+  const [code, setCode] = useState(stored?.code ?? "");
+  const [answers, setAnswers] = useState<string[]>((stored?.blanks ?? []).map((b) => b.answers.join(" | ")));
+  const { pending, saved, error, save } = useSave(question.id);
+  const gaps = code.split("[___]").length - 1;
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const blanks = Array.from({ length: gaps }, (_, i) => ({
+          answers: (answers[i] ?? "").split("|").map((a) => a.trim()).filter(Boolean),
+        }));
+        save({ prompt, points, explanation, options: [], correctAnswer: { code, blanks } });
+      }}
+      className="space-y-3"
+    >
+      <MetaFields
+        prompt={prompt}
+        setPrompt={setPrompt}
+        points={points}
+        setPoints={setPoints}
+        explanation={explanation}
+        setExplanation={setExplanation}
+      />
+      <div>
+        <label className={labelCls}>{t("qEditor.blankCode")}</label>
+        <textarea
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          rows={Math.min(12, Math.max(3, code.split("\n").length))}
+          className={`${inputCls} font-mono text-xs`}
+          spellCheck={false}
+        />
+        <p className={hintCls}>{t("qEditor.blankCodeHint")}</p>
+      </div>
+      {gaps > 0 && (
+        <div className="space-y-1.5">
+          <label className={labelCls}>{t("qEditor.blankAnswers")}</label>
+          {Array.from({ length: gaps }, (_, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <span className="w-6 shrink-0 text-xs text-ink-faint">[{i + 1}]</span>
+              <input
+                value={answers[i] ?? ""}
+                onChange={(e) => setAnswers((prev) => Array.from({ length: gaps }, (_, j) => (j === i ? e.target.value : prev[j] ?? "")))}
+                className={`${inputCls} flex-1 font-mono`}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      {error && <p className="text-sm text-danger">{error}</p>}
+      <SaveButton pending={pending} saved={saved} />
+    </form>
+  );
+}
+
+/** Lines to put in order: the right program, then any extra lines that belong nowhere. */
+function OrderLinesEditor({ question }: { question: QuestionForEdit }) {
+  const t = useT();
+  const stored = question.correctAnswer as { lines?: string[]; distractors?: string[] };
+  const [prompt, setPrompt] = useState(question.prompt);
+  const [points, setPoints] = useState(question.points);
+  const [explanation, setExplanation] = useState(question.explanation);
+  const [lines, setLines] = useState((stored?.lines ?? []).join("\n"));
+  const [distractors, setDistractors] = useState((stored?.distractors ?? []).join("\n"));
+  const { pending, saved, error, save } = useSave(question.id);
+  const split = (text: string) => text.split("\n").map((l) => l.trimEnd()).filter((l) => l.trim() !== "");
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        save({ prompt, points, explanation, options: [], correctAnswer: { lines: split(lines), distractors: split(distractors) } });
+      }}
+      className="space-y-3"
+    >
+      <MetaFields
+        prompt={prompt}
+        setPrompt={setPrompt}
+        points={points}
+        setPoints={setPoints}
+        explanation={explanation}
+        setExplanation={setExplanation}
+      />
+      <div>
+        <label className={labelCls}>{t("qEditor.orderLines")}</label>
+        <textarea
+          value={lines}
+          onChange={(e) => setLines(e.target.value)}
+          rows={Math.min(15, Math.max(3, lines.split("\n").length))}
+          className={`${inputCls} font-mono text-xs`}
+          spellCheck={false}
+        />
+        <p className={hintCls}>{t("qEditor.orderLinesHint")}</p>
+      </div>
+      <div>
+        <label className={labelCls}>{t("qEditor.distractors")}</label>
+        <textarea
+          value={distractors}
+          onChange={(e) => setDistractors(e.target.value)}
+          rows={2}
+          className={`${inputCls} font-mono text-xs`}
+          spellCheck={false}
+        />
+      </div>
+      {error && <p className="text-sm text-danger">{error}</p>}
+      <SaveButton pending={pending} saved={saved} />
+    </form>
+  );
+}
 
 type Step = { prompt: string; answer: string };
 
@@ -704,6 +864,10 @@ export function QuestionEditor({ question }: { question: QuestionForEdit }) {
       return <FindMistakeEditor question={question} />;
     case "WORKED":
       return <WorkedEditor question={question} />;
+    case "FILL_BLANKS":
+      return <FillBlanksEditor question={question} />;
+    case "ORDER_LINES":
+      return <OrderLinesEditor question={question} />;
     case "PROJECT_STEP":
       // A step belongs to its project and is written with it, not one by one here.
       return <ProjectStepNotice />;

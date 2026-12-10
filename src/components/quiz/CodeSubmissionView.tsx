@@ -51,6 +51,7 @@ export async function CodeSubmissionView({
                 {r.passed ? "✓" : "✗"}
               </span>
               <div className="min-w-0 flex-1 space-y-0.5 font-mono">
+                {testCases[i].call && <p className="truncate text-ink-subtle">{t("code.callLabel", { value: testCases[i].call! })}</p>}
                 {testCases[i].input && (
                   <p className="truncate text-ink-subtle">{t("code.inputLabel", { value: testCases[i].input })}</p>
                 )}

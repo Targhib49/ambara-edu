@@ -104,8 +104,51 @@ half; with `"correction": ""`, finding the line is the whole task.
 ```json
 { "testCases": [{ "input": "3\n4", "expectedOutput": "7" }] }
 ```
-Up to 20 cases; `input` is stdin, `expectedOutput` is compared with stdout.
-Always goes to the tutor's review queue as well.
+Up to 20 cases; `input` is stdin, `expectedOutput` is compared with stdout
+(trailing spaces and trailing newlines don't count). Goes to the tutor's
+review queue as well, unless `autoGrade` is set. Optional fields:
+
+```json
+{
+  "starterCode": "def terbesar(angka):\n    # tulis di sini\n",
+  "autoGrade": true,
+  "testCases": [
+    { "input": "", "call": "print(terbesar([3, 9, 2]))", "expectedOutput": "9" },
+    { "input": "", "call": "print(terbesar([-5, -1]))", "expectedOutput": "-1", "hidden": true }
+  ]
+}
+```
+- `starterCode` — what the editor opens with: broken code to fix ("Perbaiki
+  kode"), or a function header to complete (LeetCode style).
+- `call` — run after the student's code, and its output is what is
+  compared, so the student writes only the function.
+- `hidden` — run with the others but shown only as passed/failed until the
+  quiz is submitted. Every case is still sent to the browser (all code runs
+  there), so this keeps the answer out of view, not out of reach.
+- `autoGrade` — points = share of cases passed, AUTO_GRADED, no review queue.
+  Use it for practice-heavy courses; the tutor can still adjust.
+
+### FILL_BLANKS — fill in the code
+```json
+{ "code": "for i in range([___]):\n    print([___])", "blanks": [{ "answers": ["5", "0, 5"] }, { "answers": ["i"] }] }
+```
+`code` marks each gap with `[___]`; there must be exactly one entry in
+`blanks` per gap (1–10). Each gap is worth the same share of the points.
+A filling matches an accepted answer as code: spacing next to symbols is
+ignored (`x+1` = `x + 1`, `print (x)` = `print(x)`), spacing between words
+counts (`x in y`), text inside quotes counts exactly, `'a'` = `"a"`, and
+letter case counts. List every other filling that is also right.
+
+### ORDER_LINES — put the lines in order
+```json
+{ "lines": ["total = 0", "for i in range(3):", "    total += i", "print(total)"], "distractors": ["total = i"] }
+```
+`lines` is the right program top to bottom (2–15 lines), each with its own
+indentation; the student only orders them. `distractors` (0–5) are extra
+lines that belong nowhere and must be left out. The student sees all of them
+shuffled (fixed per question, never already in order). All or nothing.
+Identical lines are interchangeable. Pick a task with one right order:
+two independent assignments that could swap make a correct program "wrong".
 
 ## How written answers are matched
 
@@ -160,7 +203,7 @@ styles ignore them. Write 2–4 per question, each a step towards the answer
 (the first a nudge, the last nearly the method), never the answer itself.
 Hints render with `$…$` maths like prompts, but the Intermediate Math
 scripts keep to Unicode maths. A WARMUP skips anything not instantly
-checkable (WORKED, CODE without tests, PROJECT_STEP).
+checkable (WORKED, CODE without tests, PROJECT_STEP). FILL_BLANKS and ORDER_LINES are checked instantly, so they work in every style.
 Practice styles ignore `points` in the student's view, but it still has to
 be positive. A `REVIEW` quiz draws from published quizzes in **earlier
 chapters of the same course**, so published questions there feed it.

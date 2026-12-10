@@ -4,6 +4,7 @@
  * lesson blocks, running every program with Python 3.12 (the version Pyodide
  * 0.26 ships) so nothing on the page is typed by hand:
  *   - `example`  → a code block plus its real output
+ *   - `crash`    → a program that stops with an error: its output so far, then the error
  *   - `mistake`  → the broken code, its real error (or wrong output), the fix
  *   - `trace`    → a code_tracer visualization recorded by trace.py; the
  *                  predict answer is whichever option equals the real output
@@ -31,6 +32,8 @@ export type GuidedStepSource = {
 export type BlockSource =
   | { kind: "md"; text: string }
   | { kind: "example"; code: string; stdin?: string; lead?: string }
+  /** A program that stops with an error: what it printed first, then the error. */
+  | { kind: "crash"; code: string; stdin?: string; lead?: string }
   | { kind: "mistake"; title: string; code: string; explain: string; fix: string; stdin?: string }
   | { kind: "trace"; title: string; code: string; stdin?: string; notes?: Record<number, string>; predict?: PredictSource }
   | { kind: "guided"; title: string; intro: string; starterCode: string; steps: GuidedStepSource[] }

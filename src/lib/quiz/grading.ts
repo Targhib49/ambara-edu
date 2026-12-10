@@ -67,13 +67,42 @@ export function gradeQuestion(
       const correctAnswer = parseCorrectAnswer(type, question.correctAnswer);
       const parsed = tryParseResponse(type, response);
       const cases = correctAnswer.testCases;
+      // An auto-graded question decides on its tests alone, so a blank one is
+      // simply wrong rather than something for the tutor to look at.
+      const auto = correctAnswer.autoGrade && cases.length > 0;
       if (!parsed || cases.length === 0) {
-        return { status: "PENDING_REVIEW", correct: null, earnedPoints: 0 };
+        return auto
+          ? { status: "AUTO_GRADED", correct: false, earnedPoints: 0 }
+          : { status: "PENDING_REVIEW", correct: null, earnedPoints: 0 };
       }
       // Ignore any results beyond the question's own case count.
       const passed = parsed.testResults.slice(0, cases.length).filter((r) => r.passed).length;
       const earnedPoints = Math.round(points * (passed / cases.length) * 100) / 100;
+      if (auto) return { status: "AUTO_GRADED", correct: passed === cases.length, earnedPoints };
       return { status: "PENDING_REVIEW", correct: null, earnedPoints };
+    }
+
+    case "FILL_BLANKS": {
+      // Every gap carries the same weight, so half the gaps right is half the points.
+      const correctAnswer = parseCorrectAnswer(type, question.correctAnswer);
+      const parsed = tryParseResponse(type, response);
+      const given = parsed?.blanks ?? [];
+      const right = correctAnswer.blanks.filter((blank, i) => blank.answers.some((a) => sameCode(a, given[i] ?? ""))).length;
+      return {
+        status: "AUTO_GRADED",
+        correct: right === correctAnswer.blanks.length,
+        earnedPoints: round2((points * right) / correctAnswer.blanks.length),
+      };
+    }
+
+    case "ORDER_LINES": {
+      // All or nothing: a program with two lines swapped is a different program.
+      const correctAnswer = parseCorrectAnswer(type, question.correctAnswer);
+      const parsed = tryParseResponse(type, response);
+      const given = parsed?.lines ?? [];
+      const correct =
+        given.length === correctAnswer.lines.length && correctAnswer.lines.every((line, i) => line.trimEnd() === (given[i] ?? "").trimEnd());
+      return { status: "AUTO_GRADED", correct, earnedPoints: correct ? points : 0 };
     }
 
     case "MULTIPLE_CHOICE": {
@@ -229,6 +258,30 @@ export function gradeForQuiz(
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Whether a gap's filling is the same code as an accepted one. Spacing next
+ * to symbols doesn't change Python's meaning (`x+1` is `x + 1`, `print (x)` is
+ * `print(x)`), so it is ignored; spacing between words (`x in y`), everything
+ * inside a string literal, and letter case all count; 'a' and "a" are the same.
+ */
+export function sameCode(expected: string, given: string): boolean {
+  const right = normalizeCode(given);
+  return right !== "" && normalizeCode(expected) === right;
+}
+
+function normalizeCode(code: string): string {
+  // Split off string literals so the spacing inside them is kept as written.
+  return code
+    .trim()
+    .split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/)
+    .map((part, i) => {
+      // 'teks' and "teks" are the same string in Python.
+      if (i % 2 === 1) return part.startsWith("'") && !part.includes('"') ? `"${part.slice(1, -1)}"` : part;
+      return part.replace(/\s+/g, " ").replace(/\s*([^\w\s])\s*/g, "$1");
+    })
+    .join("");
+}
 
 /** Aggregates per-question grades into the Submission-level fields. */
 export function aggregateSubmission(grades: QuestionGrade[]): {

@@ -1,4 +1,4 @@
-import { parseCorrectAnswer } from "@/lib/quiz/schema";
+import { BLANK_MARK, parseCorrectAnswer } from "@/lib/quiz/schema";
 import type { QuestionForForm } from "@/components/quiz/QuestionAnswerInput";
 import type { QuestionType } from "@/generated/prisma/enums";
 
@@ -12,7 +12,11 @@ export type QuestionStructure =
   | { kind: "parts"; parts: { prompt: string; marks: number }[] }
   | { kind: "lines"; lines: string[]; wantsCorrection: boolean }
   /** A competition problem: whether it wants a stated answer as well as the working. */
-  | { kind: "worked"; wantsFinalAnswer: boolean };
+  | { kind: "worked"; wantsFinalAnswer: boolean }
+  /** Code with gaps: the code around the gaps, so there is one more piece than gaps. */
+  | { kind: "blanks"; pieces: string[] }
+  /** Lines to put in order, shuffled, with any extra lines mixed in. */
+  | { kind: "order"; pool: string[] };
 
 type QuestionRow = {
   id: string;
@@ -35,6 +39,12 @@ export function questionStructure(question: QuestionRow): QuestionStructure | un
         };
       case "WORKED":
         return { kind: "worked", wantsFinalAnswer: parseCorrectAnswer("WORKED", question.correctAnswer).finalAnswer.trim() !== "" };
+      case "FILL_BLANKS":
+        return { kind: "blanks", pieces: parseCorrectAnswer("FILL_BLANKS", question.correctAnswer).code.split(BLANK_MARK) };
+      case "ORDER_LINES": {
+        const answer = parseCorrectAnswer("ORDER_LINES", question.correctAnswer);
+        return { kind: "order", pool: shuffleLines([...answer.lines, ...answer.distractors], answer.lines, question.id) };
+      }
       case "FIND_MISTAKE": {
         const answer = parseCorrectAnswer("FIND_MISTAKE", question.correctAnswer);
         return { kind: "lines", lines: answer.lines, wantsCorrection: answer.correction.trim() !== "" };
@@ -49,6 +59,27 @@ export function questionStructure(question: QuestionRow): QuestionStructure | un
   }
 }
 
+/**
+ * The lines in an order fixed by the question id, so a reload shows the same
+ * puzzle, and never already solved: if the shuffle happens to put the program
+ * in order, it is turned by one.
+ */
+function shuffleLines(all: string[], answer: string[], seed: string): string[] {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const next = () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+  const out = [...all];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  const solved = answer.every((line, i) => out[i] === line);
+  return solved ? [...out.slice(1), out[0]] : out;
+}
+
 /** One question as the answering forms need it — never carrying its answer. */
 export function toQuestionForForm(question: QuestionRow): QuestionForForm {
   return {
@@ -57,8 +88,19 @@ export function toQuestionForForm(question: QuestionRow): QuestionForForm {
     prompt: question.prompt,
     points: question.points,
     options: question.options,
-    // Test cases are deliberately visible to the student; only CODE has any.
-    testCases: question.type === "CODE" ? parseCorrectAnswer("CODE", question.correctAnswer).testCases : [],
+    // Test cases are deliberately sent to the student; only CODE has any. A
+    // hidden one is run with the rest but its input and output aren't shown.
+    ...codeParts(question),
     structure: questionStructure(question),
   };
+}
+
+function codeParts(question: QuestionRow): { testCases: QuestionForForm["testCases"]; starterCode?: string } {
+  if (question.type !== "CODE") return { testCases: [] };
+  try {
+    const answer = parseCorrectAnswer("CODE", question.correctAnswer);
+    return { testCases: answer.testCases, ...(answer.starterCode ? { starterCode: answer.starterCode } : {}) };
+  } catch {
+    return { testCases: [] };
+  }
 }

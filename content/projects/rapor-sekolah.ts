@@ -1,6 +1,7 @@
 /**
- * Basic Python › Modul 3: Proyek Akhir — Sistem Rapor Sekolah, as a guided
- * project. Same theme, students, subjects, weights (30/30/40), KKM 75 and
+ * Basic Python › Bab 11: Proyek Akhir — Sistem Rapor Sekolah, as a guided
+ * project (it was Modul 3 until the Dec 2026 revamp; its steps now link to the
+ * three Bab 11 lessons in scripts/content/python-bab11.ts). Same theme, students, subjects, weights (30/30/40), KKM 75 and
  * report layout as the six Tahap lessons; the program is split into modules
  * the way the old final program was split into BAGIAN 1–5.
  *
@@ -669,12 +670,16 @@ const TAHAP4 = "Tahap 4: Peringkat Kelas";
 const TAHAP5 = "Tahap 5: Mencetak Rapor";
 const TAHAP6 = "Tahap 6: Statistik & Program Lengkap";
 
-const LESSON1 = "Tahap 1: Merancang Struktur Data Rapor";
-const LESSON2 = "Tahap 2: Rata-Rata & Nilai Huruf";
-const LESSON3 = "Tahap 3: Nilai Berbobot (Tugas, UTS, UAS)";
-const LESSON4 = "Tahap 4: Peringkat Kelas";
-const LESSON5 = "Tahap 5: Mencetak Rapor";
-const LESSON6 = "Tahap 6: Statistik Kelas & Program Lengkap";
+// The Bab 11 lesson that teaches what each stage needs (python-bab11.ts BAB11_LESSONS).
+const NESTED = "1. Dictionary Bersarang";
+const TABLES = "2. Tabel Rapi dan Program dari Beberapa File";
+const RANKING = "3. Mengurutkan Sendiri: Peringkat Kelas";
+const LESSON1 = NESTED;
+const LESSON2 = TABLES;
+const LESSON3 = NESTED;
+const LESSON4 = RANKING;
+const LESSON5 = TABLES;
+const LESSON6 = NESTED;
 
 /** A function check on nilai_huruf, like the old lesson's boundary checks. */
 const huruf = (angka: string, expected: string) =>
@@ -685,16 +690,11 @@ print(nilai_huruf(${angka}))
 
 const project = {
   course: "Basic Python",
-  chapter: "Modul 3: Proyek Akhir — Sistem Rapor Sekolah",
+  chapter: "Bab 11: Proyek Akhir",
   title: "Proyek Akhir: Sistem Rapor Sekolah",
-  replaces: [
-    "Tahap 1: Merancang Struktur Data Rapor — Latihan Kode",
-    "Tahap 2: Rata-Rata & Nilai Huruf — Latihan Kode",
-    "Tahap 3: Nilai Berbobot (Tugas, UTS, UAS) — Latihan Kode",
-    "Tahap 4: Peringkat Kelas — Latihan Kode",
-    "Tahap 5: Mencetak Rapor — Latihan Kode",
-    "Tahap 6: Statistik Kelas & Program Lengkap — Latihan Kode",
-  ],
+  // It replaced Modul 3's six "Tahap N: … — Latihan Kode" quizzes, archived on
+  // prod when it was first published (Sept 2026); nothing left to archive.
+  replaces: [],
   files: { "main.py": MAIN_START, "data.py": DATA_PY },
   steps: [
     // ================================================================ Tahap 1

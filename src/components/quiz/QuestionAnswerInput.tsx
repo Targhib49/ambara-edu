@@ -1,6 +1,8 @@
 "use client";
 
 import { CodeAnswer } from "@/components/quiz/CodeAnswer";
+import { FillBlanksAnswer } from "@/components/quiz/FillBlanksAnswer";
+import { OrderLinesAnswer } from "@/components/quiz/OrderLinesAnswer";
 import { MathText } from "@/components/quiz/MathText";
 import { WorkedAnswer } from "@/components/quiz/WorkedAnswer";
 import type { TestCase } from "@/lib/quiz/schema";
@@ -16,6 +18,8 @@ export type QuestionForForm = {
   points: number;
   options: string[];
   testCases: TestCase[]; // CODE questions only, [] otherwise
+  /** CODE only: what the editor starts with (code to fix or complete). */
+  starterCode?: string;
   /**
    * Display order for choice options, as indexes into `options`. The student
    * sees fresh A–D labels in this order, but the answer still records the
@@ -156,7 +160,7 @@ export function QuestionAnswerInput({
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface-sunken text-xs font-medium text-ink-muted">
               {i + 1}
             </span>
-            <span className="min-w-0 flex-1 text-sm text-ink-soft">{stepPrompt}</span>
+            <span className="min-w-0 flex-1 text-sm text-ink-soft"><MathText text={stepPrompt} /></span>
             <input
               value={given[i] ?? ""}
               onChange={(e) =>
@@ -179,7 +183,7 @@ export function QuestionAnswerInput({
         {parts.map((part, i) => (
           <li key={i} className="flex flex-wrap items-center gap-3">
             <span className="shrink-0 text-sm font-medium text-ink-subtle">({PART_LETTERS[i] ?? i + 1})</span>
-            <span className="min-w-0 flex-1 text-sm text-ink-soft">{part.prompt}</span>
+            <span className="min-w-0 flex-1 text-sm text-ink-soft"><MathText text={part.prompt} /></span>
             <span className="shrink-0 text-xs text-ink-faint">{t("answer.marks", { n: part.marks })}</span>
             <input
               value={given[i] ?? ""}
@@ -252,12 +256,23 @@ export function QuestionAnswerInput({
     );
   }
 
+  if (question.type === "FILL_BLANKS" && question.structure?.kind === "blanks") {
+    const given = (response as { blanks?: string[] } | undefined)?.blanks ?? [];
+    return <FillBlanksAnswer pieces={question.structure.pieces} given={given} onChange={(blanks) => onChange({ blanks })} />;
+  }
+
+  if (question.type === "ORDER_LINES" && question.structure?.kind === "order") {
+    const given = (response as { lines?: string[] } | undefined)?.lines ?? [];
+    return <OrderLinesAnswer pool={question.structure.pool} given={given} onChange={(lines) => onChange({ lines })} />;
+  }
+
   // CODE
   const initialCode = (response as { code?: string } | undefined)?.code;
   return (
     <CodeAnswer
       testCases={question.testCases}
       initialCode={initialCode}
+      starterCode={question.starterCode}
       onCodeChange={(code) => onChange({ code })}
     />
   );

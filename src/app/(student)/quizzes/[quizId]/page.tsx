@@ -18,6 +18,7 @@ import { seededPermutation } from "@/lib/quiz/shuffle";
 import { submissionAnswersSchema } from "@/lib/quiz/schema";
 import { CodeSubmissionView } from "@/components/quiz/CodeSubmissionView";
 import { WorkedResult } from "@/components/quiz/WorkedResult";
+import { CodeReadingResult } from "@/components/quiz/CodeReadingResult";
 import { ScoreHistory } from "@/components/quiz/ScoreHistory";
 import { ScoreRing } from "@/components/quiz/ScoreRing";
 import { ExamForm } from "./ExamForm";
@@ -370,6 +371,8 @@ async function QuizResults({
           <WorkedResult correctAnswer={q.correctAnswer} response={answer?.response} reviewed={submission.status === "REVIEWED"} />
         ) : q.type === "CODE" ? (
           <CodeSubmissionView correctAnswer={q.correctAnswer} response={answer?.response} />
+        ) : q.type === "FILL_BLANKS" || q.type === "ORDER_LINES" ? (
+          <CodeReadingResult type={q.type} correctAnswer={q.correctAnswer} response={answer?.response} />
         ) : (
           <p className="text-sm text-ink-soft">
             {t("quizPage.yourAnswer", {

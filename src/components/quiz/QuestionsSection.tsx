@@ -26,6 +26,8 @@ const TYPE_KEYS: Record<QuestionType, MessageKey> = {
   FIND_MISTAKE: "questionType.FIND_MISTAKE",
   PROJECT_STEP: "questionType.PROJECT_STEP",
   WORKED: "questionType.WORKED",
+  FILL_BLANKS: "questionType.FILL_BLANKS",
+  ORDER_LINES: "questionType.ORDER_LINES",
 };
 
 /**

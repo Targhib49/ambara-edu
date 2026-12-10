@@ -61,6 +61,14 @@ export function formatCorrectAnswer(type: QuestionType, correctAnswer: unknown, 
       const a = parseCorrectAnswer(type, correctAnswer);
       return a.finalAnswer.trim() || "—";
     }
+    case "FILL_BLANKS": {
+      const a = parseCorrectAnswer(type, correctAnswer);
+      return a.blanks.map((blank, i) => `[${i + 1}] ${blank.answers.join(" / ")}`).join(" · ");
+    }
+    case "ORDER_LINES": {
+      const a = parseCorrectAnswer(type, correctAnswer);
+      return a.lines.map((line) => line.trim()).join(" ⏎ ");
+    }
     case "FIND_MISTAKE": {
       const a = parseCorrectAnswer(type, correctAnswer);
       const line = `#${a.wrongIndex + 1}`;
@@ -68,9 +76,9 @@ export function formatCorrectAnswer(type: QuestionType, correctAnswer: unknown, 
     }
     case "CODE": {
       const a = parseCorrectAnswer(type, correctAnswer);
-      return a.testCases.length > 0
-        ? `${a.testCases.length} test case${a.testCases.length === 1 ? "" : "s"} + manual review`
-        : "(reviewed manually)";
+      if (a.testCases.length === 0) return "(reviewed manually)";
+      const cases = `${a.testCases.length} test case${a.testCases.length === 1 ? "" : "s"}`;
+      return a.autoGrade ? `${cases}, auto-graded` : `${cases} + manual review`;
     }
     case "PROJECT_STEP": {
       // Where the step sits; its checks are the project's business.
@@ -119,6 +127,15 @@ export function formatResponse(
       const working = r?.working.trim();
       if (!answer && !working) return noAnswer;
       return answer || working!.slice(0, 80);
+    }
+    case "FILL_BLANKS": {
+      const r = safeParse(type, response);
+      if (!r || r.blanks.every((blank) => blank.trim() === "")) return noAnswer;
+      return r.blanks.map((blank, i) => `[${i + 1}] ${blank.trim() || "—"}`).join(" · ");
+    }
+    case "ORDER_LINES": {
+      const r = safeParse(type, response);
+      return r && r.lines.length > 0 ? r.lines.map((line) => line.trim()).join(" ⏎ ") : noAnswer;
     }
     case "FIND_MISTAKE": {
       const r = safeParse(type, response);

@@ -397,6 +397,16 @@ function defaultQuestionData(
     options: [],
     correctAnswer: { finalAnswer: "", answerMarks: 1, rubric: [{ point: "", marks: 1 }], solution: "" },
   },
+  FILL_BLANKS: {
+      prompt,
+      options: [],
+      correctAnswer: { code: "for i in range([___]):\n    print(i)", blanks: [{ answers: ["5"] }] },
+    },
+    ORDER_LINES: {
+      prompt,
+      options: [],
+      correctAnswer: { lines: ["total = 0", "for i in range(3):", "    total += i", "print(total)"], distractors: [] },
+    },
   PROJECT_STEP: {
       prompt,
       options: [],
