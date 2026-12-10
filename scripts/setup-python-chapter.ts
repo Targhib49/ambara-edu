@@ -14,8 +14,8 @@
  * Runs against whatever `.env` points at — the local stack. For the live site
  * (only with Targhib's OK): npm run prod -- npx tsx scripts/setup-python-chapter.ts 1 plan
  *
- * A "Bab N: …" chapter goes after the course's Bab chapters numbered below N
- * and before everything else (the older chapters move down one). `--replace`
+ * A "Bab N: …" chapter goes right after the course's last Bab chapter numbered
+ * below N (first if there is none); the chapters from there move down one. `--replace`
  * refuses once any student has a submission, timed attempt, practice
  * progress, guided-exercise progress or lesson progress in the chapter.
  */
@@ -120,7 +120,10 @@ async function main() {
 
     const n = babNo(content.chapterTitle);
     const chapters = course?.chapters ?? [];
-    const insertAt = existing ? existing.order : chapters.filter((c) => babNo(c.title) < n).length;
+    // Right after the last lower-numbered Bab (wherever it sits — on prod the
+    // live Bab 5–6 come after the old Modul chapters), or first if there is none.
+    const lower = chapters.filter((c) => babNo(c.title) < n);
+    const insertAt = existing ? existing.order : lower.length ? Math.max(...lower.map((c) => c.order)) + 1 : 0;
     console.log(`\nCourse: ${course ? `"${course.title}" (${course.status})` : `"${COURSE_TITLE}" — will be created as DRAFT`}`);
     for (const c of chapters) console.log(`  [${c.order}] ${c.title}`);
     const replace = process.argv.includes("--replace");

@@ -8,8 +8,9 @@
  *   options: --course "<title>" (default "Basic Python")
  *
  * Kept: every "Bab N: …" chapter and "Ujian Akhir Basic Python". Every other
- * chapter: its lessons become DRAFT, its quizzes are archived and the chapter
- * is titled "[Arsip] …". A chapter with nothing published is hidden from
+ * chapter: its lessons become DRAFT, its quizzes are archived, the chapter
+ * is titled "[Arsip] …" and moved after the kept chapters (kept ones keep
+ * their relative order). A chapter with nothing published is hidden from
  * students. Archiving = DRAFT + "[Arsip] " title (a lesson quiz is also
  * detached from its lesson), as in archive-math-old.ts. Nothing is deleted, so
  * submissions, scores and progress survive.
@@ -92,7 +93,11 @@ const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.
       console.log(`  quiz   ${q.status.padEnd(9)} ${q.lessonId ? "(lesson) " : "(chapter)"} ${q.title} · ${q._count.submissions} submissions (kept) → archive`);
     }
   }
-  console.log(`\n${archiveQuiz.length} quizzes to archive (${submissions} submissions kept) · ${draftLesson.length} lessons to DRAFT · ${renameChapter.length} chapters renamed`);
+  // Kept chapters first, archived ones after, each group in its current order.
+  const ordered = [...course.chapters.filter((c) => keep(c.title)), ...course.chapters.filter((c) => !keep(c.title))];
+  const reorder = ordered.map((c, n) => ({ id: c.id, title: c.title, from: c.order, order: n })).filter((c) => c.from !== c.order);
+  for (const c of reorder) console.log(`  order ${c.title}: [${c.from}] → [${c.order}]`);
+  console.log(`\n${archiveQuiz.length} quizzes to archive (${submissions} submissions kept) · ${draftLesson.length} lessons to DRAFT · ${renameChapter.length} chapters renamed · ${reorder.length} chapters reordered`);
 
   if (blockers.length) {
     console.error(`\n✗ not ready to archive:\n- ${blockers.join("\n- ")}`);
@@ -103,7 +108,7 @@ const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.
     console.log("plan only — nothing changed.");
     return;
   }
-  if (!archiveQuiz.length && !draftLesson.length && !renameChapter.length) {
+  if (!archiveQuiz.length && !draftLesson.length && !renameChapter.length && !reorder.length) {
     console.log("✓ nothing left to archive");
     return;
   }
@@ -111,7 +116,7 @@ const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.
   const dir = path.resolve("backups");
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `archive-python-old-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-  fs.writeFileSync(file, JSON.stringify({ course, archiveQuiz, draftLesson, renameChapter }, null, 1));
+  fs.writeFileSync(file, JSON.stringify({ course, archiveQuiz, draftLesson, renameChapter, reorder }, null, 1));
   console.log(`backup → ${file}`);
 
   await db.$transaction(
@@ -123,6 +128,7 @@ const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.
         });
       for (const l of draftLesson) await tx.lesson.update({ where: { id: l.id }, data: { status: "DRAFT" } });
       for (const c of renameChapter) await tx.chapter.update({ where: { id: c.id }, data: { title: c.title } });
+      for (const c of reorder) await tx.chapter.update({ where: { id: c.id }, data: { order: c.order } });
     },
     { timeout: 60_000 }
   );
