@@ -238,7 +238,7 @@ export default async function StudentQuizPage({
       drill={quiz.style === "DRILL" ? { seconds: quiz.drillSeconds ?? DRILL_DEFAULTS.drillSeconds, target: quiz.drillTarget ?? DRILL_DEFAULTS.drillTarget } : null}
       practiceDone={isPractice && practice?.completedAt != null}
       lastScore={lastScore}
-      scoring={quiz.wrongPenalty ? { right: Math.max(...quiz.questions.map((q) => q.points)), wrong: quiz.wrongPenalty } : null}
+      scoring={penaltyScoring(quiz)}
     />
   );
 
@@ -279,6 +279,17 @@ export default async function StudentQuizPage({
 
   // 5. Not started yet: the start page.
   return startPage;
+}
+
+/**
+ * What a minus-scored test's start page says: a right multiple-choice answer's
+ * points and what a wrong one costs, and whether other kinds of question are
+ * in the test (they are never minus-scored).
+ */
+function penaltyScoring(quiz: { wrongPenalty: number | null; questions: { type: string; points: number }[] }) {
+  const mc = quiz.questions.filter((q) => q.type === "MULTIPLE_CHOICE");
+  if (!quiz.wrongPenalty || mc.length === 0) return null;
+  return { right: Math.max(...mc.map((q) => q.points)), wrong: quiz.wrongPenalty, mcOnly: mc.length < quiz.questions.length };
 }
 
 async function QuizResults({
@@ -334,8 +345,8 @@ async function QuizResults({
   const correct = rows.filter((r) => r.grade.status === "AUTO_GRADED" && r.grade.correct);
 
   // In a minus-scored test a wrong answer costs points, so a blank one (0) is told apart from it.
-  const isBlank = (grade: (typeof rows)[number]["grade"]) =>
-    !!quiz.wrongPenalty && grade.status === "AUTO_GRADED" && !grade.correct && grade.earnedPoints === 0;
+  const isBlank = (q: { type: string }, grade: (typeof rows)[number]["grade"]) =>
+    !!quiz.wrongPenalty && q.type === "MULTIPLE_CHOICE" && grade.status === "AUTO_GRADED" && !grade.correct && grade.earnedPoints === 0;
   const signed = (n: number) => String(n).replace("-", "−");
 
   const renderRow = ({ q, i, answer, grade }: (typeof rows)[number]) => (
@@ -349,7 +360,7 @@ async function QuizResults({
                 : "bg-warning-soft text-warning-ink"
               : grade.correct
                 ? "bg-[#e2f5e9] text-[#157a3c]"
-                : isBlank(grade)
+                : isBlank(q, grade)
                   ? "bg-surface-sunken text-ink-subtle"
                   : grade.earnedPoints > 0
                   ? "bg-warning-soft text-warning-ink"
@@ -357,7 +368,7 @@ async function QuizResults({
           }`}
           aria-hidden
         >
-          {grade.status === "AUTO_GRADED" ? (grade.correct ? "✓" : isBlank(grade) ? "–" : grade.earnedPoints > 0 ? "½" : "✕") : "…"}
+          {grade.status === "AUTO_GRADED" ? (grade.correct ? "✓" : isBlank(q, grade) ? "–" : grade.earnedPoints > 0 ? "½" : "✕") : "…"}
         </span>
         <div className="min-w-0 flex-1 space-y-1">
           <p className="text-xs font-semibold text-ink-subtle">{t("exam.question", { n: i + 1 })}</p>
@@ -388,7 +399,7 @@ async function QuizResults({
                 ? t("quiz.partial", { earned: grade.earnedPoints, total: q.points })
                 : grade.earnedPoints < 0
                   ? t("quiz.incorrectPenalty", { points: signed(grade.earnedPoints) })
-                  : isBlank(grade)
+                  : isBlank(q, grade)
                     ? t("quiz.blankNoPenalty")
                     : t("quiz.incorrect")
             : submission.status === "REVIEWED"

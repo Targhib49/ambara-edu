@@ -1815,6 +1815,11 @@ export const MESSAGES = {
     ID: "Benar +{right}, salah −{wrong}, kosong 0. Nilai bisa di bawah nol, jadi kalau ragu lebih baik dikosongkan.",
     EN: "Right +{right}, wrong −{wrong}, blank 0. The total can go below zero, so when unsure, leave it blank.",
   },
+  "start.scoringValueMc": { ID: "PG +{right}/−{wrong}/0", EN: "MC +{right}/−{wrong}/0" },
+  "start.rule.penaltyMc": {
+    ID: "Pilihan ganda: benar +{right}, salah −{wrong}, kosong 0, jadi kalau ragu lebih baik dikosongkan. Soal isian dan uraian tidak dikurangi kalau salah.",
+    EN: "Multiple choice: right +{right}, wrong −{wrong}, blank 0, so when unsure, leave it blank. Short-answer and written questions lose nothing when wrong.",
+  },
   "start.lastAttempt": { ID: "Percobaan terakhir · {when}", EN: "Last attempt · {when}" },
   "start.practiceDone": { ID: "Sudah pernah diselesaikan", EN: "Finished before" },
   "start.noAttempts": { ID: "Semua percobaan sudah dipakai. Minta tutor kamu kalau butuh kesempatan lagi.", EN: "You've used every attempt. Ask your tutor if you need another go." },

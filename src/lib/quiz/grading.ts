@@ -244,7 +244,9 @@ export function matchesWrittenAnswer(expected: string, given: string): boolean {
 /**
  * Grades a question the way its quiz scores it. A quiz with a wrongPenalty
  * (minus scoring: +4 right, −1 wrong, 0 blank) takes that many points off for
- * an answered question that is auto-graded wrong; a blank one stays at 0.
+ * an answered multiple-choice question that is wrong; a blank one stays at 0.
+ * Short answers and worked solutions in the same quiz are never minus-scored,
+ * as in OSN, where only the multiple-choice part loses points.
  */
 export function gradeForQuiz(
   quiz: { wrongPenalty: number | null },
@@ -252,7 +254,7 @@ export function gradeForQuiz(
   response: unknown
 ): QuestionGrade {
   const grade = gradeQuestion(question, response);
-  if (!quiz.wrongPenalty || grade.status !== "AUTO_GRADED" || grade.correct !== false || grade.earnedPoints !== 0) return grade;
+  if (!quiz.wrongPenalty || question.type !== "MULTIPLE_CHOICE" || grade.status !== "AUTO_GRADED" || grade.correct !== false || grade.earnedPoints !== 0) return grade;
   if (tryParseResponse(question.type, response) === null) return grade; // left blank
   return { ...grade, earnedPoints: -quiz.wrongPenalty };
 }
