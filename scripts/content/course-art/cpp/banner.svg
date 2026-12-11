@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16244f"/>
+      <stop offset="1" stop-color="#0a1129"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#7da2ff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <pattern id="grid5" width="200" height="200" patternUnits="userSpaceOnUse">
+      <path d="M200 0H0V200" fill="none" stroke="#7da2ff" stroke-opacity="0.10" stroke-width="1.5"/>
+    </pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2f5ff0" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2f5ff0" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+    <marker id="tri" viewBox="0 0 20 20" refX="10" refY="2" markerWidth="18" markerHeight="18" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M2 18L10 2L18 18Z" fill="#16244f" stroke="#c7d5ff" stroke-width="2.5" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L11 6L1 11" fill="none" stroke="#ffc46b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L11 6L1 11" fill="none" stroke="#5eead4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <rect width="1600" height="900" fill="url(#grid5)"/>
+  <ellipse cx="800" cy="450" rx="760" ry="320" fill="url(#glow)"/>
+
+  <!-- circuit traces in the margins -->
+  <g fill="none" stroke="#7da2ff" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 250H70L110 290H130"/><path d="M0 610H60L100 570H130"/><path d="M0 450H130"/>
+    <path d="M1600 250H1530L1490 290H1470"/><path d="M1600 610H1540L1500 570H1470"/><path d="M1600 450H1470"/>
+    <path d="M300 0V90L340 130H520"/><path d="M1300 0V90L1260 130H1080"/>
+    <path d="M300 900V810L340 770H520"/><path d="M1300 900V810L1260 770H1080"/>
+  </g>
+  <g fill="#7da2ff" fill-opacity="0.35">
+    <circle cx="130" cy="290" r="6"/><circle cx="130" cy="570" r="6"/><circle cx="130" cy="450" r="6"/>
+    <circle cx="1470" cy="290" r="6"/><circle cx="1470" cy="570" r="6"/><circle cx="1470" cy="450" r="6"/>
+    <circle cx="520" cy="130" r="6"/><circle cx="1080" cy="130" r="6"/><circle cx="520" cy="770" r="6"/><circle cx="1080" cy="770" r="6"/>
+  </g>
+
+  <!-- code lines above and below the cards (seen on the full-size cover) -->
+  <g font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="30" font-weight="700" opacity="0.55">
+    <text x="800" y="242" text-anchor="middle"><tspan fill="#c792ea">class</tspan><tspan fill="#ffffff"> Led </tspan><tspan fill="#8aa4d6">: </tspan><tspan fill="#c792ea">public</tspan><tspan fill="#ffffff"> Device {</tspan></text>
+    <text x="800" y="690" text-anchor="middle"><tspan fill="#c792ea">virtual void</tspan><tspan fill="#82aaff"> update</tspan><tspan fill="#ffffff">() </tspan><tspan fill="#8aa4d6">= </tspan><tspan fill="#f78c6c">0</tspan><tspan fill="#ffffff">;</tspan></text>
+  </g>
+
+  <!-- 1 · a class (UML card) -->
+  <g transform="translate(150 330)" filter="url(#sh)">
+    <rect width="300" height="240" rx="28" fill="#1a2a5c"/>
+    <rect width="300" height="240" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+    <g transform="translate(40 34)">
+      <rect width="220" height="172" rx="12" fill="#0e1736" stroke="#5b7fe8" stroke-width="2.5"/>
+      <path d="M0 12A12 12 0 0 1 12 0H208A12 12 0 0 1 220 12V44H0Z" fill="#2f5ff0"/>
+      <text x="110" y="31" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff">Led</text>
+      <g font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="17" font-weight="700">
+        <text x="16" y="74"><tspan fill="#ff8fa3">−</tspan><tspan fill="#dbe4ff"> pin : int</tspan></text>
+        <text x="16" y="100"><tspan fill="#ff8fa3">−</tspan><tspan fill="#dbe4ff"> lit : bool</tspan></text>
+        <path d="M0 114H220" stroke="#5b7fe8" stroke-width="2"/>
+        <text x="16" y="142"><tspan fill="#5eead4">+</tspan><tspan fill="#dbe4ff"> on()</tspan></text>
+        <text x="16" y="164" font-size="16"><tspan fill="#5eead4">+</tspan><tspan fill="#dbe4ff"> toggle()</tspan></text>
+      </g>
+    </g>
+  </g>
+
+  <!-- 2 · inheritance -->
+  <g transform="translate(490 330)" filter="url(#sh)">
+    <rect width="300" height="240" rx="28" fill="#1a2a5c"/>
+    <rect width="300" height="240" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+    <rect x="90" y="32" width="120" height="48" rx="12" fill="#c792ea"/>
+    <text x="150" y="64" text-anchor="middle" font-size="22" font-weight="700" fill="#2a1450">Device</text>
+    <g fill="none" stroke="#c7d5ff" stroke-width="3" stroke-linejoin="round">
+      <path d="M150 106V124H86V152M150 124H214V152"/>
+    </g>
+    <path d="M150 82L136 106H164Z" fill="#1a2a5c" stroke="#c7d5ff" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="30" y="152" width="112" height="48" rx="12" fill="#0e1736" stroke="#c792ea" stroke-width="2.5"/>
+    <text x="86" y="184" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">Led</text>
+    <rect x="158" y="152" width="112" height="48" rx="12" fill="#0e1736" stroke="#c792ea" stroke-width="2.5"/>
+    <text x="214" y="184" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">Buzzer</text>
+  </g>
+
+  <!-- 3 · virtual dispatch: object → vtable -->
+  <g transform="translate(830 330)" filter="url(#sh)">
+    <rect width="300" height="240" rx="28" fill="#1a2a5c"/>
+    <rect width="300" height="240" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+    <g font-family="Menlo, 'SF Mono', Consolas, monospace" font-weight="700">
+      <text x="30" y="56" font-size="15" fill="#8aa4d6">object</text>
+      <rect x="30" y="68" width="104" height="44" rx="10" fill="#ffc46b"/>
+      <text x="82" y="96" text-anchor="middle" font-size="18" fill="#3a2600">vptr</text>
+      <rect x="30" y="118" width="104" height="44" rx="10" fill="#0e1736" stroke="#ffc46b" stroke-opacity="0.6" stroke-width="2"/>
+      <text x="82" y="146" text-anchor="middle" font-size="18" fill="#dbe4ff">pin 13</text>
+      <path d="M140 90C164 90 160 74 178 74" fill="none" stroke="#ffc46b" stroke-width="3.5" marker-end="url(#arr)"/>
+      <text x="182" y="46" font-size="15" fill="#8aa4d6">vtable</text>
+      <rect x="182" y="56" width="92" height="124" rx="10" fill="#0e1736" stroke="#5b7fe8" stroke-width="2.5"/>
+      <rect x="182" y="56" width="92" height="40" rx="10" fill="#2f5ff0"/>
+      <rect x="182" y="80" width="92" height="16" fill="#2f5ff0"/>
+      <text x="228" y="82" text-anchor="middle" font-size="15" fill="#ffffff">update</text>
+      <path d="M182 136H274" stroke="#5b7fe8" stroke-width="2"/>
+      <text x="228" y="122" text-anchor="middle" font-size="15" fill="#dbe4ff">~Led</text>
+      <text x="228" y="164" text-anchor="middle" font-size="15" fill="#dbe4ff">name</text>
+      <text x="150" y="214" text-anchor="middle" font-size="16" fill="#5eead4">p-&gt;update()</text>
+    </g>
+  </g>
+
+  <!-- 4 · linked list -->
+  <g transform="translate(1170 330)" filter="url(#sh)">
+    <rect width="300" height="240" rx="28" fill="#1a2a5c"/>
+    <rect width="300" height="240" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+    <g font-family="Menlo, 'SF Mono', Consolas, monospace" font-weight="700">
+      <text x="28" y="62" font-size="16" fill="#8aa4d6">head</text>
+      <path d="M50 72V96" fill="none" stroke="#5eead4" stroke-width="3" marker-end="url(#arrB)"/>
+      <g transform="translate(24 100)">
+        <rect width="68" height="42" rx="9" fill="#0f7c99"/><rect x="40" width="28" height="42" rx="0" fill="#0b5d73"/><path d="M40 0H59A9 9 0 0 1 68 9V33A9 9 0 0 1 59 42H40Z" fill="#0b5d73"/>
+        <text x="20" y="28" text-anchor="middle" font-size="19" fill="#ffffff">3</text><circle cx="54" cy="21" r="4.5" fill="#5eead4"/>
+      </g>
+      <path d="M82 121H112" fill="none" stroke="#5eead4" stroke-width="3" marker-end="url(#arrB)"/>
+      <g transform="translate(116 100)">
+        <rect width="68" height="42" rx="9" fill="#0f7c99"/><path d="M40 0H59A9 9 0 0 1 68 9V33A9 9 0 0 1 59 42H40Z" fill="#0b5d73"/>
+        <text x="20" y="28" text-anchor="middle" font-size="19" fill="#ffffff">7</text><circle cx="54" cy="21" r="4.5" fill="#5eead4"/>
+      </g>
+      <path d="M174 121H204" fill="none" stroke="#5eead4" stroke-width="3" marker-end="url(#arrB)"/>
+      <g transform="translate(208 100)">
+        <rect width="68" height="42" rx="9" fill="#0f7c99"/><path d="M40 0H59A9 9 0 0 1 68 9V33A9 9 0 0 1 59 42H40Z" fill="#0b5d73"/>
+        <text x="20" y="28" text-anchor="middle" font-size="19" fill="#ffffff">9</text><circle cx="54" cy="21" r="4.5" fill="#5eead4"/>
+      </g>
+      <path d="M262 142V176" fill="none" stroke="#5eead4" stroke-width="3" marker-end="url(#arrB)"/>
+      <text x="262" y="200" text-anchor="middle" font-size="15" fill="#ff8fa3">nullptr</text>
+    </g>
+  </g>
+</svg>
