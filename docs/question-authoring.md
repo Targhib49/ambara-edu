@@ -127,6 +127,24 @@ review queue as well, unless `autoGrade` is set. Optional fields:
   there), so this keeps the answer out of view, not out of reach.
 - `autoGrade` — points = share of cases passed, AUTO_GRADED, no review queue.
   Use it for practice-heavy courses; the tutor can still adjust.
+- `language` — `"python"` (the default) or `"cpp"`. Python runs in the
+  browser (Pyodide). C++ is compiled on the server (Wandbox, gcc 13.2, C++17)
+  through `/api/run/cpp/tests`, so cases run there, not in the browser.
+  In C++ a `call` is the **body of a `main`** the server appends, so the
+  student writes everything but `main`:
+
+  ```json
+  {
+    "language": "cpp",
+    "autoGrade": true,
+    "starterCode": "#include <iostream>\nusing namespace std;\n\nint square(int x) {\n    return 0;\n}\n",
+    "testCases": [{ "input": "", "call": "    cout << square(3) << endl;", "expectedOutput": "9" }]
+  }
+  ```
+  Helpers the tests need (a list builder, a printer) go in `starterCode`.
+  If the compiler service can't be reached on submit, the answer is stored
+  with `unavailable: true` and goes to the review queue with 0 points rather
+  than failing.
 
 ### FILL_BLANKS — fill in the code
 ```json
@@ -138,6 +156,8 @@ A filling matches an accepted answer as code: spacing next to symbols is
 ignored (`x+1` = `x + 1`, `print (x)` = `print(x)`), spacing between words
 counts (`x in y`), text inside quotes counts exactly, `'a'` = `"a"`, and
 letter case counts. List every other filling that is also right.
+Add `"language": "cpp"` for C++ code: then `'a'` and `"a"` differ (a char
+and a string), as they do in C++.
 
 ### ORDER_LINES — put the lines in order
 ```json
@@ -239,3 +259,16 @@ tutor.
 - Working and solution are Markdown with `$…$` maths, rendered with KaTeX.
 - It's excluded from mastery, drills and mixed review, which check an answer
   on the spot and have nothing to check here.
+
+## C++ chapters (Dec 2026 revamp)
+
+The revamped C++ course is built by `scripts/setup-cpp-chapter.ts <n>
+validate|plan|apply|publish`, from `scripts/content/cpp-bab<n>.ts` (lessons
+and Warm-up/Check pairs) and `cpp-tests-bab<n>.ts` (the Unit Test). The
+question kinds are listed at the top of `scripts/content/cpp-quiz.ts`. Every
+program is compiled and run (`cpp-build.ts`) and every key goes through the
+app's grader, so outputs are never typed by hand. Locally the build uses the
+system compiler (set `CPP_BUILD_CXX` for a working GCC). Before rolling a
+chapter out, also run its CODE tests and compile-error questions on Wandbox
+itself, because that is what grades the students.
+
