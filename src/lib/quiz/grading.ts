@@ -75,6 +75,9 @@ export function gradeQuestion(
           ? { status: "AUTO_GRADED", correct: false, earnedPoints: 0 }
           : { status: "PENDING_REVIEW", correct: null, earnedPoints: 0 };
       }
+      // The tests never ran (the C++ compiler service was down): not the
+      // student's fault, so the tutor marks it instead of the tests.
+      if (parsed.unavailable) return { status: "PENDING_REVIEW", correct: null, earnedPoints: 0 };
       // Ignore any results beyond the question's own case count.
       const passed = parsed.testResults.slice(0, cases.length).filter((r) => r.passed).length;
       const earnedPoints = Math.round(points * (passed / cases.length) * 100) / 100;
@@ -87,7 +90,7 @@ export function gradeQuestion(
       const correctAnswer = parseCorrectAnswer(type, question.correctAnswer);
       const parsed = tryParseResponse(type, response);
       const given = parsed?.blanks ?? [];
-      const right = correctAnswer.blanks.filter((blank, i) => blank.answers.some((a) => sameCode(a, given[i] ?? ""))).length;
+      const right = correctAnswer.blanks.filter((blank, i) => blank.answers.some((a) => sameCode(a, given[i] ?? "", correctAnswer.language))).length;
       return {
         status: "AUTO_GRADED",
         correct: right === correctAnswer.blanks.length,
@@ -267,19 +270,19 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * `print(x)`), so it is ignored; spacing between words (`x in y`), everything
  * inside a string literal, and letter case all count; 'a' and "a" are the same.
  */
-export function sameCode(expected: string, given: string): boolean {
-  const right = normalizeCode(given);
-  return right !== "" && normalizeCode(expected) === right;
+export function sameCode(expected: string, given: string, language: "python" | "cpp" = "python"): boolean {
+  const right = normalizeCode(given, language);
+  return right !== "" && normalizeCode(expected, language) === right;
 }
 
-function normalizeCode(code: string): string {
+function normalizeCode(code: string, language: "python" | "cpp"): string {
   // Split off string literals so the spacing inside them is kept as written.
   return code
     .trim()
     .split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/)
     .map((part, i) => {
-      // 'teks' and "teks" are the same string in Python.
-      if (i % 2 === 1) return part.startsWith("'") && !part.includes('"') ? `"${part.slice(1, -1)}"` : part;
+      // 'teks' and "teks" are the same string in Python; in C++ 'a' is a char.
+      if (i % 2 === 1) return language === "python" && part.startsWith("'") && !part.includes('"') ? `"${part.slice(1, -1)}"` : part;
       return part.replace(/\s+/g, " ").replace(/\s*([^\w\s])\s*/g, "$1");
     })
     .join("");

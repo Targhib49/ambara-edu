@@ -95,11 +95,15 @@ export function toQuestionForForm(question: QuestionRow): QuestionForForm {
   };
 }
 
-function codeParts(question: QuestionRow): { testCases: QuestionForForm["testCases"]; starterCode?: string } {
+function codeParts(question: QuestionRow): Pick<QuestionForForm, "testCases" | "starterCode" | "language"> {
   if (question.type !== "CODE") return { testCases: [] };
   try {
     const answer = parseCorrectAnswer("CODE", question.correctAnswer);
-    return { testCases: answer.testCases, ...(answer.starterCode ? { starterCode: answer.starterCode } : {}) };
+    return {
+      testCases: answer.testCases,
+      ...(answer.starterCode ? { starterCode: answer.starterCode } : {}),
+      ...(answer.language === "cpp" ? { language: "cpp" as const } : {}),
+    };
   } catch {
     return { testCases: [] };
   }

@@ -365,13 +365,14 @@ type EditCase = { input: string; expectedOutput: string; call?: string; hidden?:
 
 function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
   const t = useT();
-  const ca = question.correctAnswer as { testCases?: EditCase[]; starterCode?: string; autoGrade?: boolean };
+  const ca = question.correctAnswer as { testCases?: EditCase[]; starterCode?: string; autoGrade?: boolean; language?: "python" | "cpp" };
   const [prompt, setPrompt] = useState(question.prompt);
   const [points, setPoints] = useState(question.points);
   const [explanation, setExplanation] = useState(question.explanation);
   const [testCases, setTestCases] = useState<EditCase[]>(ca.testCases ?? []);
   const [starterCode, setStarterCode] = useState(ca.starterCode ?? "");
   const [autoGrade, setAutoGrade] = useState(ca.autoGrade ?? false);
+  const [language, setLanguage] = useState<"python" | "cpp">(ca.language ?? "python");
   const { pending, saved, error, save } = useSave(question.id);
 
   function updateCase(i: number, patch: Partial<EditCase>) {
@@ -397,7 +398,7 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        save({ prompt, points, explanation, options: [], correctAnswer: { testCases: cleanCases, starterCode, autoGrade } });
+        save({ prompt, points, explanation, options: [], correctAnswer: { testCases: cleanCases, starterCode, autoGrade, language } });
       }}
       className="space-y-3"
     >
@@ -409,6 +410,19 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
         explanation={explanation}
         setExplanation={setExplanation}
       />
+      <div>
+        <label htmlFor={`lang-${question.id}`} className={labelCls}>{t("qEditor.codeLanguage")}</label>
+        <select
+          id={`lang-${question.id}`}
+          value={language}
+          onChange={(e) => setLanguage(e.target.value === "cpp" ? "cpp" : "python")}
+          className={inputCls}
+        >
+          <option value="python">Python</option>
+          <option value="cpp">C++</option>
+        </select>
+        <p className={hintCls}>{t("qEditor.codeLanguageHint")}</p>
+      </div>
       <div>
         <label className={labelCls}>{t("qEditor.starterCode")}</label>
         <textarea
@@ -486,7 +500,7 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
 /** Code with gaps: the code with [___] in each gap, then the accepted fillings per gap. */
 function FillBlanksEditor({ question }: { question: QuestionForEdit }) {
   const t = useT();
-  const stored = question.correctAnswer as { code?: string; blanks?: { answers: string[] }[] };
+  const stored = question.correctAnswer as { code?: string; blanks?: { answers: string[] }[]; language?: "python" | "cpp" };
   const [prompt, setPrompt] = useState(question.prompt);
   const [points, setPoints] = useState(question.points);
   const [explanation, setExplanation] = useState(question.explanation);
@@ -502,7 +516,7 @@ function FillBlanksEditor({ question }: { question: QuestionForEdit }) {
         const blanks = Array.from({ length: gaps }, (_, i) => ({
           answers: (answers[i] ?? "").split("|").map((a) => a.trim()).filter(Boolean),
         }));
-        save({ prompt, points, explanation, options: [], correctAnswer: { code, blanks } });
+        save({ prompt, points, explanation, options: [], correctAnswer: { code, blanks, ...(stored?.language === "cpp" ? { language: "cpp" } : {}) } });
       }}
       className="space-y-3"
     >

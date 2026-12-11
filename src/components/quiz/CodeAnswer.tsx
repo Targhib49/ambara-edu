@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
 import { python } from "@codemirror/lang-python";
-import { runTestCases } from "@/lib/quiz/codeRunner";
+import { cpp } from "@codemirror/lang-cpp";
+import { runTestCases, type CodeLanguage } from "@/lib/quiz/codeRunner";
 import type { TestCase, TestResult } from "@/lib/quiz/schema";
 import { useT } from "@/lib/i18n/client";
 
@@ -19,6 +20,7 @@ export function CodeAnswer({
   testCases,
   initialCode,
   starterCode,
+  language = "python",
   onCodeChange,
 }: {
   testCases: TestCase[];
@@ -28,6 +30,8 @@ export function CodeAnswer({
    * (e.g. navigating away from and back to the question in a one-at-a-time
    * exam flow), since CodeMirror otherwise always starts blank. */
   initialCode?: string;
+  /** Python runs in the browser; C++ is compiled on the server. */
+  language?: CodeLanguage;
   onCodeChange: (code: string) => void;
 }) {
   const t = useT();
@@ -42,7 +46,7 @@ export function CodeAnswer({
       doc: initialCode ?? starterCode ?? "",
       extensions: [
         basicSetup,
-        python(),
+        language === "cpp" ? cpp() : python(),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             onCodeChange(update.state.doc.toString());
@@ -64,7 +68,7 @@ export function CodeAnswer({
     if (!code.trim()) return;
     try {
       setRunState("booting");
-      const testResults = await runTestCases(code, testCases);
+      const testResults = await runTestCases(code, testCases, language);
       setResults(testResults);
     } catch (err) {
       setResults(

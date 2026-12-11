@@ -6,6 +6,7 @@ import { OrderLinesAnswer } from "@/components/quiz/OrderLinesAnswer";
 import { MathText } from "@/components/quiz/MathText";
 import { WorkedAnswer } from "@/components/quiz/WorkedAnswer";
 import type { TestCase } from "@/lib/quiz/schema";
+import type { CodeLanguage } from "@/lib/quiz/codeRunner";
 import type { QuestionStructure } from "@/lib/quiz/forms";
 import { PART_LETTERS } from "@/lib/quiz/format";
 import { useT } from "@/lib/i18n/client";
@@ -20,6 +21,8 @@ export type QuestionForForm = {
   testCases: TestCase[]; // CODE questions only, [] otherwise
   /** CODE only: what the editor starts with (code to fix or complete). */
   starterCode?: string;
+  /** CODE only: the language the tests run in; Python when omitted. */
+  language?: CodeLanguage;
   /**
    * Display order for choice options, as indexes into `options`. The student
    * sees fresh A–D labels in this order, but the answer still records the
@@ -273,6 +276,7 @@ export function QuestionAnswerInput({
       testCases={question.testCases}
       initialCode={initialCode}
       starterCode={question.starterCode}
+      language={question.language}
       onCodeChange={(code) => onChange({ code })}
     />
   );

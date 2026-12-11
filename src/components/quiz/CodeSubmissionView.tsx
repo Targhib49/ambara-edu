@@ -14,7 +14,7 @@ export async function CodeSubmissionView({
   response: unknown;
 }) {
   const t = await getT();
-  let parsed: { code: string; testResults: { passed: boolean; actualOutput: string }[] };
+  let parsed: { code: string; testResults: { passed: boolean; actualOutput: string }[]; unavailable: boolean };
   try {
     parsed = parseResponse("CODE", response);
   } catch {
@@ -39,7 +39,7 @@ export async function CodeSubmissionView({
         <div className="rounded-md border border-line">
           <p className="border-b border-line bg-surface-muted px-3 py-1.5 text-xs font-medium text-ink-muted">
             {t("code.testsSummary", { passed: passedCount, total: testCases.length })}
-            {parsed.testResults.length === 0 && t("code.beforeRunner")}
+            {parsed.unavailable ? t("code.runUnavailable") : parsed.testResults.length === 0 && t("code.beforeRunner")}
           </p>
           {parsed.testResults.slice(0, testCases.length).map((r, i) => (
             <div key={i} className="flex items-start gap-3 border-b border-line-soft px-3 py-2 text-xs last:border-b-0">

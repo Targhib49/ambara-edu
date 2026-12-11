@@ -51,6 +51,12 @@ export const correctAnswerSchemas = {
      * every lesson has code questions; the tutor can still adjust on review.
      */
     autoGrade: z.boolean().default(false),
+    /**
+     * python runs in the browser (Pyodide); cpp is compiled on the server via
+     * /api/run/cpp/tests. For cpp, a test's `call` is the body of a `main()`
+     * appended to the student's code, so they write everything but main.
+     */
+    language: z.enum(["python", "cpp"]).default("python"),
   }),
   /**
    * Code with gaps. `code` marks each gap with [___]; `blanks[i].answers` are
@@ -61,6 +67,8 @@ export const correctAnswerSchemas = {
     .object({
       code: z.string().min(1),
       blanks: z.array(z.object({ answers: z.array(z.string().min(1)).min(1) })).min(1).max(10),
+      /** In C++ 'a' (a char) and "a" (a string) differ; in Python they're the same string. */
+      language: z.enum(["python", "cpp"]).default("python"),
     })
     .refine((a) => a.code.split(BLANK_MARK).length - 1 === a.blanks.length, {
       message: "the code needs exactly one [___] per blank",
@@ -139,7 +147,12 @@ export const responseSchemas = {
   MULTI_SELECT: z.object({ letters: z.array(LETTER) }),
   NUMERIC: z.object({ value: z.number() }),
   SHORT_TEXT: z.object({ value: z.string() }),
-  CODE: z.object({ code: z.string(), testResults: z.array(testResultSchema).default([]) }),
+  CODE: z.object({
+    code: z.string(),
+    testResults: z.array(testResultSchema).default([]),
+    /** The tests couldn't run (the C++ compiler service was down): the tutor marks it. */
+    unavailable: z.boolean().default(false),
+  }),
   STEPS: z.object({ steps: z.array(z.string()).default([]) }),
   MULTI_PART: z.object({ parts: z.array(z.string()).default([]) }),
   FILL_BLANKS: z.object({ blanks: z.array(z.string()).default([]) }),

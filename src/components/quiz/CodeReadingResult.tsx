@@ -34,7 +34,7 @@ export async function CodeReadingResult({
           {pieces.map((piece, i) => {
             if (i === pieces.length - 1) return <span key={i}>{piece}</span>;
             const value = (given[i] ?? "").trim();
-            const right = key.blanks[i]?.answers.some((a) => sameCode(a, value)) ?? false;
+            const right = key.blanks[i]?.answers.some((a) => sameCode(a, value, key.language)) ?? false;
             return (
               <span key={i}>
                 {piece}

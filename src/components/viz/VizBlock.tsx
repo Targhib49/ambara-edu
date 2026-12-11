@@ -10,6 +10,9 @@ import { PoleZeroExplorer } from "./PoleZeroExplorer";
 import { EmWidget } from "./EmWidget";
 import { ObjectLifetime } from "./ObjectLifetime";
 import { CodeTracer } from "./CodeTracer";
+import { CppTrace } from "./CppTrace";
+import { McuBoard } from "./McuBoard";
+import { LinkedListLab } from "./LinkedListLab";
 
 /**
  * Client-side dispatcher for the VISUALIZATION block: maps the stored
@@ -36,6 +39,12 @@ export function VizBlock({ data }: { data: VisualizationData }) {
       return <ObjectLifetime {...data.props} />;
     case "code_tracer":
       return <CodeTracer {...data.props} />;
+    case "cpp_trace":
+      return <CppTrace {...data.props} />;
+    case "mcu_board":
+      return <McuBoard {...data.props} />;
+    case "linked_list_lab":
+      return <LinkedListLab {...data.props} />;
     default: {
       const _exhaustive: never = data;
       return _exhaustive;

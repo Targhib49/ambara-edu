@@ -78,7 +78,13 @@ export function MasteryPractice({
         // Tests run here in the browser, as they do on submit; the server
         // decides right or wrong from the results.
         const code = (response as { code?: string }).code ?? "";
-        answer = { code, testResults: code.trim() ? await runTestCases(code, question.testCases) : [] };
+        try {
+          answer = { code, testResults: code.trim() ? await runTestCases(code, question.testCases, question.language) : [] };
+        } catch (err) {
+          // Practice can simply be tried again, so nothing is checked.
+          setError(err instanceof Error ? err.message : String(err));
+          return;
+        }
       }
       const result = await checkPracticeAnswer(quizId, question.id, answer);
       if ("error" in result) {

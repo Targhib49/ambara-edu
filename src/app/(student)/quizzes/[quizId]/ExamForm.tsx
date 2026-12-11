@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { MathText } from "@/components/quiz/MathText";
 import { submitQuizAnswers } from "@/lib/actions/quizzes";
-import { runTestCases } from "@/lib/quiz/codeRunner";
+import { codeResponse } from "@/lib/quiz/codeRunner";
 import { formatCountdown, useCountdown } from "@/lib/quiz/countdown";
 import { QuestionAnswerInput, type QuestionForForm } from "@/components/quiz/QuestionAnswerInput";
 import { FocusShell } from "@/components/student/FocusShell";
@@ -75,8 +75,7 @@ export function ExamForm({
         if (response === undefined) continue;
         if (q.type === "CODE") {
           const code = (response as { code?: string }).code ?? "";
-          const testResults = code.trim() && q.testCases.length > 0 ? await runTestCases(code, q.testCases) : [];
-          answers.push({ questionId: q.id, response: { code, testResults } });
+          answers.push({ questionId: q.id, response: await codeResponse(code, q) });
         } else {
           answers.push({ questionId: q.id, response });
         }

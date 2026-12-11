@@ -135,6 +135,68 @@ export const codeTracerProps = z
   .refine((d) => !d.predict || d.predict.answer < d.predict.options.length, "predict.answer must point at one of the options")
   .refine((d) => d.steps.every((s) => s.line <= d.code.split("\n").length), "a step points past the last line");
 
+/**
+ * C++ memory trace: a short program stepped line by line, showing the stack,
+ * the heap and pointer arrows between them. Written as data by the content
+ * scripts; scripts/check-cpp.ts compiles each trace and fails if the last
+ * step's output differs from what g++ prints.
+ */
+const cppMemState = z.enum(["plain", "new", "changed", "dangling", "gone", "freed"]);
+const cppTraceStep = z.object({
+  /** 1-based line running now; 0 once the program has ended. */
+  line: z.number().int().min(0),
+  /** A second line to mark: the constructor, destructor or function it calls into. */
+  also: z.number().int().min(0).default(0),
+  note: z.string().default(""),
+  stack: z
+    .array(z.object({ name: z.string().min(1), type: z.string().default(""), value: z.string(), state: cppMemState.default("plain") }))
+    .max(12)
+    .default([]),
+  heap: z
+    .array(z.object({ addr: z.string().min(1), type: z.string().default(""), value: z.string(), state: cppMemState.default("plain") }))
+    .max(12)
+    .default([]),
+  /** Pointer arrows: from a stack variable's name (or a heap address) to a heap address. */
+  arrows: z.array(z.object({ from: z.string().min(1), to: z.string().min(1), dangling: z.boolean().default(false) })).max(12).default([]),
+  /** Everything printed so far. */
+  output: z.string().default(""),
+});
+export const cppTraceProps = z
+  .object({
+    title: z.string().default(""),
+    code: z.string().min(1).max(4000),
+    steps: z.array(cppTraceStep).min(1).max(200),
+  })
+  .refine((d) => d.steps.every((s) => s.line <= d.code.split("\n").length && s.also <= d.code.split("\n").length), "a step points past the last line");
+
+/**
+ * MCU Lab board: a C++ editor whose program drives a picture of a
+ * microcontroller board. Printed lines "#LED <pin> ON|OFF" and "#SEG <digit>"
+ * work the board; every other line goes to the serial monitor.
+ */
+export const mcuBoardProps = z.object({
+  title: z.string().default(""),
+  starterCode: z.string().min(1).max(20_000),
+  /** What a finished program should print, compared like a test (optional). */
+  expectedOutput: z.string().optional(),
+  stdin: z.string().default(""),
+  leds: z
+    .array(z.object({ pin: z.number().int().min(0).max(13), color: z.enum(["red", "yellow", "green", "blue", "white"]) }))
+    .min(1)
+    .max(6),
+  segment: z.boolean().default(true),
+});
+
+/**
+ * Linked list lab: the singly linked list from the lecture slides, with
+ * insertAtFirst / insertAtLast / deleteKey / reverse animated line by line.
+ */
+export const LINKED_LIST_OPS = ["insertAtFirst", "insertAtLast", "deleteKey", "reverse"] as const;
+export const linkedListLabProps = z.object({
+  initial: z.array(z.number().int().min(-999).max(999)).max(6),
+  ops: z.array(z.enum(LINKED_LIST_OPS)).min(1).default([...LINKED_LIST_OPS]),
+});
+
 /** Discriminated union stored as the VISUALIZATION block's data payload. */
 export const visualizationDataSchema = z.discriminatedUnion("component", [
   z.object({ component: z.literal("sorting_visualizer"), props: sortingVisualizerProps }),
@@ -146,6 +208,9 @@ export const visualizationDataSchema = z.discriminatedUnion("component", [
   z.object({ component: z.literal("em_widget"), props: emWidgetProps }),
   z.object({ component: z.literal("object_lifetime"), props: objectLifetimeProps }),
   z.object({ component: z.literal("code_tracer"), props: codeTracerProps }),
+  z.object({ component: z.literal("cpp_trace"), props: cppTraceProps }),
+  z.object({ component: z.literal("mcu_board"), props: mcuBoardProps }),
+  z.object({ component: z.literal("linked_list_lab"), props: linkedListLabProps }),
 ]);
 
 export type VisualizationData = z.infer<typeof visualizationDataSchema>;
@@ -161,6 +226,9 @@ export const VIZ_LABELS: Record<VizComponentName, string> = {
   em_widget: "Electromagnetics widget",
   object_lifetime: "C++ object lifetime",
   code_tracer: "Python code tracer",
+  cpp_trace: "C++ memory trace",
+  mcu_board: "C++ microcontroller board",
+  linked_list_lab: "Linked list lab",
 };
 
 export const vizDefaultProps: { [K in VizComponentName]: Extract<VisualizationData, { component: K }>["props"] } = {
@@ -190,6 +258,96 @@ export const vizDefaultProps: { [K in VizComponentName]: Extract<VisualizationDa
       { line: 0, vars: [["nilai", "80"]], output: "Lulus\nSelesai\n", note: "" },
     ],
   },
+  // The Led new/delete scenario from the approved mockup; output checked against g++.
+  cpp_trace: {
+    title: "new, delete and the dangling pointer",
+    code: [
+      "#include <iostream>",
+      "using namespace std;",
+      "",
+      "class Led {",
+      "public:",
+      '    Led(int p) : pin(p) { cout << "Led " << pin << " ready\\n"; }',
+      '    ~Led() { cout << "Led " << pin << " off\\n"; }',
+      "    int pin;",
+      "};",
+      "",
+      "int main() {",
+      "    Led status(13);",
+      "    Led* warn = new Led(7);",
+      "    delete warn;",
+      "    warn = nullptr;",
+      "    return 0;",
+      "}",
+    ].join("\n"),
+    steps: [
+      { line: 11, also: 0, note: "The program starts. main() gets a stack frame, and nothing is in it yet.", stack: [], heap: [], arrows: [], output: "" },
+      {
+        line: 12, also: 6, note: "status is a Led on the stack. Its constructor runs the moment it is declared.",
+        stack: [{ name: "status", type: "Led", value: "pin = 13", state: "new" }], heap: [], arrows: [], output: "Led 13 ready\n",
+      },
+      {
+        line: 13, also: 6, note: "new builds a second Led on the heap and returns its address. warn only holds that address.",
+        stack: [{ name: "status", type: "Led", value: "pin = 13", state: "plain" }, { name: "warn", type: "Led*", value: "0x5f20", state: "new" }],
+        heap: [{ addr: "0x5f20", type: "Led", value: "pin = 7", state: "new" }],
+        arrows: [{ from: "warn", to: "0x5f20", dangling: false }], output: "Led 13 ready\nLed 7 ready\n",
+      },
+      {
+        line: 14, also: 7, note: "delete runs the destructor and gives the memory back. warn still holds 0x5f20: a dangling pointer.",
+        stack: [{ name: "status", type: "Led", value: "pin = 13", state: "plain" }, { name: "warn", type: "Led*", value: "0x5f20", state: "dangling" }],
+        heap: [{ addr: "0x5f20", type: "Led", value: "(memory given back)", state: "freed" }],
+        arrows: [{ from: "warn", to: "0x5f20", dangling: true }], output: "Led 13 ready\nLed 7 ready\nLed 7 off\n",
+      },
+      {
+        line: 15, also: 0, note: "A good habit: set the pointer to nullptr so it can't be used by mistake.",
+        stack: [{ name: "status", type: "Led", value: "pin = 13", state: "plain" }, { name: "warn", type: "Led*", value: "nullptr", state: "changed" }],
+        heap: [], arrows: [], output: "Led 13 ready\nLed 7 ready\nLed 7 off\n",
+      },
+      {
+        line: 17, also: 7, note: "main ends. Stack objects are destroyed automatically, so status's destructor runs. Nobody deletes it.",
+        stack: [{ name: "status", type: "Led", value: "destroyed", state: "gone" }, { name: "warn", type: "Led*", value: "gone", state: "gone" }],
+        heap: [], arrows: [], output: "Led 13 ready\nLed 7 ready\nLed 7 off\nLed 13 off\n",
+      },
+    ],
+  },
+  // The pedestrian-crossing program from the approved mockup.
+  mcu_board: {
+    title: "A Led class drives a pedestrian crossing",
+    starterCode: [
+      "#include <iostream>",
+      "using namespace std;",
+      "",
+      "class Led {",
+      "public:",
+      "    Led(int p) : pin(p) {}",
+      '    void on()  { cout << "#LED " << pin << " ON\\n"; }',
+      '    void off() { cout << "#LED " << pin << " OFF\\n"; }',
+      "private:",
+      "    int pin;",
+      "};",
+      "",
+      "int main() {",
+      "    Led red(2), green(4);",
+      '    cout << "Crossing ready\\n";',
+      "    red.on();",
+      "    for (int t = 3; t >= 1; t--)",
+      '        cout << "#SEG " << t << "\\n";',
+      "    red.off();",
+      "    green.on();",
+      '    cout << "Go!\\n";',
+      "    return 0;",
+      "}",
+    ].join("\n"),
+    stdin: "",
+    leds: [
+      { pin: 2, color: "red" },
+      { pin: 3, color: "yellow" },
+      { pin: 4, color: "green" },
+      { pin: 13, color: "blue" },
+    ],
+    segment: true,
+  },
+  linked_list_lab: { initial: [17, 92, 63], ops: [...LINKED_LIST_OPS] },
 };
 
 export const defaultVisualizationData: VisualizationData = {

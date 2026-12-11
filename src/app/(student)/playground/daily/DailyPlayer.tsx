@@ -45,7 +45,13 @@ export function DailyPlayer({
       let answer = response;
       if (question.type === "CODE") {
         const code = (response as { code?: string }).code ?? "";
-        answer = { code, testResults: code.trim() ? await runTestCases(code, question.testCases) : [] };
+        try {
+          answer = { code, testResults: code.trim() ? await runTestCases(code, question.testCases, question.language) : [] };
+        } catch (err) {
+          // Practice can simply be tried again, so nothing is checked.
+          setError(err instanceof Error ? err.message : String(err));
+          return;
+        }
       }
       const result = await checkDailyAnswer(question.id, answer);
       if ("error" in result) {
