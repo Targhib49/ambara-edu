@@ -92,10 +92,16 @@ export function run(code: string, stdin = ""): Run {
     compiled = { ok: c.status === 0, log: c.stderr ?? "" };
     fs.writeFileSync(path.join(dir, "compile.json"), JSON.stringify(compiled));
   }
-  if (!compiled.ok) return finish(dir, compiled, null);
+  if (!compiled.ok) return record(code, stdin, finish(dir, compiled, null));
   const r = spawnSync(path.join(dir, "prog"), [], { input: stdin, encoding: "utf8", timeout: 3000 });
   const timedOut = r.error?.message.includes("ETIMEDOUT") ?? false;
-  return finish(dir, compiled, { stdout: r.stdout ?? "", status: r.status, signal: r.signal, timedOut });
+  return record(code, stdin, finish(dir, compiled, { stdout: r.stdout ?? "", status: r.status, signal: r.signal, timedOut }));
+}
+
+/** With CPP_RECORD=<file>, every run is appended there as a JSON line, to replay on the real grader (Wandbox's GCC). */
+function record(code: string, stdin: string, r: Run): Run {
+  if (process.env.CPP_RECORD) fs.appendFileSync(process.env.CPP_RECORD, JSON.stringify({ code, stdin, run: r }) + "\n");
+  return r;
 }
 
 /** Many programs at once (for line-order checks): compiles in parallel. */

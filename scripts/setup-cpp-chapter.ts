@@ -32,10 +32,24 @@ import { blockDataSchemas } from "../src/lib/blocks/schema";
 import { buildLesson, fail, problems, runCount, type Built } from "./content/cpp-build";
 import { buildQuestion, checkOrders, type QuestionRow } from "./content/cpp-quiz-build";
 import { checkTitle, warmupTitle, type CppChapter, type CppChapterTest } from "./content/cpp-quiz";
+import { CPP_BAB1, CPP_TEST_BAB1 } from "./content/cpp-bab1";
+import { CPP_BAB2, CPP_TEST_BAB2 } from "./content/cpp-bab2";
+import { CPP_BAB3, CPP_TEST_BAB3 } from "./content/cpp-bab3";
+import { CPP_BAB4, CPP_TEST_BAB4 } from "./content/cpp-bab4";
+import { CPP_BAB5, CPP_TEST_BAB5 } from "./content/cpp-bab5";
+import { CPP_BAB6, CPP_TEST_BAB6 } from "./content/cpp-bab6";
+import { CPP_BAB7, CPP_TEST_BAB7 } from "./content/cpp-bab7";
 import { CPP_BAB8 } from "./content/cpp-bab8";
 import { CPP_TEST_BAB8 } from "./content/cpp-tests-bab8";
 
 const CHAPTERS: Record<string, { chapter: CppChapter; test?: CppChapterTest }> = {
+  "1": { chapter: CPP_BAB1, test: CPP_TEST_BAB1 },
+  "2": { chapter: CPP_BAB2, test: CPP_TEST_BAB2 },
+  "3": { chapter: CPP_BAB3, test: CPP_TEST_BAB3 },
+  "4": { chapter: CPP_BAB4, test: CPP_TEST_BAB4 },
+  "5": { chapter: CPP_BAB5, test: CPP_TEST_BAB5 },
+  "6": { chapter: CPP_BAB6, test: CPP_TEST_BAB6 },
+  "7": { chapter: CPP_BAB7, test: CPP_TEST_BAB7 },
   "8": { chapter: CPP_BAB8, test: CPP_TEST_BAB8 },
 };
 
