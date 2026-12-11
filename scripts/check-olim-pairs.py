@@ -454,7 +454,7 @@ EXPECTED[4] = {
         next(a for a in range(10) if (5206 + 10 * a) % 9 == 0),
         "ABCD"[[51324, 72136, 40012, 91420].index(next(x for x in [51324, 72136, 40012, 91420] if x % 8 == 0))],
         2026 * 2027 % 5,
-        pow(7, 2026, 10),
+        pow(8, 2026, 10),
         math.gcd(84, 126),
         500 // 7,
         zeros(60),
@@ -1275,6 +1275,54 @@ EXPECTED["terpadu5"] = seq(T5, [
     frac(F(comb(5, 2), comb(8, 2))),
     "ABCD"[[fact(10) // fact(7), comb(10, 3), 10**3, 3**10].index(len({frozenset(c) for c in permutations(range(10), 3)}))],
     MCv(F(sum(1 for t in iproduct("AG", repeat=3) if "A" in t), 8)),
+])
+
+T3, T4, T6 = "Latihan Terpadu — Aljabar Dasar", "Latihan Terpadu — Teori Bilangan Dasar", "Latihan Terpadu — Geometri Dasar"
+_R = range(-60, 60)
+_f25 = lambda x: (2 * x + 3) * (x - 4)
+_simp = [lambda x: F(x - 2, x + 2), lambda x: F(x + 2, x - 2), lambda x: F(x - 2), lambda x: F(1)]
+_ineq = [lambda a, b: -a > -b, lambda a, b: F(1, a) < F(1, b), lambda a, b: a * a < b * b, lambda a, b: a - b < 0]
+EXPECTED["terpadu3"] = seq(T3, [
+    next(x for x in _R if 3 * (x - 2) + 5 == 2 * x + 7),
+    next(x * x + y * y for x in _R for y in _R if x + y == 9 and x * y == 14),
+    next(x * x + y * y for x in _R for y in _R if x - y == 4 and x * y == 21),
+    round(((4 + 12**0.5) / 2) ** 3 + ((4 + 12**0.5) / 2) ** -3),
+    (_f25(1) - _f25(-1)) // 2,
+    sum(x for x in _R if x * x - 7 * x + 10 == 0),
+    next(x * y for x in _R for y in _R if 2 * x + 3 * y == 17 and 3 * x - y == 9),
+    sum(1 for x in _R if -3 <= 2 * x + 1 < 9),
+    max(x for x in _R if F(x, 3) - F(x, 4) < 2),
+    next(x + 4 for x in range(0, 200, 2) if x + (x + 2) + (x + 4) == 138),
+    next(x for x in _R if F(x + 1, 3) - F(x - 1, 4) == 2),
+    next(a**3 + b**3 for a in _R for b in _R if a + b == 5 and a * b == 6),
+    next((x + y) ** 2 - (x - y) ** 2 for x in _R for y in _R if x * y == 6),
+    frac(next(F(k, 60) for k in range(-600, 600) if 4 * F(k, 60) - 1 == F(k, 60) + 1)),
+    "ABCD"[[all(g(x) == F(x * x - 4, x * x + 4 * x + 4) for x in (0, 1, 3, 5, 7)) for g in _simp].index(True)],
+    "ABCD"[[all(t(a, b) for a in range(1, 30) for b in range(1, a)) for t in _ineq].index(True)],
+])
+EXPECTED["terpadu4"] = seq(T4, [
+    math.gcd(84, 126), math.lcm(12, 18, 30),
+    sum(1 for t in range(1, 121) if t % 8 == 0 and t % 12 == 0),
+    pow(8, 2026, 10), (pow(3, 100, 10) + pow(7, 100, 10)) % 10, len(divisors(360)), zeros(75), pow(2, 100, 7),
+    sum(fact(k) for k in range(1, 51)) % 12,
+    next(m for m in range(1, 10000) if all(m % d == 1 for d in range(2, 7)) and m % 7 == 0),
+    sum(1 for m in range(1, 201) if m % 3 == 0 and m % 5),
+    sum(1 for x in range(1, 200) for y in range(1, 200) if x * y - x - y == 11),
+    next(a for a in range(10) if int(f"4{a}52") % 9 == 0),
+    sum(divisors(36)),
+    next(b for b in range(1, 1000) if math.gcd(36, b) == 6 and math.lcm(36, b) == 180),
+    "ABCD"[[is_prime(m) for m in (91, 119, 127, 133)].index(True)],
+])
+_dist = lambda p, q: exact_sqrt((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2)
+EXPECTED["terpadu6"] = seq(T6, [
+    exact_sqrt(20**2 + 21**2), (9 - 2) * 180, 360 // 24, max(F(180 * k, 9) for k in (2, 3, 4)),
+    next(p * l for p in range(1, 17) for l in range(1, 17) if p + l == 17 and p * p + l * l == 169),
+    2 * PI7 * 21, F(6, 4) * 10,
+    180 - 112, _dist((1, 2), (13, 7)), shoelace((2, 1), (10, 3), (4, 9)),
+    exact_sqrt(13**2 - 12**2), exact_sqrt(13**2 - (7 - 2) ** 2), 2 * (4 * 5 + 4 * 6 + 5 * 6),
+    F(2, 5) ** 2 * 75,
+    frac(F(1, 4) / (F(1, 4) * 2)),  # (s/2)^2 : (s·√2/2)^2 with s = 1
+    "ABCD"[[a * a + b * b == c * c for a, b, c in ((9, 40, 41), (8, 15, 17), (7, 24, 25), (6, 9, 11))].index(False)],
 ])
 
 

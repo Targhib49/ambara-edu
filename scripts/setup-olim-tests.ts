@@ -12,7 +12,7 @@
  * (content/olim-final.ts): one EXAM in a last chapter, "Ujian Akhir
  * Olimpiade", which apply creates after Bab 11 if it isn't there yet.
  *
- * `terpadu1`, `terpadu2` and `terpadu5` do the same for the Latihan Terpadu of
+ * `terpadu1` … `terpadu6` do the same for the Latihan Terpadu of
  * those Bab (content/olim-terpadu.ts): MASTERY practice, placed just before
  * the Bab's Ujian Bab, like the Bab 7–10 ones.
  *

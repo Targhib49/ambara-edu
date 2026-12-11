@@ -1,12 +1,12 @@
 /**
- * Latihan Terpadu for Bab 1, 2 and 5 of "Persiapan Olimpiade Matematika SMP",
- * the three Bab that had no mixed practice set (approved proposal,
- * docs/olympiad-merge-proposal.md). Same shape as the Bab 7–10 ones: MASTERY
+ * Latihan Terpadu for Bab 1–6 of "Persiapan Olimpiade Matematika SMP", the
+ * Bab that had no mixed practice set (approved proposal,
+ * docs/olympiad-merge-proposal.md; Bab 1, 2 and 5 first, then 3, 4 and 6). Same shape as the Bab 7–10 ones: MASTERY
  * (Playground practice, instant feedback), 16 short questions over the whole
  * Bab, 1 point each, no hints. Read by scripts/setup-olim-tests.ts terpadu;
  * answers recomputed in check-olim-pairs.py terpadu.
  */
-import { BIG, FRAC, r } from "./olim-pairs-helpers";
+import { BIG, FRAC, NEG, r } from "./olim-pairs-helpers";
 import { Fr, MC, N } from "./olim-tests-types";
 import type { Question } from "./math-types";
 
@@ -70,6 +70,85 @@ export const TERPADU: OlimTerpadu[] = [
         r`Kalau semuanya ayam, kakinya 60. Setiap kambing menambah 2 kaki, jadi ada $(84 - 60) : 2 = 12$ kambing.`),
       MC("Harga sebuah barang dinaikkan 20%, lalu harga barunya diturunkan 20%. Dibanding harga semula, harga akhirnya …",
         ["sama saja", "naik 4%", "turun 4%", "turun 20%"], "C", r`$1{,}2 \times 0{,}8 = 0{,}96$, jadi turun $4\%$.`),
+    ],
+  },
+  {
+    bab: 3,
+    questions: [
+      N(r`Tentukan $x$ yang memenuhi $3(x - 2) + 5 = 2x + 7$.`, 8, r`$3x - 6 + 5 = 2x + 7$, jadi $3x - 1 = 2x + 7$ dan $x = 8$.`),
+      N(r`Jika $x + y = 9$ dan $xy = 14$, berapa $x^2 + y^2$?`, 53, r`$x^2 + y^2 = (x + y)^2 - 2xy = 81 - 28 = 53$.`),
+      N(r`Jika $x - y = 4$ dan $xy = 21$, berapa $x^2 + y^2$?`, 58, r`$x^2 + y^2 = (x - y)^2 + 2xy = 16 + 42 = 58$.`),
+      N(r`Jika $x + \frac1x = 4$, berapa $x^3 + \frac1{x^3}$?`, 52, r`$x^3 + \frac1{x^3} = \left(x + \frac1x\right)^3 - 3\left(x + \frac1x\right) = 64 - 12 = 52$.`),
+      N(r`Bentuk $(2x + 3)(x - 4)$ dijabarkan. Berapa koefisien $x$-nya? ${NEG}`, -5, r`$2x^2 - 8x + 3x - 12 = 2x^2 - 5x - 12$, jadi koefisien $x$ adalah $-5$.`),
+      N(r`Berapa jumlah semua nilai $x$ yang memenuhi $x^2 - 7x + 10 = 0$?`, 7, r`$x^2 - 7x + 10 = (x - 2)(x - 5)$, jadi $x = 2$ atau $x = 5$, jumlahnya $7$.`),
+      N(r`Diketahui $2x + 3y = 17$ dan $3x - y = 9$. Berapa $xy$?`, 12, r`Dari persamaan kedua $y = 3x - 9$. Substitusi: $2x + 9x - 27 = 17$, jadi $x = 4$ dan $y = 3$. Maka $xy = 12$.`),
+      N(r`Ada berapa bilangan bulat $x$ yang memenuhi $-3 \le 2x + 1 < 9$?`, 6, r`Kurangi 1 lalu bagi 2: $-2 \le x < 4$, yaitu $x = -2, -1, 0, 1, 2, 3$. Ada $6$.`),
+      N(r`Berapa bilangan bulat $x$ terbesar yang memenuhi $\frac x3 - \frac x4 < 2$?`, 23, r`$\frac x3 - \frac x4 = \frac x{12} < 2$, jadi $x < 24$ dan yang terbesar $23$.`),
+      N("Jumlah tiga bilangan genap berurutan adalah 138. Berapa bilangan yang terbesar?", 48, r`Misalkan bilangannya $x - 2$, $x$, $x + 2$. Maka $3x = 138$, $x = 46$, dan yang terbesar $48$.`),
+      N(r`Tentukan $x$ yang memenuhi $\frac{x + 1}3 - \frac{x - 1}4 = 2$.`, 17, r`Kalikan 12: $4(x + 1) - 3(x - 1) = 24$, jadi $x + 7 = 24$ dan $x = 17$.`),
+      N(r`Jika $a + b = 5$ dan $ab = 6$, berapa $a^3 + b^3$?`, 35, r`$a^3 + b^3 = (a + b)^3 - 3ab(a + b) = 125 - 90 = 35$.`),
+      N(r`Jika $xy = 6$, berapa $(x + y)^2 - (x - y)^2$?`, 24, r`$(x + y)^2 - (x - y)^2 = 4xy = 24$.`),
+      Fr(r`Tentukan $x$ yang memenuhi $4x - 1 = x + 1$. ${FRAC}`, "2/3", r`$3x = 2$, jadi $x = \frac23$.`),
+      MC(r`Untuk $x \ne -2$, bentuk sederhana dari $\frac{x^2 - 4}{x^2 + 4x + 4}$ adalah …`, [r`$\frac{x - 2}{x + 2}$`, r`$\frac{x + 2}{x - 2}$`, "$x - 2$", "$1$"], "A",
+        r`$\frac{(x - 2)(x + 2)}{(x + 2)^2} = \frac{x - 2}{x + 2}$.`),
+      MC(r`Jika $a > b > 0$, manakah yang pasti benar?`, [r`$-a > -b$`, r`$\frac1a < \frac1b$`, "$a^2 < b^2$", "$a - b < 0$"], "B",
+        r`Mengalikan dengan bilangan negatif membalik tanda, jadi $-a < -b$. Membagi $a > b$ dengan $ab > 0$ memberi $\frac1b > \frac1a$. Pilihan lainnya salah, misalnya untuk $a = 3$, $b = 2$.`),
+    ],
+  },
+  {
+    bab: 4,
+    questions: [
+      N(r`Berapa FPB dari $84$ dan $126$?`, 42, r`$84 = 2^2 \cdot 3 \cdot 7$ dan $126 = 2 \cdot 3^2 \cdot 7$, jadi FPB-nya $2 \cdot 3 \cdot 7 = 42$.`),
+      N(r`Berapa KPK dari $12$, $18$, dan $30$?`, 180, r`$12 = 2^2 \cdot 3$, $18 = 2 \cdot 3^2$, $30 = 2 \cdot 3 \cdot 5$, jadi KPK-nya $2^2 \cdot 3^2 \cdot 5 = 180$.`),
+      N("Lampu A berkedip setiap 8 detik dan lampu B setiap 12 detik. Keduanya berkedip bersamaan pada detik ke-0. Berapa kali lagi mereka berkedip bersamaan dalam 2 menit pertama?", 5,
+        r`Mereka berkedip bersama setiap KPK$(8, 12) = 24$ detik: detik ke-24, 48, 72, 96, 120. Ada $5$ kali.`),
+      N(r`Berapa angka satuan dari $8^{2026}$?`, 4, r`Angka satuan pangkat 8 berulang $8, 4, 2, 6$. Karena $2026 = 4 \cdot 506 + 2$, angka satuannya sama dengan $8^2$, yaitu $4$.`),
+      N(r`Berapa angka satuan dari $3^{100} + 7^{100}$?`, 2, r`Keduanya berulang dengan periode 4, dan $100$ habis dibagi 4, jadi angka satuannya $1 + 1 = 2$.`),
+      N(r`Ada berapa faktor positif dari $360$?`, 24, r`$360 = 2^3 \cdot 3^2 \cdot 5$, jadi banyak faktornya $(3 + 1)(2 + 1)(1 + 1) = 24$.`),
+      N(r`Ada berapa angka nol di akhir $75!$?`, 18, r`Hitung faktor 5: $\lfloor 75/5 \rfloor + \lfloor 75/25 \rfloor = 15 + 3 = 18$.`),
+      N(r`Berapa sisa $2^{100}$ dibagi $7$?`, 2, r`$2^3 = 8 \equiv 1 \pmod 7$. Karena $100 = 3 \cdot 33 + 1$, $2^{100} \equiv 2 \pmod 7$.`),
+      N(r`Berapa sisa $1! + 2! + 3! + \cdots + 50!$ dibagi $12$?`, 9, r`Mulai $4! = 24$, setiap suku habis dibagi 12. Sisanya dari $1 + 2 + 6 = 9$.`),
+      N("Berapa bilangan asli terkecil yang bersisa 1 jika dibagi 2, 3, 4, 5, maupun 6, dan habis dibagi 7?", 301,
+        r`Bilangannya berbentuk $60k + 1$. Coba $k = 1, 2, \ldots$: $61, 121, 181, 241, 301$, dan $301 = 7 \cdot 43$.`),
+      N("Ada berapa bilangan dari 1 sampai 200 yang habis dibagi 3 tetapi tidak habis dibagi 5?", 53,
+        r`Kelipatan 3 ada $66$; di antaranya kelipatan 15 ada $13$. Jadi $66 - 13 = 53$.`),
+      N(r`Ada berapa pasangan bilangan bulat positif $(x, y)$ yang memenuhi $xy - x - y = 11$?`, 6,
+        r`Tambah 1: $(x - 1)(y - 1) = 12$. Kedua faktor positif, dan 12 punya 6 faktor positif, jadi ada $6$ pasangan.`),
+      N(r`Bilangan $\overline{4A52}$ habis dibagi 9. Berapa angka $A$?`, 7, r`Jumlah angkanya $11 + A$ harus kelipatan 9, jadi $A = 7$.`),
+      N(r`Berapa jumlah semua faktor positif dari $36$?`, 91, r`$1 + 2 + 3 + 4 + 6 + 9 + 12 + 18 + 36 = 91$, atau $(1 + 2 + 4)(1 + 3 + 9) = 91$.`),
+      N(r`FPB dua bilangan adalah $6$ dan KPK-nya $180$. Jika salah satunya $36$, berapa bilangan yang lain?`, 30,
+        r`Hasil kali dua bilangan sama dengan FPB $\times$ KPK $= 1080$, jadi bilangan yang lain $1080 : 36 = 30$.`),
+      MC("Manakah yang merupakan bilangan prima?", ["91", "119", "127", "133"], "C",
+        r`$91 = 7 \cdot 13$, $119 = 7 \cdot 17$, $133 = 7 \cdot 19$. Sedangkan $127$ tidak habis dibagi 2, 3, 5, 7, maupun 11, jadi prima.`),
+    ],
+  },
+  {
+    bab: 6,
+    questions: [
+      N("Sisi siku-siku sebuah segitiga siku-siku panjangnya 20 cm dan 21 cm. Berapa cm panjang sisi miringnya?", 29, r`$\sqrt{20^2 + 21^2} = \sqrt{841} = 29$.`),
+      N("Berapa derajat jumlah sudut dalam segi-9?", 1260, r`$(9 - 2) \times 180^\circ = 1260^\circ$.`),
+      N(r`Setiap sudut luar sebuah segi-$n$ beraturan besarnya $24^\circ$. Berapa $n$?`, 15, r`Jumlah sudut luar selalu $360^\circ$, jadi $n = 360 : 24 = 15$.`),
+      N(r`Besar sudut-sudut sebuah segitiga berbanding $2 : 3 : 4$. Berapa derajat sudut terbesarnya?`, 80, r`$\frac49 \times 180^\circ = 80^\circ$.`),
+      N("Keliling sebuah persegi panjang 34 cm dan diagonalnya 13 cm. Berapa cm² luasnya?", 60,
+        r`$p + l = 17$ dan $p^2 + l^2 = 169$. Maka $2pl = 17^2 - 169 = 120$, jadi luasnya $pl = 60$.`),
+      N(r`Berapa cm keliling lingkaran berjari-jari 21 cm? (pakai $\pi = \frac{22}7$)`, 132, r`$2 \times \frac{22}7 \times 21 = 132$.`),
+      N("Tiang setinggi 6 m membentuk bayangan 4 m. Pada saat yang sama, bayangan sebuah pohon 10 m. Berapa m tinggi pohon itu?", 15,
+        r`Segitiganya sebangun: $\frac{t}{10} = \frac64$, jadi $t = 15$.`),
+      N(r`Pada segiempat tali busur $ABCD$, $\angle B = 112^\circ$. Berapa derajat $\angle D$?`, 68, r`Sudut berhadapan pada segiempat tali busur berjumlah $180^\circ$, jadi $\angle D = 68^\circ$.`),
+      N(r`Berapa jarak titik $(1, 2)$ dan $(13, 7)$?`, 13, r`$\sqrt{12^2 + 5^2} = \sqrt{169} = 13$.`),
+      N(r`Berapa luas segitiga dengan titik sudut $(2, 1)$, $(10, 3)$, dan $(4, 9)$?`, 30,
+        r`Rumus tali sepatu: $\frac12 \left| 2(3 - 9) + 10(9 - 1) + 4(1 - 3) \right| = \frac12 \cdot 60 = 30$.`),
+      N("Sebuah lingkaran berjari-jari 13 cm memiliki tali busur sepanjang 24 cm. Berapa cm jarak tali busur itu ke pusat lingkaran?", 5,
+        r`Garis dari pusat yang tegak lurus tali busur membaginya dua: $\sqrt{13^2 - 12^2} = 5$.`),
+      N("Dua lingkaran berjari-jari 7 cm dan 2 cm, dan jarak kedua pusatnya 13 cm. Berapa cm panjang garis singgung persekutuan luarnya?", 12,
+        r`$\sqrt{13^2 - (7 - 2)^2} = \sqrt{144} = 12$.`),
+      N("Berapa cm² luas permukaan balok berukuran 4 cm × 5 cm × 6 cm?", 148, r`$2(4 \cdot 5 + 4 \cdot 6 + 5 \cdot 6) = 2 \cdot 74 = 148$.`),
+      N(r`Pada segitiga $ABC$, $DE \parallel BC$ dengan $D$ pada $AB$ dan $E$ pada $AC$, dan $AD : DB = 2 : 3$. Luas $ABC$ 75 cm². Berapa cm² luas segitiga $ADE$?`, 12,
+        r`$ADE$ sebangun dengan $ABC$ dengan perbandingan sisi $2 : 5$, jadi luasnya $\left(\frac25\right)^2 \times 75 = 12$.`),
+      Fr(`Sebuah persegi memiliki lingkaran dalam (menyinggung keempat sisinya) dan lingkaran luar (melalui keempat titik sudutnya). Berapa perbandingan luas lingkaran dalam terhadap luas lingkaran luar? ${FRAC}`, "1/2",
+        r`Untuk persegi bersisi $s$, jari-jari lingkaran dalam $\frac s2$ dan jari-jari lingkaran luar $\frac{s\sqrt2}2$. Perbandingan kuadratnya $\frac{1/4}{2/4} = \frac12$.`),
+      MC("Segitiga dengan panjang sisi berikut, manakah yang BUKAN segitiga siku-siku?", ["9, 40, 41", "8, 15, 17", "7, 24, 25", "6, 9, 11"], "D",
+        r`$81 + 1600 = 1681$, $64 + 225 = 289$, $49 + 576 = 625$, tetapi $36 + 81 = 117 \ne 121$.`),
     ],
   },
   {
