@@ -5,6 +5,7 @@ import { updateQuestion, type UpdateQuestionInput } from "@/lib/actions/quizzes"
 import { useT } from "@/lib/i18n/client";
 import { PART_LETTERS } from "@/lib/quiz/format";
 import type { QuestionType } from "@/generated/prisma/enums";
+import { MAX_OPTIONS, OPTION_LETTERS } from "@/lib/quiz/letters";
 
 const inputCls =
   "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm focus:border-focus focus:outline-none";
@@ -13,7 +14,7 @@ const hintCls = "mt-1 text-xs text-ink-subtle";
 const smallBtn =
   "rounded border border-line-strong bg-surface px-2 py-1 text-xs text-ink-muted hover:bg-surface-sunken disabled:opacity-40";
 
-const LETTERS = ["A", "B", "C", "D"] as const;
+const LETTERS = OPTION_LETTERS;
 
 /**
  * True inside a practice-style quiz: points mean nothing there (practice is
@@ -129,7 +130,21 @@ function ChoiceEditor({ question, multi }: { question: QuestionForEdit; multi: b
   const [correctIdx, setCorrectIdx] = useState<Set<number>>(
     new Set(initialLetters.map((l) => LETTERS.indexOf(l as (typeof LETTERS)[number])).filter((i) => i >= 0))
   );
+  // Graded options (CPNS TKP): a 1–5 score per option instead of one right answer.
+  const initialScores = multi ? undefined : (question.correctAnswer as { scores?: Record<string, number> })?.scores;
+  const [scores, setScores] = useState<number[] | null>(
+    initialScores ? options.map((_, i) => initialScores[LETTERS[i]] ?? 1) : null
+  );
   const { pending, saved, error, save } = useSave(question.id);
+
+  function toggleScored(on: boolean) {
+    // Start from the current right answer: it scores 5, the rest 1 until set.
+    setScores(on ? options.map((_, i) => (correctIdx.has(i) ? 5 : 1)) : null);
+  }
+
+  function setScore(i: number, value: number) {
+    setScores((prev) => (prev ? prev.map((s, idx) => (idx === i ? value : s)) : prev));
+  }
 
   function toggleCorrect(i: number) {
     setCorrectIdx((prev) => {
@@ -146,12 +161,15 @@ function ChoiceEditor({ question, multi }: { question: QuestionForEdit; multi: b
   }
 
   function addOption() {
-    setOptions((prev) => (prev.length >= 4 ? prev : [...prev, ""]));
+    if (options.length >= MAX_OPTIONS) return;
+    setOptions((prev) => [...prev, ""]);
+    setScores((prev) => (prev ? [...prev, 1] : prev));
   }
 
   function removeOption(i: number) {
     if (options.length <= 2) return;
     setOptions((prev) => prev.filter((_, idx) => idx !== i));
+    setScores((prev) => (prev ? prev.filter((_, idx) => idx !== i) : prev));
     setCorrectIdx((prev) => {
       const next = new Set<number>();
       for (const idx of prev) {
@@ -164,6 +182,21 @@ function ChoiceEditor({ question, multi }: { question: QuestionForEdit; multi: b
 
   function handleSubmit() {
     const letters = [...correctIdx].sort((a, b) => a - b).map((i) => LETTERS[i]);
+    if (scores) {
+      // The 5-point option is the answer; the schema refuses a set without one.
+      const best = scores.indexOf(5);
+      save({
+        prompt,
+        points,
+        explanation,
+        options,
+        correctAnswer: {
+          letter: LETTERS[best >= 0 ? best : 0],
+          scores: Object.fromEntries(scores.map((s, i) => [LETTERS[i], s])),
+        },
+      });
+      return;
+    }
     save({
       prompt,
       points,
@@ -190,15 +223,38 @@ function ChoiceEditor({ question, multi }: { question: QuestionForEdit; multi: b
         setExplanation={setExplanation}
       />
       <div>
-        <label className={labelCls}>{t(multi ? "qEditor.optionsMulti" : "qEditor.options")}</label>
+        <label className={labelCls}>
+          {t(multi ? "qEditor.optionsMulti" : scores ? "qEditor.optionsScored" : "qEditor.options")}
+        </label>
+        {!multi && (
+          <label className="mb-1.5 flex items-center gap-2 text-xs text-ink-muted">
+            <input type="checkbox" checked={!!scores} onChange={(e) => toggleScored(e.target.checked)} />
+            {t("qEditor.scoredOptions")}
+          </label>
+        )}
         <div className="space-y-1.5">
           {options.map((opt, i) => (
             <div key={i} className="flex items-center gap-2">
-              <input
-                type={multi ? "checkbox" : "radio"}
-                checked={correctIdx.has(i)}
-                onChange={() => toggleCorrect(i)}
-              />
+              {scores ? (
+                <select
+                  value={scores[i] ?? 1}
+                  onChange={(e) => setScore(i, Number(e.target.value))}
+                  className="rounded-md border border-line px-1 py-0.5 text-xs"
+                  aria-label={t("qEditor.optionScore", { letter: LETTERS[i] })}
+                >
+                  {[5, 4, 3, 2, 1].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type={multi ? "checkbox" : "radio"}
+                  checked={correctIdx.has(i)}
+                  onChange={() => toggleCorrect(i)}
+                />
+              )}
               <span className="w-5 text-xs text-ink-faint">{LETTERS[i]}.</span>
               <input
                 value={opt}
@@ -217,7 +273,7 @@ function ChoiceEditor({ question, multi }: { question: QuestionForEdit; multi: b
             </div>
           ))}
         </div>
-        {options.length < 4 && (
+        {options.length < MAX_OPTIONS && (
           <button type="button" onClick={addOption} className={`${smallBtn} mt-1.5`}>
             {t("qEditor.addOption")}
           </button>

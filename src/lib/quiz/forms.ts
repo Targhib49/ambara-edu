@@ -25,6 +25,8 @@ type QuestionRow = {
   points: number;
   options: string[];
   correctAnswer: unknown;
+  /** The subtest in a sectioned test (CPNS: TWK, TIU, TKP). */
+  section?: string | null;
 };
 
 export function questionStructure(question: QuestionRow): QuestionStructure | undefined {
@@ -88,6 +90,7 @@ export function toQuestionForForm(question: QuestionRow): QuestionForForm {
     prompt: question.prompt,
     points: question.points,
     options: question.options,
+    ...(question.section ? { section: question.section } : {}),
     // Test cases are deliberately sent to the student; only CODE has any. A
     // hidden one is run with the rest but its input and output aren't shown.
     ...codeParts(question),

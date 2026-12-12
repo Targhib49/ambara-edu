@@ -506,6 +506,10 @@ model Quiz {
   // answer costs. A blank answer costs nothing. Null = a wrong answer scores 0,
   // as everywhere else. Only auto-graded questions are penalised.
   wrongPenalty           Float?
+  // A test scored per subtest, each with its own pass line (CPNS SKD):
+  // { sections: [{ key, label, passMin }], showRaw }. Shape checked by Zod in
+  // src/lib/quiz/sections.ts. Null = one score, as everywhere else.
+  sectionRules           Json?
   questions     Question[]
   submissions   Submission[]
   submissionAttempts SubmissionAttempt[]
@@ -604,6 +608,9 @@ model Question {
   // Step-by-step hints a Pemanasan (WARMUP) shows one at a time on request.
   // Other styles ignore them.
   hints         String[]     @default([])
+  // The subtest the question belongs to in a sectioned test (CPNS SKD: "TWK",
+  // "TIU", "TKP"), matching a key in its quiz's sectionRules. Null elsewhere.
+  section       String?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 

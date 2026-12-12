@@ -56,6 +56,8 @@ const HEADER_ALIASES: Record<string, string> = {
   c: "option_c",
   option_d: "option_d",
   d: "option_d",
+  option_e: "option_e",
+  e: "option_e",
   correct_answer: "correct_answer",
   answer: "correct_answer",
   points: "points",
@@ -125,7 +127,7 @@ export function validateRows(rows: Record<string, string>[]): ImportResult {
       points = parsedPoints;
     }
 
-    const options = (["option_a", "option_b", "option_c", "option_d"] as const)
+    const options = (["option_a", "option_b", "option_c", "option_d", "option_e"] as const)
       .map((key) => row[key] ?? "")
       .filter((v) => v !== "");
 
@@ -141,7 +143,7 @@ export function validateRows(rows: Record<string, string>[]): ImportResult {
         .split(";")
         .map((s) => s.trim().toUpperCase())
         .filter(Boolean);
-      const validLetters = ["A", "B", "C", "D"].slice(0, options.length);
+      const validLetters = ["A", "B", "C", "D", "E"].slice(0, options.length);
       const invalid = letters.filter((l) => !validLetters.includes(l));
       if (letters.length === 0) {
         errors.push({ rowNumber, message: `Missing correct_answer (expected a letter like "B", or "A;C" for multi_select).` });

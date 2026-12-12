@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { QuestionType } from "@/generated/prisma/enums";
+import { OPTION_LETTERS } from "@/lib/quiz/letters";
 import { projectStepResponseSchema, projectStepSchema } from "@/lib/projects/schema";
 
-const LETTER = z.enum(["A", "B", "C", "D"]);
+const LETTER = z.enum(OPTION_LETTERS);
 
 /** How a gap is written in a FILL_BLANKS question's code. */
 export const BLANK_MARK = "[___]";
@@ -33,8 +34,23 @@ export type TestCase = z.infer<typeof testCaseSchema>;
  * phase stored `{}` — the default keeps them parsing as "no test cases"
  * (manual review only).
  */
+/** TKP-style graded options: every option earns 1–5 of 5, none is simply wrong. */
+export const optionScoresSchema = z.partialRecord(LETTER, z.number().int().min(1).max(5));
+export type OptionScores = z.infer<typeof optionScoresSchema>;
+
 export const correctAnswerSchemas = {
-  MULTIPLE_CHOICE: z.object({ letter: LETTER }),
+  /**
+   * `letter` is the right option. With `scores` (the CPNS TKP shape) every
+   * option earns a share of the points instead: scores[letter] / 5. `letter`
+   * must then be the 5-point option, so everything that only knows "the right
+   * answer" (answer keys, mastery, the board) still points at the best one.
+   */
+  MULTIPLE_CHOICE: z
+    .object({ letter: LETTER, scores: optionScoresSchema.optional() })
+    .refine((a) => !a.scores || a.scores[a.letter] === 5, {
+      message: "with scores, the answer letter must be the option that scores 5",
+      path: ["scores"],
+    }),
   MULTI_SELECT: z.object({ letters: z.array(LETTER).min(1) }),
   NUMERIC: z.object({ value: z.number(), tolerance: z.number().min(0) }),
   SHORT_TEXT: z.discriminatedUnion("kind", [

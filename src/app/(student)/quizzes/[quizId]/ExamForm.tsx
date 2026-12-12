@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { MathText } from "@/components/quiz/MathText";
 import { submitQuizAnswers } from "@/lib/actions/quizzes";
@@ -115,22 +115,28 @@ export function ExamForm({
         {questions.map((q, i) => {
           const isAnswered = responses[q.id] !== undefined;
           const isCurrent = i === index;
+          // A sectioned test (CPNS SKD) gets a heading where each subtest starts.
+          const startsSection = !!q.section && q.section !== questions[i - 1]?.section;
           return (
-            <button
-              key={q.id}
-              type="button"
-              onClick={() => go(i)}
-              aria-current={isCurrent ? "step" : undefined}
-              aria-label={t("exam.navItem", { n: i + 1 }) + (isAnswered ? `, ${t("exam.answered")}` : "") + (flags.has(q.id) ? `, ${t("exam.flagged")}` : "")}
-              className={`relative h-11 rounded-[10px] border-2 text-sm font-semibold tabular-nums ${
-                isAnswered ? "border-brand bg-brand text-white" : "border-line-strong bg-surface text-ink-soft"
-              } ${isCurrent ? "!border-ink" : ""}`}
-            >
-              {i + 1}
-              {flags.has(q.id) && (
-                <span className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-surface bg-[#f08a24]" aria-hidden />
+            <Fragment key={q.id}>
+              {startsSection && (
+                <p className="col-span-5 pt-1 text-xs font-bold uppercase tracking-wider text-ink-subtle">{q.section}</p>
               )}
-            </button>
+              <button
+                type="button"
+                onClick={() => go(i)}
+                aria-current={isCurrent ? "step" : undefined}
+                aria-label={t("exam.navItem", { n: i + 1 }) + (isAnswered ? `, ${t("exam.answered")}` : "") + (flags.has(q.id) ? `, ${t("exam.flagged")}` : "")}
+                className={`relative h-11 rounded-[10px] border-2 text-sm font-semibold tabular-nums ${
+                  isAnswered ? "border-brand bg-brand text-white" : "border-line-strong bg-surface text-ink-soft"
+                } ${isCurrent ? "!border-ink" : ""}`}
+              >
+                {i + 1}
+                {flags.has(q.id) && (
+                  <span className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-surface bg-[#f08a24]" aria-hidden />
+                )}
+              </button>
+            </Fragment>
           );
         })}
       </div>
@@ -186,6 +192,11 @@ export function ExamForm({
             <section aria-labelledby="exam-q" className="space-y-5 rounded-[26px] border border-line bg-surface p-5 sm:p-8">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-display text-xl font-extrabold text-ink">{t("exam.question", { n: index + 1 })}</span>
+                {question.section && (
+                  <span className="inline-flex h-[26px] items-center rounded-full bg-surface-sunken px-2.5 text-xs font-bold text-ink-soft">
+                    {question.section}
+                  </span>
+                )}
                 <span className="inline-flex h-[26px] items-center rounded-full bg-brand-soft px-2.5 text-xs font-semibold text-brand-ink">
                   {t(TYPE_LABEL[question.type] ?? "exam.type.choice")}
                 </span>

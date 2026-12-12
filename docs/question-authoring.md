@@ -31,12 +31,30 @@ and please fix this page.
 ## The question types
 
 ### MULTIPLE_CHOICE
-`options`: 2–4 strings, in order A, B, C, D.
+`options`: 2–5 strings, in order A, B, C, D, E (`OPTION_LETTERS` in
+`src/lib/quiz/letters.ts`; the import sheet has an `option_e` column).
 ```json
 { "letter": "B" }
 ```
 Right or wrong. A try-out or exam with shuffling on reorders the options per
 attempt, so an option must never refer to another by letter ("both A and C").
+
+**Scored options** (CPNS TKP: every response is worth 1–5). Add `scores`,
+one integer 1–5 per option; the key `letter` must be the option scored 5:
+```json
+{ "letter": "D", "scores": { "A": 3, "B": 1, "C": 2, "D": 5, "E": 4 } }
+```
+The question earns `points × score / 5`, and nothing when left blank. Only the
+5 counts as correct; the results page lists every option with its score, and
+a WARMUP tells the student what their pick was worth. In the editor this is
+the "scored options" checkbox. TKP options should vary in length, so the
+best one isn't simply the longest.
+
+**Picture options and prompts** (TIU figural). An option whose text is
+`figure:/figures/cpns/<file>.svg` is shown as that image, and a fenced block
+````` ```figure ````` holding such a path shows a picture inside a prompt. Only
+files under `/figures/` in `public/` are allowed, so a figure has to ship with
+the code: **push the files before publishing a question that uses them.**
 
 ### MULTI_SELECT
 ```json
@@ -214,6 +232,16 @@ PROJECT are graded (`isGradedStyle`); the rest are practice.
 
 Don't write questions for `DRILL` or `REVIEW` quizzes; they're never shown.
 
+**Subtests** (CPNS SKD: TWK, TIU, TKP). `Question.section` is a short key, and
+`Quiz.sectionRules` lists the sections in exam order:
+```json
+{ "sections": [{ "key": "TWK", "label": "TWK", "passMin": 65 }, …], "showRaw": true }
+```
+A timed quiz then shuffles inside each section only, the exam's question list
+gets a heading at each section, and the results page shows a score and a
+pass line per section (`passMin`, raw points), plus raw points out of the
+total when `showRaw` is true. Questions without rules play as before.
+
 **After a lesson** a quiz with `lessonId` set is one of a pair: the WARMUP
 first, then the CHECK (the student pages order them by style, not by date).
 
@@ -271,4 +299,14 @@ app's grader, so outputs are never typed by hand. Locally the build uses the
 system compiler (set `CPP_BUILD_CXX` for a working GCC). Before rolling a
 chapter out, also run its CODE tests and compile-error questions on Wandbox
 itself, because that is what grades the students.
+
+## CPNS SKD course (Dec 2026)
+
+"Persiapan SKD CPNS" is built by `scripts/setup-cpns.ts <bab|all>
+validate|plan|apply|publish` from `scripts/content/cpns-bab<n>.ts`; the
+builders (`mc`, `num`, `qc`, `tkp`, `fig`, `tag`) are in `cpns-types.ts` and
+the figure drawing in `cpns-figures.ts`. All questions have five options and
+are worth 5 points. `validate` regenerates `public/figures/cpns/` and runs
+every key through the real grader. Every question is written for this
+course: nothing is taken from published question banks or past papers.
 

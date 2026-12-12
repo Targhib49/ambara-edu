@@ -15,7 +15,7 @@ export const SUBMISSION_STATUS_BADGE_CLASS: Record<SubmissionStatus, string> = {
 export const PART_LETTERS = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
 
 function optionText(letter: string, options: string[], withLetter = true) {
-  const idx = "ABCD".indexOf(letter);
+  const idx = "ABCDE".indexOf(letter);
   if (!options[idx]) return letter;
   return withLetter ? `${letter}. ${options[idx]}` : options[idx];
 }
@@ -35,7 +35,10 @@ export function formatCorrectAnswer(type: QuestionType, correctAnswer: unknown, 
   switch (type) {
     case "MULTIPLE_CHOICE": {
       const a = parseCorrectAnswer(type, correctAnswer);
-      return optionText(a.letter, options);
+      if (!a.scores) return optionText(a.letter, options);
+      // Graded options (TKP): the best one, then what every option scores.
+      const scores = Object.entries(a.scores).map(([letter, score]) => `${letter} ${score}`).join(" · ");
+      return `${optionText(a.letter, options)} [${scores}]`;
     }
     case "MULTI_SELECT": {
       const a = parseCorrectAnswer(type, correctAnswer);

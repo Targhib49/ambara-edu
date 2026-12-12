@@ -12,7 +12,7 @@ import { ShareQuestionButton } from "@/components/board/ShareQuestionButton";
 type Phase =
   | { kind: "answering" }
   | { kind: "correct"; explanation: string }
-  | { kind: "wrong" }
+  | { kind: "wrong"; optionScore?: number }
   | { kind: "revealed"; explanation: string; answer: string };
 
 /**
@@ -96,7 +96,7 @@ export function MasteryPractice({
         if (result.complete && queue.length === 1) setCompletedRuns((n) => n + 1);
         setPhase({ kind: "correct", explanation: result.explanation });
       } else {
-        setPhase({ kind: "wrong" });
+        setPhase({ kind: "wrong", optionScore: result.optionScore });
       }
     });
   }
@@ -213,7 +213,7 @@ export function MasteryPractice({
           )}
           {phase.kind === "wrong" && (
             <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
-              {t("practice.wrong")}
+              {phase.optionScore !== undefined ? t("practice.optionScore", { score: phase.optionScore }) : t("practice.wrong")}
             </div>
           )}
           {phase.kind === "revealed" && (

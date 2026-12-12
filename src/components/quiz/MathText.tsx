@@ -14,12 +14,17 @@ import katex from "katex";
  * throwing — a mistyped formula should look wrong, not take down the page.
  */
 export function MathText({ text, className }: { text: string; className?: string }) {
+  // An option that is a picture (TIU figural items): `figure:/figures/…svg`.
+  const optionFigure = figureSrc(text.startsWith("figure:") ? text.slice("figure:".length) : null);
+  if (optionFigure) return <Figure src={optionFigure} className={className} small />;
   const segments = splitCode(text);
   if (segments.length === 1 && segments[0].kind === "text") return <InlineMath text={text} className={className} />;
   return (
     <span className={className}>
       {segments.map((segment, i) =>
-        segment.kind === "code" ? (
+        segment.kind === "figure" ? (
+          <Figure key={i} src={segment.value} />
+        ) : segment.kind === "code" ? (
           // A <code> laid out as a block, not a <pre>: prompts are rendered inside <p>.
           <code
             key={i}
@@ -37,7 +42,30 @@ export function MathText({ text, className }: { text: string; className?: string
   );
 }
 
-type Segment = { kind: "text" | "code"; value: string };
+type Segment = { kind: "text" | "code" | "figure"; value: string };
+
+/**
+ * A figure's address, if it is one the app serves itself: a file under
+ * /figures/ in `public` (the CPNS figural items are SVGs drawn by script).
+ * Anything else, an outside address included, is refused and shown as text.
+ */
+export function figureSrc(path: string | null): string | null {
+  if (!path) return null;
+  const p = path.trim();
+  return /^\/figures\/[\w\-/]+\.(svg|png|jpg)$/.test(p) && !p.includes("..") ? p : null;
+}
+
+function Figure({ src, className, small }: { src: string; className?: string; small?: boolean }) {
+  return (
+    // A plain <img>: the figures are small static SVGs, nothing for next/image to optimise.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      className={`${small ? "inline-block h-16 w-auto align-middle" : "my-2 block h-auto max-h-56 w-auto max-w-full"} rounded-md bg-white ${className ?? ""}`}
+    />
+  );
+}
 
 /**
  * Pulls out fenced code blocks — three backticks on their own line, an
@@ -47,12 +75,14 @@ type Segment = { kind: "text" | "code"; value: string };
  */
 export function splitCode(text: string): Segment[] {
   const segments: Segment[] = [];
-  const fence = /(^|\n)```[^\n`]*\n([\s\S]*?)\n```(?=\n|$)/g;
+  const fence = /(^|\n)```([^\n`]*)\n([\s\S]*?)\n```(?=\n|$)/g;
   let last = 0;
   for (const match of text.matchAll(fence)) {
     const before = text.slice(last, match.index).trim();
     if (before) segments.push({ kind: "text", value: before });
-    segments.push({ kind: "code", value: match[2] });
+    // ```figure with a path under /figures/ is a picture (TIU figural items).
+    const src = match[2].trim() === "figure" ? figureSrc(match[3]) : null;
+    segments.push(src ? { kind: "figure", value: src } : { kind: "code", value: match[3] });
     last = match.index + match[0].length;
   }
   const rest = text.slice(last).trim();

@@ -79,7 +79,7 @@ export function QuizImportPanel({ tree, quizOptions }: { tree: PlacementCourse[]
           <summary className="cursor-pointer font-medium text-ink-soft">{t("quizImport.sheetFormat")}</summary>
           <p className="mt-2">
             {t("quizImport.formatIntro")} <code>question_type</code>, <code>question_text</code>, <code>option_a</code>…
-            <code>option_d</code>, <code>correct_answer</code>, <code>points</code>, <code>explanation</code>.{" "}
+            <code>option_e</code>, <code>correct_answer</code>, <code>points</code>, <code>explanation</code>.{" "}
             {t("quizImport.formatCode")}
             <code> correct_answer</code> {t("quizImport.formatCodeTail")}{" "}
             <code>{'[{"input":"3","expected_output":"6"}]'}</code> {t("quizImport.formatBlank")}

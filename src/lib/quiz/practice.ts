@@ -41,3 +41,19 @@ export function isPracticeCorrect(question: PracticeQuestion, response: unknown)
   }
   return gradeQuestion(question, response).correct === true;
 }
+
+/**
+ * For a graded-options question (CPNS TKP), what the picked option scores of
+ * 5, so practice can say "3 of 5" rather than just "wrong". Undefined for
+ * every other question.
+ */
+export function pickedOptionScore(question: PracticeQuestion, response: unknown): number | undefined {
+  if (question.type !== "MULTIPLE_CHOICE") return undefined;
+  try {
+    const scores = parseCorrectAnswer("MULTIPLE_CHOICE", question.correctAnswer).scores;
+    if (!scores) return undefined;
+    return scores[parseResponse("MULTIPLE_CHOICE", response).letter] ?? 0;
+  } catch {
+    return undefined;
+  }
+}

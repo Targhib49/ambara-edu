@@ -112,6 +112,11 @@ export function gradeQuestion(
       const correctAnswer = parseCorrectAnswer(type, question.correctAnswer);
       const parsed = tryParseResponse(type, response);
       const correct = !!parsed && parsed.letter === correctAnswer.letter;
+      // Graded options (CPNS TKP): every option earns its share, a blank earns 0.
+      if (correctAnswer.scores) {
+        const score = parsed ? (correctAnswer.scores[parsed.letter] ?? 0) : 0;
+        return { status: "AUTO_GRADED", correct, earnedPoints: round2((points * score) / 5) };
+      }
       return { status: "AUTO_GRADED", correct, earnedPoints: correct ? points : 0 };
     }
 

@@ -13,7 +13,8 @@ import { requireTutor, requireStudent } from "@/lib/auth";
 import { parseWorkbook, validateRows, type ImportResult } from "@/lib/quiz/import";
 import { gradeForQuiz, aggregateSubmission } from "@/lib/quiz/grading";
 import { submissionAnswersSchema, correctAnswerSchemas } from "@/lib/quiz/schema";
-import { countAttemptsUsed, shuffle } from "@/lib/quiz/attempts";
+import { countAttemptsUsed } from "@/lib/quiz/attempts";
+import { attemptOrder, parseSectionRules } from "@/lib/quiz/sections";
 import type { QuestionType, QuizStatus, QuizStyle } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -520,7 +521,7 @@ export async function startTimedAttempt(quizId: string) {
   const student = await requireStudent();
   const quiz = await db.quiz.findUniqueOrThrow({
     where: { id: quizId },
-    include: { questions: { select: { id: true }, orderBy: { order: "asc" } } },
+    include: { questions: { select: { id: true, section: true }, orderBy: { order: "asc" } } },
   });
   if (!isTimedQuiz(quiz) || !quiz.timeLimitMinutes) return;
 
@@ -537,12 +538,11 @@ export async function startTimedAttempt(quizId: string) {
     if (used >= quiz.maxAttempts) return;
   }
 
-  const ids = quiz.questions.map((q) => q.id);
   await db.timedQuizSession.create({
     data: {
       studentId: student.id,
       quizId,
-      questionOrder: quiz.randomizeQuestionOrder ? shuffle(ids) : ids,
+      questionOrder: attemptOrder(quiz.questions, parseSectionRules(quiz.sectionRules), quiz.randomizeQuestionOrder),
     },
   });
   revalidatePath(`/quizzes/${quizId}`);

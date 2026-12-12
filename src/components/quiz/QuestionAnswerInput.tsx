@@ -11,6 +11,7 @@ import type { QuestionStructure } from "@/lib/quiz/forms";
 import { PART_LETTERS } from "@/lib/quiz/format";
 import { useT } from "@/lib/i18n/client";
 import type { QuestionType } from "@/generated/prisma/enums";
+import { OPTION_LETTERS } from "@/lib/quiz/letters";
 
 export type QuestionForForm = {
   id: string;
@@ -32,12 +33,14 @@ export type QuestionForForm = {
   optionOrder?: number[];
   /** Step prompts, parts, or solution lines — the structured types only. */
   structure?: QuestionStructure;
+  /** The subtest it belongs to in a sectioned test (CPNS: TWK, TIU, TKP). */
+  section?: string;
 };
 
 const fieldCls =
   "w-full rounded-md border border-line-strong px-3 py-2 text-sm focus:border-focus focus:outline-none";
 
-const LETTERS = ["A", "B", "C", "D"] as const;
+const LETTERS = OPTION_LETTERS;
 
 /**
  * Renders the answer control for one question, fully controlled by

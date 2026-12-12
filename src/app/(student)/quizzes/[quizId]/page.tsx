@@ -14,6 +14,9 @@ import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth";
 import { gradeForQuiz } from "@/lib/quiz/grading";
 import { formatResponse } from "@/lib/quiz/format";
+import { OptionScoresResult } from "@/components/quiz/OptionScoresResult";
+import { SectionScoresCard } from "@/components/quiz/SectionScoresCard";
+import { parseSectionRules, sectionScores } from "@/lib/quiz/sections";
 import { seededPermutation } from "@/lib/quiz/shuffle";
 import { submissionAnswersSchema } from "@/lib/quiz/schema";
 import { CodeSubmissionView } from "@/components/quiz/CodeSubmissionView";
@@ -306,6 +309,7 @@ async function QuizResults({
     id: string;
     title: string;
     wrongPenalty: number | null;
+    sectionRules: unknown;
     questions: {
       id: string;
       type: import("@/generated/prisma/enums").QuestionType;
@@ -314,6 +318,7 @@ async function QuizResults({
       explanation: string;
       options: string[];
       correctAnswer: unknown;
+      section: string | null;
     }[];
   };
   submission: NonNullable<Awaited<ReturnType<typeof db.submission.findUnique>>>;
@@ -341,6 +346,13 @@ async function QuizResults({
       ? (submission.autoScore ?? 0) + (submission.manualScore ?? 0)
       : (submission.autoScore ?? 0);
   const scorePct = totalPoints > 0 ? Math.round((displayScore / totalPoints) * 100) : 0;
+  const rules = parseSectionRules(quiz.sectionRules);
+  const bySection = rules
+    ? sectionScores(
+        rules,
+        rows.map((r) => ({ section: r.q.section, points: r.q.points, earned: r.grade.earnedPoints }))
+      )
+    : null;
   const toReview = rows.filter((r) => !(r.grade.status === "AUTO_GRADED" && r.grade.correct));
   const correct = rows.filter((r) => r.grade.status === "AUTO_GRADED" && r.grade.correct);
 
@@ -385,11 +397,14 @@ async function QuizResults({
         ) : q.type === "FILL_BLANKS" || q.type === "ORDER_LINES" ? (
           <CodeReadingResult type={q.type} correctAnswer={q.correctAnswer} response={answer?.response} />
         ) : (
-          <p className="text-sm text-ink-soft">
-            {t("quizPage.yourAnswer", {
+          <YourAnswer
+            label={t("quizPage.yourAnswer", {
               answer: formatResponse(q.type, answer?.response, q.options, { letters: showOptionLetters, noAnswer: t("quiz.noAnswer") }),
             })}
-          </p>
+          />
+        )}
+        {q.type === "MULTIPLE_CHOICE" && (
+          <OptionScoresResult options={q.options} correctAnswer={q.correctAnswer} response={answer?.response} />
         )}
         <span className="inline-block text-xs font-semibold text-ink-subtle">
           {grade.status === "AUTO_GRADED"
@@ -422,7 +437,9 @@ async function QuizResults({
         <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5">
           <p className="text-xs font-bold uppercase tracking-wider text-brand-ink">{quiz.title}</p>
           <h1 className="font-display text-[26px] font-extrabold tracking-tight text-ink">
-            {t("results.correctOf", { n: correctCount, total: quiz.questions.length })}
+            {rules?.showRaw
+              ? t("results.pointsOf", { earned: displayScore, total: totalPoints })
+              : t("results.correctOf", { n: correctCount, total: quiz.questions.length })}
           </h1>
           <p className="text-ink-soft">
             {submission.status === "PENDING_REVIEW"
@@ -445,6 +462,8 @@ async function QuizResults({
         </div>
       </section>
 
+      {bySection && <SectionScoresCard result={bySection} />}
+
       {toReview.length > 0 && (
         <section aria-labelledby="review-title" className="space-y-3">
           <h2 id="review-title" className="font-display text-lg font-bold text-ink">
@@ -462,6 +481,21 @@ async function QuizResults({
           <div className="border-t border-line-soft">{correct.map(renderRow)}</div>
         </details>
       )}
+    </div>
+  );
+}
+
+/**
+ * "Your answer: …". A picked option that is a picture (a TIU figural item)
+ * is shown as the picture, not as its `figure:` path.
+ */
+function YourAnswer({ label }: { label: string }) {
+  const figure = /figure:\S+/.exec(label);
+  if (!figure) return <p className="text-sm text-ink-soft">{label}</p>;
+  return (
+    <div className="flex items-center gap-2 text-sm text-ink-soft">
+      <span>{label.slice(0, figure.index).replace(/[A-E]\.\s*$/, "").trim()}</span>
+      <MathText text={figure[0]} />
     </div>
   );
 }

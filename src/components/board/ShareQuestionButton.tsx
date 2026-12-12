@@ -7,8 +7,9 @@ import { PART_LETTERS } from "@/lib/quiz/format";
 import { newId, type BoardDoc, type QuestionBackground } from "@/lib/board/doc";
 import { useT } from "@/lib/i18n/client";
 import type { Translate } from "@/lib/i18n/translate";
+import { OPTION_LETTERS } from "@/lib/quiz/letters";
 
-const LETTERS = ["A", "B", "C", "D"] as const;
+const LETTERS = OPTION_LETTERS;
 
 /** The question as the student sees it, plus their answer so far — answer-free by construction. */
 export function questionSnapshot(question: QuestionForForm, response: unknown, title: string, t: Translate): QuestionBackground {

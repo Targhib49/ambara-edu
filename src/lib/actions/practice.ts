@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { formatCorrectAnswer } from "@/lib/quiz/format";
-import { isPracticable, isPracticeCorrect } from "@/lib/quiz/practice";
+import { isPracticable, isPracticeCorrect, pickedOptionScore } from "@/lib/quiz/practice";
 import { PRACTICE_STYLES } from "@/lib/quiz/styles";
 import { DRILL_DEFAULTS } from "@/lib/drills/registry";
 import { REVIEW_COUNT_MAX, reviewPool } from "@/lib/quiz/review";
@@ -31,7 +31,15 @@ async function practiceQuizFor(studentId: string, quizId: string) {
 
 export type PracticeCheckResult =
   | { error: string }
-  | { correct: boolean; explanation: string; mastered: number; total: number; complete: boolean };
+  | {
+      correct: boolean;
+      explanation: string;
+      mastered: number;
+      total: number;
+      complete: boolean;
+      /** Graded options (TKP): what the picked option scored, of 5. Absent otherwise. */
+      optionScore?: number;
+    };
 
 /**
  * Checks one practice answer and records it. Nothing here writes a Submission,
@@ -52,6 +60,7 @@ export async function checkPracticeAnswer(
 
   const practicable = quiz.questions.filter(isPracticable);
   const correct = isPracticeCorrect(question, response);
+  const optionScore = pickedOptionScore(question, response);
   const existing = await db.practiceProgress.findUnique({
     where: { studentId_quizId: { studentId: student.id, quizId } },
   });
@@ -85,6 +94,7 @@ export async function checkPracticeAnswer(
 
   return {
     correct,
+    ...(optionScore !== undefined ? { optionScore } : {}),
     explanation: correct ? question.explanation : "",
     mastered: masteredIds.length,
     total: practicable.length,
