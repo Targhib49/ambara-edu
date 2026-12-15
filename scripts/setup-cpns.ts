@@ -31,8 +31,16 @@ import { writeFigures } from "./content/cpns-figures";
 import type { CpnsBab, CpnsTest, Subtest } from "./content/cpns-types";
 import { CPNS_BAB1 } from "./content/cpns-bab1";
 import { CPNS_BAB2 } from "./content/cpns-bab2";
+import { CPNS_BAB3 } from "./content/cpns-bab3";
+import { CPNS_BAB4 } from "./content/cpns-bab4";
+import { CPNS_BAB5 } from "./content/cpns-bab5";
+import { CPNS_BAB6 } from "./content/cpns-bab6";
+import { CPNS_BAB8 } from "./content/cpns-bab8";
+import { CPNS_BAB9 } from "./content/cpns-bab9";
 import { CPNS_BAB7 } from "./content/cpns-bab7";
 import { CPNS_BAB10 } from "./content/cpns-bab10";
+import { CPNS_BAB11 } from "./content/cpns-bab11";
+import { CPNS_BAB12 } from "./content/cpns-bab12";
 import { CPNS_BAB13 } from "./content/cpns-bab13";
 
 export const COURSE = {
@@ -44,7 +52,7 @@ export const COURSE = {
   level: "Umum",
 };
 
-const BABS: Record<string, CpnsBab> = { "1": CPNS_BAB1, "2": CPNS_BAB2, "7": CPNS_BAB7, "10": CPNS_BAB10, "13": CPNS_BAB13 };
+const BABS: Record<string, CpnsBab> = { "1": CPNS_BAB1, "2": CPNS_BAB2, "3": CPNS_BAB3, "4": CPNS_BAB4, "5": CPNS_BAB5, "6": CPNS_BAB6, "7": CPNS_BAB7, "8": CPNS_BAB8, "9": CPNS_BAB9, "10": CPNS_BAB10, "11": CPNS_BAB11, "12": CPNS_BAB12, "13": CPNS_BAB13 };
 
 /** Exam order and labels; pass lines come from each test. */
 const SECTION_ORDER: Subtest[] = ["TWK", "TIU", "TKP"];
@@ -118,6 +126,32 @@ function report(b: BuiltBab) {
   const spread: Record<string, number> = {};
   for (const r of all) spread[r.correctAnswer.letter] = (spread[r.correctAnswer.letter] ?? 0) + 1;
   console.log(`  answer letters: ${Object.entries(spread).sort().map(([l, n]) => `${l} ${n}`).join(", ")}`);
+  const c = tkpCues(all);
+  if (c.n) console.log(`  TKP cues (of ${c.n}): 5 is longest ${c.longest}, in top two ${c.top2}, extends another ${c.extension}`);
+}
+
+/**
+ * TKP answer cues. A student must not be able to score TKP by picking the
+ * longest response, or the one that extends another response word for word.
+ * Per Bab, over its TKP questions: the 5-point response is the longest in at
+ * most 35%, one of the two longest in at most 60%, and an extension of another
+ * response in at most 15%.
+ */
+export function tkpCues(rows: QuestionRow[]) {
+  const tkp = rows.filter((r) => r.section === "TKP" && r.correctAnswer.scores);
+  const key = (r: QuestionRow) => r.options["ABCDE".indexOf(r.correctAnswer.letter)];
+  const rank = (r: QuestionRow) => r.options.filter((o) => o.length > key(r).length).length;
+  const bare = (t: string) => t.toLowerCase().replace(/[.,;:]/g, "");
+  const extendsOther = (r: QuestionRow) => r.options.some((o) => o !== key(r) && o.split(" ").length >= 2 && bare(key(r)).startsWith(bare(o) + " "));
+  return { n: tkp.length, longest: tkp.filter((r) => rank(r) === 0).length, top2: tkp.filter((r) => rank(r) <= 1).length, extension: tkp.filter(extendsOther).length };
+}
+
+function checkTkpCues(b: BuiltBab) {
+  const c = tkpCues([...b.lessons.flatMap((l) => [...l.warmup, ...l.check]), ...b.tests.flatMap((t) => t.rows)]);
+  if (c.n < 10) return;
+  const limits = { longest: 0.35, top2: 0.6, extension: 0.15 } as const;
+  for (const k of ["longest", "top2", "extension"] as const)
+    if (c[k] > limits[k] * c.n) fail(b.bab.title, `TKP cue: the 5-point response is ${k === "longest" ? "the longest" : k === "top2" ? "one of the two longest" : "an extension of another response"} in ${c[k]} of ${c.n} (limit ${Math.floor(limits[k] * c.n)})`);
 }
 
 /** No question may appear twice in the course: a test must not repeat a pair item, nor one Bab another. */
@@ -139,6 +173,7 @@ function checkDuplicates(built: BuiltBab[]) {
 async function main() {
   const builtAll = Object.values(BABS).map(buildBab);
   checkDuplicates(builtAll);
+  builtAll.forEach(checkTkpCues);
   const figures = writeFigures();
   const targets = key === "all" ? builtAll : [builtAll[Object.keys(BABS).indexOf(key)]];
   for (const b of targets) report(b);

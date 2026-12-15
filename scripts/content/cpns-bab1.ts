@@ -398,9 +398,9 @@ export const CPNS_BAB1: CpnsBab = {
             "Seorang warga datang ke loket saat jam layanan tinggal lima menit lagi, sedangkan berkasnya butuh 15 menit untuk diproses. Sikap Anda …",
             [
               ["Menerima dan memproses berkasnya sampai selesai, karena ia datang dalam jam layanan", 5],
-              ["Menerima berkasnya, lalu meminta ia kembali besok pagi untuk mengambil hasilnya", 4],
+              ["Menerima berkasnya, lalu meminta ia kembali besok pagi untuk mengambil hasil yang sudah diproses", 4],
               ["Memintanya mengambil nomor antrean untuk besok pagi", 3],
-              ["Memintanya datang lagi besok karena waktu sudah hampir habis", 2],
+              ["Memintanya datang lagi besok pagi karena waktu layanan sudah hampir habis hari ini", 2],
               ["Menutup loket lebih cepat agar bisa pulang tepat waktu", 1],
             ],
             "Warga datang dalam jam layanan, jadi pelayanan terbaik adalah memprosesnya sampai selesai. Menerima berkas dan menyelesaikannya besok masih melayani. Menolak atau menutup loket lebih awal paling jauh dari semangat pelayanan publik."
@@ -408,21 +408,21 @@ export const CPNS_BAB1: CpnsBab = {
           tkp(
             "Anda ditugaskan dalam tim lintas bidang yang anggotanya belum Anda kenal. Pada rapat pertama, Anda …",
             [
-              ["Memperkenalkan diri, menanyakan keahlian anggota lain, dan mengusulkan pembagian tugas", 5],
+              ["Memperkenalkan diri, menanyakan keahlian anggota, dan mengusulkan pembagian tugas", 5],
               ["Memperkenalkan diri dan menunggu ketua tim membagi tugas", 4],
               ["Mendengarkan saja dan mengerjakan tugas yang diberikan", 3],
-              ["Mengajak rekan dari bidang sendiri untuk mengerjakan bagian kita terpisah", 2],
-              ["Meminta atasan memindahkan saya ke tim yang anggotanya sudah saya kenal", 1],
+              ["Mengajak rekan dari bidang sendiri untuk mengerjakan bagian kita secara terpisah agar lebih cepat", 2],
+              ["Meminta atasan memindahkan saya ke tim yang anggotanya sudah saya kenal agar kerja lebih lancar", 1],
             ],
             "Aspek jejaring kerja menilai kemampuan membangun kerja sama. Respons terbaik aktif membangun hubungan dan mengoordinasikan tugas. Menunggu ketua masih kooperatif, sedangkan menghindari tim baru paling tidak tepat."
           ),
           tkp(
             "Rekan kerja Anda berasal dari daerah dengan kebiasaan dan logat yang berbeda, dan beberapa teman sering menertawakan logatnya. Sikap Anda …",
             [
-              ["Mengingatkan teman-teman dengan baik agar menghargai perbedaan, dan tetap bergaul akrab dengannya", 5],
+              ["Mengingatkan teman-teman dengan baik agar menghargai perbedaan, dan tetap akrab dengannya", 5],
               ["Tetap bergaul akrab dengannya tanpa ikut menertawakan", 4],
               ["Diam saja karena itu hanya bercanda", 2],
-              ["Menyarankan rekan itu belajar logat setempat agar tidak ditertawakan", 3],
+              ["Menyarankan rekan itu belajar logat setempat agar tidak lagi ditertawakan dan lebih cepat diterima", 3],
               ["Ikut tertawa agar suasana tetap akrab", 1],
             ],
             "Aspek sosial budaya menilai sikap menghargai keberagaman. Respons terbaik menghargai rekan dan mengajak lingkungan untuk ikut menghargai. Ikut menertawakan paling tidak tepat."
@@ -430,11 +430,11 @@ export const CPNS_BAB1: CpnsBab = {
           tkp(
             "Kantor Anda mulai memakai aplikasi persuratan elektronik. Anda belum mahir menggunakannya. Anda …",
             [
-              ["Mempelajari panduannya dan berlatih, lalu bertanya kepada rekan yang sudah mahir bila perlu", 5],
+              ["Mempelajari panduannya, berlatih, dan bertanya kepada rekan yang mahir bila perlu", 5],
               ["Meminta rekan yang mahir mengajari saya", 4],
-              ["Memakai aplikasi itu hanya untuk surat yang wajib", 3],
+              ["Memakai aplikasi itu hanya untuk surat yang wajib sambil menunggu pelatihan resmi dari kantor", 3],
               ["Meminta rekan mengerjakan surat elektronik saya", 2],
-              ["Tetap memakai surat kertas karena lebih saya kuasai", 1],
+              ["Tetap memakai surat kertas karena lebih saya kuasai dan belum ada larangan memakainya", 1],
             ],
             "Aspek TIK menilai kemauan memanfaatkan teknologi untuk bekerja. Respons terbaik belajar mandiri dan aktif. Menolak teknologi baru paling tidak tepat."
           ),
@@ -442,9 +442,9 @@ export const CPNS_BAB1: CpnsBab = {
             "Atasan meminta laporan selesai hari Jumat, tetapi Anda baru menyadari datanya belum lengkap pada hari Rabu. Anda …",
             [
               ["Segera meminta data yang kurang ke pihak terkait dan melaporkan perkembangannya kepada atasan", 5],
-              ["Segera meminta data yang kurang ke pihak terkait", 4],
-              ["Menyelesaikan laporan dengan data yang ada", 2],
-              ["Memberi tahu atasan bahwa laporan akan terlambat", 3],
+              ["Meminta data yang kurang ke pihak terkait hari itu juga", 4],
+              ["Menyelesaikan laporan dengan data yang ada lalu memberi catatan bahwa sebagian data belum masuk", 2],
+              ["Memberi tahu atasan bahwa laporan akan terlambat karena datanya belum lengkap dari pihak terkait", 3],
               ["Menunggu atasan menanyakan laporannya", 1],
             ],
             "Profesionalisme berarti bertanggung jawab atas mutu dan tenggat kerja. Respons terbaik bergerak cepat melengkapi data sambil menjaga komunikasi dengan atasan. Menunggu ditanya paling tidak tepat."
@@ -452,11 +452,11 @@ export const CPNS_BAB1: CpnsBab = {
           tkp(
             "Di grup percakapan alumni, seorang anggota membagikan ajakan untuk menolak Pancasila dan mengganti dasar negara. Sikap Anda …",
             [
-              ["Menanggapi dengan sopan bahwa Pancasila adalah kesepakatan bangsa, dan melaporkannya ke admin grup", 5],
+              ["Menanggapi dengan sopan bahwa Pancasila adalah kesepakatan bangsa, lalu melapor ke admin", 5],
               ["Melaporkannya ke admin grup agar dihapus", 4],
               ["Keluar dari grup tersebut", 2],
               ["Mengabaikan pesan itu", 3],
-              ["Ikut membagikan pesan itu ke grup lain untuk didiskusikan", 1],
+              ["Ikut membagikan pesan itu ke grup lain agar bisa didiskusikan bersama apakah ajakannya masuk akal", 1],
             ],
             "Aspek anti-radikalisme menilai sikap menolak paham yang bertentangan dengan Pancasila. Respons terbaik menanggapi dengan bijak dan mencegah penyebarannya. Ikut menyebarkan paling tidak tepat."
           ),
@@ -474,11 +474,11 @@ export const CPNS_BAB1: CpnsBab = {
           tkp(
             "Anda ditawari rekan untuk ikut grup belajar bersama pegawai dari instansi lain yang menangani bidang serupa. Anda …",
             [
-              ["Ikut aktif dan berbagi pengalaman, karena kerja sama antarinstansi bermanfaat bagi pekerjaan", 5],
+              ["Ikut aktif dan berbagi pengalaman dengan peserta dari instansi lain", 5],
               ["Ikut bergabung dan menyimak materinya", 4],
-              ["Ikut bila tidak mengganggu jam kerja dan tidak menambah beban", 3],
+              ["Ikut bila tidak mengganggu jam kerja dan tidak menambah beban pekerjaan saya", 3],
               ["Menolak karena sudah cukup belajar di kantor sendiri", 2],
-              ["Menolak karena khawatir informasi kantor bocor", 1],
+              ["Menolak karena khawatir informasi kantor bocor kepada pegawai instansi lain", 1],
             ],
             "Jejaring kerja mencakup membangun hubungan dengan pihak di luar unit sendiri untuk tujuan kerja. Respons terbaik ikut aktif dan berbagi. Menolak dengan prasangka paling tidak tepat."
           ),
@@ -488,7 +488,7 @@ export const CPNS_BAB1: CpnsBab = {
               ["Segera memperbaikinya, mengirim versi yang benar, dan memberi tahu atasan apa yang diubah", 5],
               ["Segera mengirim versi yang benar tanpa penjelasan", 4],
               ["Memperbaikinya hanya jika atasan menemukannya", 2],
-              ["Mencatat kesalahan itu untuk diperbaiki di laporan berikutnya", 3],
+              ["Mencatat kesalahan itu untuk diperbaiki di laporan berikutnya agar atasan tidak perlu membaca ulang", 3],
               ["Membiarkannya karena kesalahannya kecil", 1],
             ],
             "Profesionalisme mencakup kejujuran dan tanggung jawab atas hasil kerja. Respons terbaik memperbaiki dan terbuka kepada atasan."
@@ -498,7 +498,7 @@ export const CPNS_BAB1: CpnsBab = {
             [
               ["Membantunya mengisi formulir sambil menjelaskan langkahnya", 5],
               ["Mengisikan formulir itu untuknya", 4],
-              ["Memberinya panduan tertulis cara mengisi formulir", 3],
+              ["Memberinya panduan tertulis cara mengisi formulir agar ia bisa mencobanya sendiri", 3],
               ["Memintanya datang lagi bersama anggota keluarga yang lebih muda", 2],
               ["Memintanya mengantre di loket lain", 1],
             ],

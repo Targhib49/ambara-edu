@@ -49,7 +49,8 @@ Dalam soal TKP, respons pelayanan terbaik biasanya:
 
 - Nilai 5 = aktif, tuntas, sesuai aturan, berorientasi publik.
 - Waspadai respons yang terdengar sopan tetapi **tidak menyelesaikan** urusan (biasanya 3).
-- Menolak imbalan dan tidak mendahulukan kenalan selalu lebih tinggi daripada "membantu dengan imbalan".`,
+- Menolak imbalan dan tidak mendahulukan kenalan selalu lebih tinggi daripada "membantu dengan imbalan".
+- Jangan memilih berdasarkan panjang kalimat. Respons yang panjang sering berisi alasan yang terdengar masuk akal untuk tindakan yang keliru; nilai isinya, bukan panjangnya.`,
 ];
 
 const jejaring = [
@@ -100,8 +101,8 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang warga datang tanpa membawa salah satu dokumen persyaratan, padahal rumahnya jauh. Sikap Anda …",
           [
-            ["Mengecek apakah dokumen itu bisa diganti atau dikirim menyusul secara daring sesuai aturan, lalu memproses berkas lainnya", 5],
-            ["Menjelaskan dokumen yang kurang dan memintanya kembali membawa dokumen itu", 3],
+            ["Mengecek apakah dokumen itu bisa dikirim menyusul secara daring, lalu memproses berkas lainnya", 5],
+            ["Menjelaskan dokumen yang kurang dengan rinci dan memintanya kembali membawa dokumen itu agar berkasnya lengkap", 3],
             ["Memproses berkasnya tanpa dokumen itu karena kasihan", 2],
             ["Memintanya kembali lain hari tanpa menjelaskan apa yang kurang", 1],
             ["Menjelaskan dokumen yang kurang dan menyimpan berkas lainnya agar ia tidak perlu mengantre lagi", 4],
@@ -112,9 +113,9 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang kenalan meminta berkasnya diproses lebih dulu daripada warga yang sudah mengantre. Anda …",
           [
-            ["Menolak dengan sopan, menjelaskan bahwa semua warga dilayani sesuai antrean, dan mempersilakannya mengambil nomor antrean", 5],
+            ["Menolak dengan sopan dan mempersilakannya mengambil nomor antrean seperti warga lain", 5],
             ["Menolak dengan sopan karena semua harus mengantre", 4],
-            ["Memprosesnya lebih dulu karena berkasnya sedikit", 1],
+            ["Memprosesnya lebih dulu karena berkasnya sedikit dan tidak akan membuat warga lain menunggu lama", 1],
             ["Memintanya menunggu di luar sampai antrean sepi", 3],
             ["Menyarankan ia datang lagi besok pagi agar lebih cepat", 2],
           ],
@@ -124,11 +125,11 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang warga memberikan amplop berisi uang sebagai ucapan terima kasih setelah urusannya selesai. Anda …",
           [
-            ["Menolak dengan sopan dan menjelaskan bahwa pelayanan ini memang tugas saya dan tidak dipungut biaya", 5],
-            ["Menolak dengan sopan", 4],
+            ["Menolak dengan sopan dan menjelaskan bahwa layanan ini tidak dipungut biaya", 5],
+            ["Mengembalikan amplop itu sambil berterima kasih atas niat baiknya", 4],
             ["Menerimanya karena urusannya sudah selesai", 1],
-            ["Menerimanya lalu memasukkannya ke kas kantor", 2],
-            ["Memintanya memberikan amplop itu ke bagian lain", 3],
+            ["Menerimanya lalu memasukkannya ke kas kantor agar tidak dianggap pemberian untuk pribadi", 2],
+            ["Memintanya menyerahkan amplop itu ke bagian lain karena saya tidak berwenang menerima pemberian", 3],
           ],
           "Pemberian terkait tugas termasuk gratifikasi. Respons terbaik menolak sambil menjelaskan alasannya sehingga warga paham layanan ini gratis. Menerima untuk diri sendiri paling buruk.",
           ["Pemberian karena jabatan termasuk gratifikasi.", "Penjelasan membuat warga tidak mengulanginya."]
@@ -136,10 +137,10 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang penyandang disabilitas netra datang untuk mengurus dokumen. Anda …",
           [
-            ["Mendampinginya, membacakan isi formulir, dan membantunya mengisi sampai selesai", 5],
+            ["Mendampinginya, membacakan formulir, dan membantunya mengisi sampai selesai", 5],
             ["Mengarahkannya ke loket prioritas", 4],
-            ["Memintanya datang bersama pendamping", 2],
-            ["Melayaninya sesuai urutan antrean biasa", 3],
+            ["Memintanya datang lagi bersama pendamping agar pengisian formulirnya tidak keliru", 2],
+            ["Melayaninya sesuai urutan antrean biasa agar warga lain tidak merasa diperlakukan berbeda", 3],
             ["Memintanya mengurus secara daring saja", 1],
           ],
           "UU Pelayanan Publik mengenal asas fasilitas dan perlakuan khusus bagi kelompok rentan. Respons terbaik membantu langsung sampai tuntas.",
@@ -148,9 +149,9 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Antrean di loket Anda sangat panjang, sementara loket sebelah sepi karena rekan Anda sedang istirahat. Anda …",
           [
-            ["Tetap melayani dengan cepat dan meminta bantuan petugas lain untuk membuka loket sebelah", 5],
-            ["Mempercepat pelayanan di loket saya", 4],
-            ["Mengumumkan bahwa antrean akan lama", 3],
+            ["Meminta petugas lain membuka loket sebelah sambil tetap melayani", 5],
+            ["Mempercepat pelayanan di loket saya dengan memeriksa berkas sambil warga menunggu", 4],
+            ["Mengumumkan bahwa antrean akan lama agar warga bisa memutuskan menunggu atau kembali", 3],
             ["Melayani seperti biasa", 2],
             ["Menutup loket sementara karena lelah", 1],
           ],
@@ -174,8 +175,8 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Sistem antrean daring di kantor Anda tiba-tiba mati saat banyak warga menunggu. Anda …",
           [
-            ["Segera memakai antrean manual dengan nomor tertulis, memberi tahu warga, dan melaporkan gangguan ke bagian TI", 5],
-            ["Melaporkan gangguan ke bagian TI dan meminta warga menunggu", 3],
+            ["Segera memakai antrean manual, memberi tahu warga, dan melaporkan gangguan ke bagian TI", 5],
+            ["Melaporkan gangguan ke bagian TI dan meminta warga menunggu dengan tertib sampai sistem pulih kembali", 3],
             ["Memakai antrean manual dengan nomor tertulis", 4],
             ["Meminta warga datang lagi besok", 1],
             ["Menunggu sistem pulih tanpa memberi tahu warga", 2],
@@ -185,7 +186,7 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Anda menemukan bahwa banyak warga salah mengisi formulir karena petunjuknya membingungkan. Anda …",
           [
-            ["Membantu warga yang sedang mengisi dan mengusulkan perbaikan petunjuk formulir kepada atasan", 5],
+            ["Membantu warga yang sedang mengisi dan mengusulkan perbaikan petunjuknya kepada atasan", 5],
             ["Membantu warga yang salah mengisi satu per satu", 4],
             ["Menempelkan contoh pengisian di dekat loket atas inisiatif sendiri tanpa memberi tahu atasan", 3],
             ["Meminta warga membaca petunjuknya lebih teliti", 2],
@@ -196,9 +197,9 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang warga marah dan mengunggah keluhan tentang pelayanan kantor Anda di media sosial. Anda …",
           [
-            ["Menghubungi warga itu lewat kanal resmi, meminta maaf, mencari tahu masalahnya, dan memastikan urusannya selesai", 5],
-            ["Melaporkan unggahan itu kepada atasan dan humas", 4],
-            ["Membalas unggahannya dengan penjelasan prosedur", 3],
+            ["Menghubunginya lewat kanal resmi, meminta maaf, dan memastikan urusannya selesai", 5],
+            ["Melaporkan unggahan itu kepada atasan dan humas agar kantor bisa menanggapinya secara resmi", 4],
+            ["Membalas unggahannya dengan penjelasan prosedur supaya warganet lain tidak salah paham", 3],
             ["Mengabaikannya karena itu akun pribadi", 2],
             ["Membalas bahwa keluhan itu tidak benar", 1],
           ],
@@ -220,7 +221,7 @@ export const CPNS_BAB10: CpnsBab = {
           [
             ["Menerima tugas itu, mempelajari prosedurnya, dan bertanya kepada yang berpengalaman", 5],
             ["Menerima tugas itu dan meminta pelatihan terlebih dahulu", 4],
-            ["Menerimanya, tetapi meminta rekan yang lebih paham menangani kasus yang sulit", 3],
+            ["Menerimanya, tetapi meminta rekan yang lebih paham menangani semua kasus yang sulit agar tidak terjadi kesalahan", 3],
             ["Meminta tugas itu diberikan kepada orang lain", 2],
             ["Menolak karena bukan bagian pekerjaan saya", 1],
           ],
@@ -230,7 +231,7 @@ export const CPNS_BAB10: CpnsBab = {
           "Seorang warga lanjut usia tidak paham penjelasan Anda tentang prosedur layanan. Anda …",
           [
             ["Menjelaskan ulang dengan bahasa yang lebih sederhana, menuliskan langkah-langkahnya, dan memastikan ia paham", 5],
-            ["Menjelaskan ulang dengan bahasa yang lebih sederhana", 4],
+            ["Mengulang penjelasan dengan kata-kata yang lebih mudah", 4],
             ["Memberinya brosur tentang prosedur itu", 3],
             ["Memintanya datang bersama keluarganya", 2],
             ["Melayani warga berikutnya dulu", 1],
@@ -240,11 +241,11 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Anda melihat rekan kerja melayani warga dengan ketus. Anda …",
           [
-            ["Mengingatkannya secara pribadi setelah warga selesai dilayani, dan menawarkan bantuan jika ia sedang kelelahan", 5],
-            ["Mengingatkannya secara pribadi", 4],
-            ["Melaporkannya kepada atasan", 3],
+            ["Mengingatkannya secara pribadi setelah warga pulang dan menawarkan bantuan bila ia lelah", 5],
+            ["Berbicara empat mata dengannya tentang cara melayani", 4],
+            ["Melaporkannya kepada atasan supaya ada pembinaan yang resmi dan tercatat untuk rekan kerja itu", 3],
             ["Membiarkannya karena bukan urusan saya", 1],
-            ["Mengambil alih warga itu tanpa berbicara kepada rekan saya", 2],
+            ["Mengambil alih warga itu tanpa berbicara kepada rekan saya agar warga segera terlayani dengan baik", 2],
           ],
           "Respons terbaik menjaga mutu layanan sekaligus menjaga hubungan dengan rekan: menegur dengan cara yang baik."
         ),
@@ -253,7 +254,7 @@ export const CPNS_BAB10: CpnsBab = {
           [
             ["Menolak dan menjelaskan waktu penyelesaian sesuai standar pelayanan", 5],
             ["Menolak dengan tegas", 4],
-            ["Menerima tetapi tidak mempercepat urusannya", 1],
+            ["Menerima uangnya tetapi tidak mempercepat urusannya, karena prosesnya tetap sesuai antrean", 1],
             ["Pura-pura tidak mendengar", 2],
             ["Memintanya menyampaikan permintaan itu ke atasan", 3],
           ],
@@ -262,10 +263,10 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang warga dari luar daerah tidak lancar berbahasa Indonesia. Anda …",
           [
-            ["Berbicara perlahan dengan kata-kata sederhana dan mencari rekan yang bisa membantu menerjemahkan", 5],
-            ["Berbicara perlahan dengan kata-kata sederhana", 4],
-            ["Memberinya formulir dan memintanya mengisi sendiri", 2],
-            ["Memintanya datang bersama penerjemah", 3],
+            ["Berbicara perlahan dengan kata sederhana dan mencari rekan yang bisa menerjemahkan", 5],
+            ["Memakai bahasa isyarat dan gambar sederhana untuk menjelaskan", 4],
+            ["Memberinya formulir dan memintanya mengisi sendiri sebisanya, lalu memeriksanya setelah selesai", 2],
+            ["Memintanya datang lagi bersama penerjemah agar semua persyaratan bisa dipahami dengan benar", 3],
             ["Melayani warga lain terlebih dahulu", 1],
           ],
           "Asas kesamaan hak: semua warga berhak dilayani. Respons terbaik berupaya agar komunikasi berhasil saat itu juga."
@@ -285,19 +286,19 @@ export const CPNS_BAB10: CpnsBab = {
           "Anda bertugas di pos layanan saat hujan deras, dan beberapa warga datang basah kuyup. Anda …",
           [
             ["Melayani mereka seperti biasa dan menyediakan tempat yang kering untuk menunggu", 5],
-            ["Melayani mereka seperti biasa", 4],
+            ["Melayani mereka sesuai antrean dengan ramah", 4],
             ["Meminta mereka menunggu di luar sampai kering", 2],
             ["Meminta mereka datang lagi setelah hujan reda", 1],
-            ["Melayani lebih cepat agar mereka segera pulang", 3],
+            ["Melayani mereka lebih cepat dari biasanya agar mereka bisa segera pulang dan berganti pakaian", 3],
           ],
           "Pelayanan yang ramah memperhatikan kenyamanan warga dan tetap menuntaskan urusannya."
         ),
         tkp(
           "Persyaratan sebuah layanan berubah, tetapi papan informasi di kantor belum diperbarui. Anda …",
           [
-            ["Menyampaikannya ke petugas yang berwenang agar segera diperbarui, dan menjelaskan aturan baru kepada setiap warga", 5],
-            ["Menjelaskan aturan baru kepada setiap warga yang datang", 4],
-            ["Mengganti isi papan sendiri tanpa izin", 3],
+            ["Meminta papan segera diperbarui dan menjelaskan aturan baru kepada warga", 5],
+            ["Menjelaskan aturan baru kepada setiap warga yang datang dan memastikan mereka membawa syarat yang benar", 4],
+            ["Mengganti isi papan sendiri tanpa izin agar warga tidak lagi keliru membaca persyaratan lama", 3],
             ["Menunggu bagian umum memperbaruinya", 2],
             ["Memakai aturan lama sampai papan diperbarui", 1],
           ],
@@ -306,9 +307,9 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang warga mengeluhkan hasil layanan yang ternyata memang salah karena kekeliruan rekan Anda. Anda …",
           [
-            ["Meminta maaf atas nama kantor, segera memperbaikinya, lalu memberi tahu rekan saya agar tidak terulang", 5],
+            ["Meminta maaf atas nama kantor, segera memperbaikinya, dan memberi tahu rekan saya", 5],
             ["Meminta maaf dan segera memperbaikinya", 4],
-            ["Meminta warga menunggu rekan saya yang menanganinya", 2],
+            ["Meminta warga menunggu rekan saya yang menanganinya karena ia yang paling tahu duduk perkaranya", 2],
             ["Menjelaskan bahwa kesalahan dibuat rekan saya", 3],
             ["Meminta warga mengajukan pengaduan resmi", 1],
           ],
@@ -317,20 +318,20 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang pejabat datang dan meminta dilayani tanpa antre. Anda …",
           [
-            ["Menjelaskan dengan sopan bahwa semua warga dilayani sesuai antrean, dan menawarkan layanan daring bila tersedia", 5],
-            ["Menjelaskan dengan sopan bahwa semua harus mengantre", 4],
+            ["Menjelaskan dengan sopan bahwa semua warga dilayani sesuai antrean", 5],
+            ["Mempersilakannya mengambil nomor antrean dan menunggu bersama warga lain", 4],
             ["Melayaninya lebih dulu agar tidak ada masalah", 1],
             ["Meminta atasan yang memutuskan", 2],
-            ["Melayaninya di ruang lain agar tidak terlihat warga", 3],
+            ["Melayaninya di ruang lain agar tidak terlihat warga dan tidak mengganggu antrean yang sedang berjalan", 3],
           ],
           "Persamaan perlakuan berlaku untuk siapa pun. Mendahulukan karena jabatan bertentangan dengan asas pelayanan."
         ),
         tkp(
           "Anda bertugas di layanan pengaduan dan menerima laporan yang ternyata menyangkut unit lain. Anda …",
           [
-            ["Mencatat laporannya, meneruskannya ke unit yang berwenang, dan memberi tahu pelapor cara memantau tindak lanjutnya", 5],
+            ["Mencatat laporannya, meneruskannya ke unit berwenang, dan memberi tahu pelapor cara memantaunya", 5],
             ["Meneruskan laporan itu ke unit yang berwenang", 4],
-            ["Memberi tahu pelapor agar melapor sendiri ke unit itu", 3],
+            ["Memberi tahu pelapor agar melapor sendiri ke unit itu, lengkap dengan alamat kantor dan jam layanannya", 3],
             ["Menyimpan laporan itu sampai ada waktu", 2],
             ["Menolak laporan karena bukan urusan unit saya", 1],
           ],
@@ -358,10 +359,10 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Anda punya informasi pelatihan gratis yang berguna bagi rekan-rekan satu tim. Anda …",
           [
-            ["Membagikannya kepada seluruh tim dan mengajak yang berminat mendaftar bersama", 5],
+            ["Membagikannya ke seluruh tim dan mengajak yang berminat mendaftar", 5],
             ["Membagikannya di grup tim", 4],
-            ["Memberi tahu rekan yang dekat dengan saya", 2],
-            ["Mendaftar sendiri dan menceritakannya setelah selesai", 3],
+            ["Memberi tahu rekan yang dekat dengan saya karena merekalah yang paling sering ikut pelatihan", 2],
+            ["Mendaftar sendiri lebih dulu dan menceritakannya setelah selesai agar tim tahu manfaatnya", 3],
             ["Menyimpannya agar kuota tidak cepat habis", 1],
           ],
           "Berbagi informasi yang bermanfaat memperkuat jejaring. Menyimpan untuk diri sendiri paling tidak tepat.",
@@ -371,10 +372,10 @@ export const CPNS_BAB10: CpnsBab = {
           "Dalam rapat lintas unit, usulan Anda ditolak dan usulan unit lain yang dipakai. Anda …",
           [
             ["Menerima keputusan itu dan ikut membantu agar usulan unit lain berhasil", 5],
-            ["Menerima keputusan itu", 4],
-            ["Menerimanya, tetapi hanya mengerjakan bagian unit saya", 3],
+            ["Mendukung keputusan rapat", 4],
+            ["Menerimanya, tetapi hanya mengerjakan bagian unit saya karena usulan itu bukan tanggung jawab kami", 3],
             ["Meminta atasan meninjau ulang keputusan rapat", 2],
-            ["Tidak mau terlibat dalam pelaksanaannya", 1],
+            ["Tidak mau terlibat dalam pelaksanaannya karena usulan saya sendiri tidak dipakai", 1],
           ],
           "Kerja sama yang baik tetap terjaga walaupun usulan sendiri tidak dipakai.",
           ["Apakah hubungan kerja tetap terjaga?", "Respons terbaik ikut memastikan keputusan bersama berhasil."]
@@ -382,9 +383,9 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Rekan dari unit lain meminta bantuan Anda menyiapkan data, padahal pekerjaan Anda sendiri cukup banyak. Anda …",
           [
-            ["Menyepakati waktu yang realistis dengannya dan membantu setelah tugas mendesak saya selesai", 5],
-            ["Membantunya segera dan menunda pekerjaan saya", 3],
-            ["Menunjukkan sumber data yang bisa ia pakai sendiri", 4],
+            ["Menyepakati waktu bantuan dengannya setelah tugas mendesak saya selesai", 5],
+            ["Membantunya segera dan menunda pekerjaan saya karena hubungan antarunit lebih penting", 3],
+            ["Menunjukkan sumber data yang bisa ia pakai sendiri dan cara mengolahnya secara singkat", 4],
             ["Memintanya meminta bantuan orang lain", 2],
             ["Menolak karena bukan tugas saya", 1],
           ],
@@ -398,7 +399,7 @@ export const CPNS_BAB10: CpnsBab = {
             ["Mengirim surat resmi berisi rencana program", 4],
             ["Meminta lembaga itu menyesuaikan diri dengan rencana kantor", 2],
             ["Menunggu lembaga itu menghubungi kantor", 3],
-            ["Menjalankan program sendiri karena koordinasi memakan waktu", 1],
+            ["Menjalankan program sendiri karena koordinasi memakan waktu dan program harus segera berjalan", 1],
           ],
           "Jejaring dengan mitra di luar pemerintahan dibangun lewat komunikasi langsung dan pembagian peran bersama.",
           ["Siapa yang mengambil langkah pertama?", "Kerja sama yang setara lebih baik daripada meminta mitra menyesuaikan diri saja."]
@@ -406,10 +407,10 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Rekan setim Anda berbeda pendapat dengan Anda tentang cara menyelesaikan tugas bersama. Anda …",
           [
-            ["Mengajaknya berdiskusi, membandingkan kedua cara dengan data, lalu memilih yang terbaik bersama", 5],
-            ["Mengalah agar tidak terjadi konflik", 3],
+            ["Mengajaknya berdiskusi dan membandingkan kedua cara dengan data", 5],
+            ["Mengalah agar tidak terjadi konflik dan pekerjaan bisa segera dimulai", 3],
             ["Meminta atasan memutuskan", 4],
-            ["Mengerjakan bagian saya dengan cara saya sendiri", 2],
+            ["Mengerjakan bagian saya dengan cara saya sendiri, lalu menggabungkan hasilnya di akhir", 2],
             ["Menolak bekerja sama dengannya", 1],
           ],
           "Perbedaan pendapat diselesaikan secara terbuka dengan tetap menjaga hubungan. Mengalah demi menghindari konflik tidak menyelesaikan masalah.",
@@ -435,17 +436,17 @@ export const CPNS_BAB10: CpnsBab = {
             ["Menyebutkan bahwa proyek itu dibantu unit lain", 4],
             ["Melaporkan hasil proyek saja", 3],
             ["Menonjolkan peran tim saya", 2],
-            ["Mengklaim semua hasil sebagai kerja tim saya", 1],
+            ["Mengklaim semua hasil sebagai kerja tim saya karena tim sayalah yang bertanggung jawab atas proyek", 1],
           ],
           "Menghargai kontribusi pihak lain memelihara hubungan untuk kerja sama berikutnya."
         ),
         tkp(
           "Anda diundang ke forum komunikasi pegawai dari berbagai instansi di kota Anda. Anda …",
           [
-            ["Hadir, aktif berdiskusi, dan bertukar kontak dengan peserta yang tugasnya berkaitan", 5],
+            ["Hadir, aktif berdiskusi, dan bertukar kontak dengan peserta", 5],
             ["Hadir dan menyimak diskusinya", 4],
-            ["Hadir jika tidak ada pekerjaan", 3],
-            ["Mengirim rekan sebagai pengganti", 2],
+            ["Hadir jika tidak ada pekerjaan yang harus diselesaikan hari itu di kantor", 3],
+            ["Mengirim rekan sebagai pengganti dan meminta ia membagikan hasil forumnya", 2],
             ["Tidak hadir karena tidak wajib", 1],
           ],
           "Forum antarinstansi adalah kesempatan membangun jejaring yang bermanfaat bagi pekerjaan."
@@ -453,21 +454,21 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang rekan dari unit lain sering terlambat mengirim bahan yang Anda perlukan. Anda …",
           [
-            ["Membicarakannya langsung dengannya, mencari tahu kendalanya, dan menyepakati jadwal yang bisa dipenuhi", 5],
+            ["Membicarakannya langsung, mencari tahu kendalanya, dan menyepakati jadwal bersama", 5],
             ["Mengingatkannya beberapa hari sebelum tenggat", 4],
             ["Melaporkannya kepada atasannya", 2],
             ["Menunggu bahannya datang", 3],
-            ["Menyelesaikan pekerjaan tanpa bahan darinya", 1],
+            ["Menyelesaikan pekerjaan tanpa bahan darinya agar tenggat saya sendiri tidak ikut terlambat", 1],
           ],
           "Respons terbaik menyelesaikan masalah koordinasi secara langsung dan menjaga hubungan."
         ),
         tkp(
           "Atasan meminta Anda dan rekan dari bidang lain menyusun laporan bersama. Rekan itu jarang membalas pesan. Anda …",
           [
-            ["Mendatanginya, menyepakati pembagian tugas dan jadwal, lalu memantau perkembangan bersama", 5],
-            ["Mengirim pesan berulang kali sampai ia membalas", 3],
+            ["Mendatanginya untuk menyepakati pembagian tugas dan jadwal", 5],
+            ["Mengirim pesan berulang kali sampai ia membalas dan menyatakan kesediaannya", 3],
             ["Meminta atasan menegurnya", 2],
-            ["Mengerjakan seluruh laporan sendiri", 4],
+            ["Mengerjakan seluruh laporan sendiri agar laporan tetap selesai tepat waktu", 4],
             ["Menunggu sampai ia membalas", 1],
           ],
           "Kolaborasi butuh inisiatif. Mengerjakan sendiri memang menyelesaikan tugas (karena itu cukup tinggi), tetapi tidak membangun kerja sama yang diminta."
@@ -486,22 +487,22 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Kantor Anda bekerja sama dengan perguruan tinggi untuk sebuah kajian. Peneliti dari kampus meminta data yang sebagian bersifat rahasia. Anda …",
           [
-            ["Memberikan data yang boleh dibagikan, menjelaskan batasannya, dan menawarkan jalur resmi untuk data yang lain", 5],
+            ["Memberikan data yang boleh dibagikan dan menawarkan jalur resmi untuk data yang lain", 5],
             ["Memberikan data yang boleh dibagikan saja", 4],
             ["Meminta peneliti itu mengajukan surat resmi untuk semua data", 3],
             ["Menunda sampai ada arahan atasan", 2],
-            ["Memberikan semua data agar kerja sama lancar", 1],
+            ["Memberikan semua data agar kerja sama lancar, karena kajian itu juga untuk kepentingan kantor", 1],
           ],
           "Kerja sama tetap dalam batas aturan. Membuka data rahasia demi kelancaran hubungan paling tidak tepat."
         ),
         tkp(
           "Seorang rekan yang dulu pernah berselisih dengan Anda kini menjadi anggota tim yang Anda pimpin. Anda …",
           [
-            ["Membicarakan perselisihan itu secara baik-baik dan memberinya peran sesuai keahliannya", 5],
+            ["Membicarakan perselisihan itu baik-baik dan memberinya peran sesuai keahliannya", 5],
             ["Memberinya peran sesuai keahliannya", 4],
             ["Bersikap biasa tanpa membahas masa lalu", 3],
-            ["Memberinya tugas yang tidak terlalu penting", 2],
-            ["Meminta atasan memindahkannya ke tim lain", 1],
+            ["Memberinya tugas yang tidak terlalu penting dulu sampai hubungan kami benar-benar membaik", 2],
+            ["Meminta atasan memindahkannya ke tim lain agar kinerja tim tidak terganggu masalah pribadi", 1],
           ],
           "Jejaring yang sehat dibangun di atas penyelesaian konflik dan penghargaan pada keahlian."
         ),
@@ -511,7 +512,7 @@ export const CPNS_BAB10: CpnsBab = {
             ["Menghubungi mereka untuk berbagi rencana dan mengusulkan kerja sama agar tidak tumpang tindih", 5],
             ["Melaporkannya kepada atasan", 4],
             ["Melanjutkan program kami dengan lebih cepat", 2],
-            ["Menunggu sampai program itu bertabrakan baru membahasnya", 1],
+            ["Menunggu sampai program itu bertabrakan baru membahasnya, karena belum tentu keduanya benar-benar sama", 1],
             ["Mempelajari program mereka diam-diam", 3],
           ],
           "Koordinasi lintas unit mencegah pemborosan dan memperkuat hasil."
@@ -519,10 +520,10 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang pegawai baru di unit Anda tampak kesulitan beradaptasi. Anda …",
           [
-            ["Mengajaknya mengobrol, mengenalkannya kepada rekan-rekan, dan menawarkan diri untuk ditanya", 5],
-            ["Menawarkan diri untuk ditanya", 4],
+            ["Mengajaknya mengobrol dan mengenalkannya kepada rekan-rekan", 5],
+            ["Menawarkan diri untuk ditanya kapan saja bila ia menemui kesulitan dalam tugasnya", 4],
             ["Membiarkannya belajar sendiri", 2],
-            ["Memberi tahu atasan bahwa ia kesulitan", 3],
+            ["Memberi tahu atasan bahwa ia kesulitan agar ia mendapat pendampingan", 3],
             ["Menghindarinya agar tidak menambah pekerjaan", 1],
           ],
           "Membantu orang baru masuk ke jejaring tim memperkuat kerja sama."
@@ -541,9 +542,9 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang rekan di unit lain meminta Anda memberitahukan isi dokumen pengadaan yang belum diumumkan. Anda …",
           [
-            ["Menolak dengan sopan dan menjelaskan bahwa dokumen itu belum boleh dibuka sampai diumumkan resmi", 5],
-            ["Menolak dengan sopan", 4],
-            ["Memberitahukan sebagian kecil isinya", 1],
+            ["Menolak dengan sopan karena dokumen itu belum boleh dibuka sebelum diumumkan", 5],
+            ["Mengatakan bahwa saya tidak bisa membicarakannya", 4],
+            ["Memberitahukan sebagian kecil isinya yang tidak terlalu penting karena ia juga pegawai instansi ini", 1],
             ["Memintanya bertanya kepada atasan saya", 3],
             ["Menghindari pertanyaannya", 2],
           ],
@@ -552,11 +553,11 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Tim Anda kekurangan orang untuk sebuah kegiatan, sementara tim lain sedang longgar. Anda …",
           [
-            ["Menghubungi ketua tim itu untuk meminta bantuan sementara, dengan sepengetahuan atasan", 5],
+            ["Meminta bantuan sementara kepada ketua tim itu, dengan sepengetahuan atasan", 5],
             ["Meminta atasan mencarikan bantuan", 4],
-            ["Membagi tugas lebih banyak ke anggota tim sendiri", 3],
+            ["Membagi tugas lebih banyak ke anggota tim sendiri agar tidak merepotkan tim lain", 3],
             ["Mengurangi target kegiatan", 2],
-            ["Membatalkan sebagian kegiatan tanpa pemberitahuan", 1],
+            ["Membatalkan sebagian kegiatan tanpa pemberitahuan karena orangnya memang tidak cukup", 1],
           ],
           "Memanfaatkan jejaring antartim untuk tujuan organisasi, lewat jalur yang benar, adalah respons terbaik."
         ),
@@ -575,8 +576,8 @@ export const CPNS_BAB10: CpnsBab = {
           "Anda diminta memberi masukan untuk program unit lain, dan menurut Anda program itu punya kelemahan besar. Anda …",
           [
             ["Menyampaikan kelemahannya secara jujur dan sopan disertai usulan perbaikan", 5],
-            ["Menyampaikan kelemahannya secara jujur dan sopan", 4],
-            ["Memuji programnya agar hubungan tetap baik", 2],
+            ["Menyampaikan kelemahannya secara jujur kepada pemilik program", 4],
+            ["Memuji programnya agar hubungan tetap baik, lalu menyampaikan kelemahannya secara samar", 2],
             ["Tidak memberi masukan apa pun", 1],
             ["Menyampaikan kelemahannya hanya kepada atasan saya", 3],
           ],
@@ -595,10 +596,10 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang warga datang mengurus dokumen dengan berkas yang sudah lengkap, tetapi sistem sedang lambat. Anda …",
           [
-            ["Memproses berkasnya, memberi tahu perkiraan waktunya, dan menawarkan pemberitahuan lewat pesan bila sudah selesai", 5],
+            ["Memproses berkasnya, memberi tahu perkiraan waktunya, dan mengabari bila selesai", 5],
             ["Memprosesnya sambil memintanya menunggu", 4],
-            ["Menyarankannya kembali besok saat sistem normal", 2],
-            ["Menyimpan berkasnya dan memintanya menunggu kabar", 3],
+            ["Menyarankannya kembali besok saat sistem normal agar ia tidak terlalu lama menunggu", 2],
+            ["Menyimpan berkasnya dan memintanya menunggu kabar dari kantor setelah sistem kembali normal", 3],
             ["Memintanya datang lagi tanpa menyimpan berkasnya", 1],
           ],
           "Respons terbaik tetap memproses, memberi kepastian, dan memudahkan warga."
@@ -610,16 +611,16 @@ export const CPNS_BAB10: CpnsBab = {
             ["Tetap melayani dan meminta maaf atas lamanya proses", 4],
             ["Memintanya menghapus foto itu", 2],
             ["Memanggil petugas keamanan", 1],
-            ["Melayaninya lebih dulu daripada warga lain agar ia tidak mengunggah", 3],
+            ["Melayaninya lebih dulu daripada warga lain agar ia tidak jadi mengunggah fotonya ke media sosial", 3],
           ],
           "Fokus pada pelayanan, bukan pada citra pribadi. Mendahulukannya di atas warga lain melanggar persamaan perlakuan, tetapi masih lebih baik daripada memanggil keamanan."
         ),
         tkp(
           "Anda menerima telepon warga yang menanyakan status permohonannya, padahal Anda bukan petugas yang menanganinya. Anda …",
           [
-            ["Mengecek statusnya di sistem atau kepada petugasnya, lalu menghubungi warga itu kembali", 5],
-            ["Memberikan nomor telepon petugas yang menangani", 4],
-            ["Mencatat pesan untuk petugas yang menangani", 3],
+            ["Mengecek statusnya kepada petugasnya, lalu menelepon warga itu kembali", 5],
+            ["Memberikan nomor telepon petugas yang menangani agar ia bisa bertanya langsung", 4],
+            ["Mencatat pesan untuk petugas yang menangani dan memintanya menunggu telepon balik", 3],
             ["Memintanya menelepon lagi nanti", 2],
             ["Mengatakan bahwa itu bukan bagian saya", 1],
           ],
@@ -641,7 +642,7 @@ export const CPNS_BAB10: CpnsBab = {
           [
             ["Membantunya mengunduh lewat aplikasi sambil menjelaskan caranya agar lain kali bisa sendiri", 5],
             ["Mencetakkan salinan untuknya", 4],
-            ["Menjelaskan bahwa dokumen itu bisa diunduh di aplikasi", 3],
+            ["Menjelaskan bahwa dokumen itu bisa diunduh di aplikasi, lalu memberinya alamat unduhannya", 3],
             ["Memintanya mengunduh sendiri di rumah", 2],
             ["Menolak karena sudah tersedia di aplikasi", 1],
           ],
@@ -650,10 +651,10 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Anda bertugas di daerah yang warganya sebagian besar petani dan sulit datang di jam kerja. Anda …",
           [
-            ["Mengusulkan layanan keliling atau jam layanan tambahan dan bersedia ikut menjalankannya", 5],
+            ["Mengusulkan layanan keliling atau jam tambahan dan ikut menjalankannya", 5],
             ["Mengusulkan layanan keliling kepada atasan", 4],
-            ["Melayani mereka bila datang di jam kerja", 3],
-            ["Meminta mereka izin dari pekerjaannya", 2],
+            ["Melayani mereka bila datang di jam kerja dan mendahulukan mereka karena datang dari jauh", 3],
+            ["Meminta mereka izin dari pekerjaannya sebentar agar urusannya bisa selesai di jam kerja", 2],
             ["Menganggap itu urusan warga sendiri", 1],
           ],
           "Asas kemudahan dan keterjangkauan: layanan menyesuaikan kebutuhan warga."
@@ -661,9 +662,9 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang warga memaksa agar urusannya dibereskan hari itu juga, padahal standar pelayanannya tiga hari. Anda …",
           [
-            ["Menjelaskan standar waktunya dengan ramah, mengecek apakah bisa lebih cepat tanpa melanggar prosedur, dan memberi kepastian tanggal selesai", 5],
-            ["Menjelaskan standar waktunya dengan ramah", 4],
-            ["Menyelesaikannya hari itu dengan melewati sebagian tahap pemeriksaan", 1],
+            ["Menjelaskan standar waktunya dengan ramah, mengecek apakah bisa lebih cepat sesuai prosedur, dan memberi tanggal selesai", 5],
+            ["Memberi tahu dengan ramah bahwa prosesnya memang tiga hari", 4],
+            ["Menyelesaikannya hari itu juga dengan melewati sebagian tahap pemeriksaan karena berkasnya terlihat lengkap dan warga itu sangat membutuhkannya", 1],
             ["Memintanya menghubungi atasan", 2],
             ["Memintanya bersabar tanpa penjelasan", 3],
           ],
@@ -672,10 +673,10 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Rekan Anda sakit, dan antrean di loketnya dialihkan ke Anda. Anda …",
           [
-            ["Melayani semua antrean dengan baik dan meminta maaf kepada warga atas waktu tunggu yang lebih lama", 5],
-            ["Melayani semua antrean", 4],
-            ["Meminta atasan mencari pengganti", 3],
-            ["Melayani sebagian dan meminta sisanya kembali besok", 2],
+            ["Melayani semua antrean dan meminta maaf atas waktu tunggu yang lebih lama", 5],
+            ["Melayani antrean tambahan itu sampai habis", 4],
+            ["Meminta atasan mencari pengganti agar warga di loket itu tidak terlalu lama menunggu", 3],
+            ["Melayani sebagian dan meminta sisanya kembali besok agar pelayanan tetap teliti", 2],
             ["Menolak karena bukan loket saya", 1],
           ],
           "Kesediaan mengambil alih demi kelangsungan layanan adalah sikap pelayanan yang baik."
@@ -687,7 +688,7 @@ export const CPNS_BAB10: CpnsBab = {
             ["Memberi tahu setiap warga bahwa layanan itu gratis", 4],
             ["Mencoret tulisan biayanya sendiri", 3],
             ["Menunggu formulir baru dicetak", 2],
-            ["Membiarkannya karena warga tidak protes", 1],
+            ["Membiarkannya karena selama ini warga tidak protes dan formulir baru akan dicetak tahun depan", 1],
           ],
           "Keterbukaan biaya adalah bagian dari standar pelayanan. Respons terbaik memperbaiki sumber kesalahan dan melindungi warga."
         ),
@@ -705,9 +706,9 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang warga tidak puas dengan hasil layanan dan ingin bertemu pimpinan. Anda …",
           [
-            ["Mendengarkan keluhannya, mencoba menyelesaikannya, dan bila tidak bisa, mengatur pertemuan dengan pimpinan sesuai prosedur", 5],
-            ["Mengatur pertemuannya dengan pimpinan", 4],
-            ["Mencatat keluhannya untuk disampaikan nanti", 3],
+            ["Mendengarkan keluhannya, mencoba menyelesaikannya, dan bila perlu mengatur pertemuan dengan pimpinan", 5],
+            ["Langsung mengatur pertemuannya dengan pimpinan sesuai prosedur agar keluhannya didengar oleh pihak yang berwenang", 4],
+            ["Mencatat keluhannya dengan rinci untuk disampaikan kepada pimpinan dalam rapat berikutnya, lalu memintanya pulang dulu", 3],
             ["Mengatakan pimpinan sedang sibuk", 2],
             ["Melarangnya menemui pimpinan", 1],
           ],
@@ -719,7 +720,7 @@ export const CPNS_BAB10: CpnsBab = {
             ["Mempersilakannya ke loket prioritas atau mencarikan kursi untuknya", 5],
             ["Mempersilakannya duduk di kursi petugas", 4],
             ["Meminta warga lain memberikan kursinya", 3],
-            ["Membiarkannya karena semua harus mengantre", 2],
+            ["Membiarkannya karena semua warga harus mengantre dengan cara yang sama tanpa terkecuali", 2],
             ["Tidak memperhatikannya", 1],
           ],
           "Perlakuan khusus bagi kelompok rentan adalah asas pelayanan."
@@ -728,9 +729,9 @@ export const CPNS_BAB10: CpnsBab = {
           "Rekan dari kantor cabang meminta salinan materi pelatihan yang Anda susun. Anda …",
           [
             ["Mengirimkannya dan menawarkan diri menjelaskan bagian yang sulit", 5],
-            ["Mengirimkannya", 4],
-            ["Mengirimkannya setelah atasan menyetujui", 3],
-            ["Memintanya ikut pelatihan berikutnya saja", 2],
+            ["Mengirim berkas materinya lewat surel dinas", 4],
+            ["Mengirimkannya setelah atasan menyetujui, karena materi itu milik kantor", 3],
+            ["Memintanya ikut pelatihan berikutnya saja agar ia memahami materinya secara utuh", 2],
             ["Menolak karena materi itu hasil kerja saya", 1],
           ],
           "Berbagi pengetahuan antarkantor memperkuat jejaring dan kinerja organisasi."
@@ -741,7 +742,7 @@ export const CPNS_BAB10: CpnsBab = {
             ["Mempelajari cara kerja masing-masing dan mengusulkan aturan kerja bersama", 5],
             ["Menyesuaikan diri dengan cara kerja mayoritas", 4],
             ["Bekerja dengan cara instansi saya", 3],
-            ["Hanya berkomunikasi dengan rekan dari instansi saya", 2],
+            ["Hanya berkomunikasi dengan rekan dari instansi saya agar tidak terjadi salah paham", 2],
             ["Meminta keluar dari tim", 1],
           ],
           "Kolaborasi lintas instansi butuh saling memahami dan kesepakatan bersama."
@@ -749,10 +750,10 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Anda membutuhkan bantuan teknis dari pegawai unit lain yang belum Anda kenal. Anda …",
           [
-            ["Memperkenalkan diri, menjelaskan kebutuhan dengan jelas, dan menyesuaikan dengan waktunya", 5],
+            ["Memperkenalkan diri dan menjelaskan kebutuhan saya dengan jelas", 5],
             ["Meminta tolong lewat pesan singkat", 4],
-            ["Meminta atasan saya menghubungi atasannya", 3],
-            ["Mencari cara sendiri walaupun lebih lama", 2],
+            ["Meminta atasan saya menghubungi atasannya agar permintaannya resmi", 3],
+            ["Mencari cara sendiri walaupun lebih lama karena tidak enak merepotkan orang", 2],
             ["Menunda pekerjaan sampai ada yang menawarkan bantuan", 1],
           ],
           "Membangun hubungan baru dengan sopan dan jelas adalah inti jejaring kerja."
@@ -771,21 +772,21 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Sebuah perusahaan swasta mengajak kantor Anda bekerja sama dalam program sosial. Anda diminta menjajaki. Anda …",
           [
-            ["Menemui mereka, memahami tujuan programnya, memeriksa kesesuaian dengan aturan, dan melaporkan rekomendasinya", 5],
+            ["Menemui mereka, memeriksa kesesuaian programnya dengan aturan, dan melaporkan rekomendasinya", 5],
             ["Menemui mereka dan melaporkan hasilnya", 4],
             ["Meminta mereka mengirim proposal tertulis", 3],
             ["Menunda karena kerja sama dengan swasta rumit", 2],
-            ["Menolak karena khawatir ada kepentingan bisnis", 1],
+            ["Menolak karena khawatir ada kepentingan bisnis tersembunyi di balik program sosial perusahaan itu", 1],
           ],
           "Jejaring dengan swasta dijajaki secara aktif dan tetap memperhatikan aturan."
         ),
         tkp(
           "Dalam grup percakapan kerja lintas unit, terjadi perdebatan yang mulai saling menyindir. Anda …",
           [
-            ["Mengajak semua kembali ke pokok masalah dan mengusulkan rapat singkat untuk menyelesaikannya", 5],
-            ["Mengirim pesan pribadi kepada pihak yang berdebat", 4],
+            ["Mengajak semua kembali ke pokok masalah dan mengusulkan rapat singkat", 5],
+            ["Mengirim pesan pribadi kepada pihak yang berdebat agar mereka berhenti saling menyindir", 4],
             ["Keluar dari grup sementara", 2],
-            ["Diam dan tidak ikut campur", 3],
+            ["Diam dan tidak ikut campur supaya perdebatan di grup tidak semakin melebar", 3],
             ["Ikut membela pihak unit saya", 1],
           ],
           "Menjaga hubungan kerja berarti mengarahkan perdebatan ke penyelesaian, bukan memihak."
@@ -797,16 +798,16 @@ export const CPNS_BAB10: CpnsBab = {
             ["Memberi tahu humas tentang kenalan saya", 4],
             ["Membagikan informasi itu di akun pribadi saya", 3],
             ["Menunggu humas bergerak sendiri", 2],
-            ["Memberikan informasi itu langsung kepada kenalan saya sebelum resmi diumumkan", 1],
+            ["Memberikan informasi itu langsung kepada kenalan saya sebelum resmi diumumkan agar cepat tersebar", 1],
           ],
           "Jejaring pribadi dimanfaatkan untuk kepentingan organisasi lewat jalur resmi."
         ),
         tkp(
           "Seorang rekan dari unit lain sering meminta bantuan Anda sehingga pekerjaan Anda sendiri terganggu. Anda …",
           [
-            ["Membicarakannya secara terbuka dan menawarkan cara lain, misalnya mengajarinya agar bisa mandiri", 5],
-            ["Membantunya hanya di luar jam kerja inti", 4],
-            ["Membantunya setiap kali diminta", 3],
+            ["Membicarakannya terbuka dan menawarkan mengajarinya agar bisa mandiri", 5],
+            ["Membantunya hanya di luar jam kerja inti agar pekerjaan saya tidak terganggu", 4],
+            ["Membantunya setiap kali diminta karena menjaga hubungan baik itu penting", 3],
             ["Mulai menolak tanpa penjelasan", 2],
             ["Mengeluhkannya kepada rekan-rekan lain", 1],
           ],
@@ -826,20 +827,20 @@ export const CPNS_BAB10: CpnsBab = {
         tkp(
           "Seorang warga meminta Anda membantu mengurus izinnya di instansi lain tempat kenalan Anda bekerja. Anda …",
           [
-            ["Menjelaskan persyaratan dan prosedurnya serta kontak resmi instansi itu, tanpa meminta kenalan saya mendahulukannya", 5],
+            ["Menjelaskan persyaratan, prosedur, dan kontak resmi instansi itu tanpa melibatkan kenalan saya", 5],
             ["Menjelaskan prosedur di instansi itu", 4],
             ["Memberikan nomor kenalan saya", 2],
             ["Memintanya mengurus sendiri", 3],
-            ["Menawarkan diri mengurusnya lewat kenalan saya dengan imbalan", 1],
+            ["Menawarkan diri mengurusnya lewat kenalan saya dengan imbalan sekadarnya sebagai uang lelah untuk kami berdua", 1],
           ],
           "Membantu warga dengan informasi yang tepat, bukan jalan pintas lewat koneksi."
         ),
         tkp(
           "Tim Anda diminta berbagi ruang kerja dengan tim lain untuk sementara. Anda …",
           [
-            ["Menyambut mereka, mengatur penggunaan ruang bersama, dan memanfaatkannya untuk saling mengenal", 5],
-            ["Menerimanya dan merapikan ruang", 4],
-            ["Menerimanya tanpa banyak berinteraksi", 3],
+            ["Menyambut mereka dan memakai kesempatan itu untuk saling mengenal", 5],
+            ["Menerimanya dan merapikan ruang agar tim lain nyaman bekerja di sana", 4],
+            ["Menerimanya tanpa banyak berinteraksi agar pekerjaan kedua tim tidak terganggu", 3],
             ["Mengeluh kepada atasan", 2],
             ["Meminta tim lain mencari ruang lain", 1],
           ],
@@ -850,7 +851,7 @@ export const CPNS_BAB10: CpnsBab = {
           [
             ["Mengundang perwakilan ketiga unit untuk membahasnya dan mengusulkan pembagian tanggung jawab", 5],
             ["Melaporkan masalah itu kepada atasan", 4],
-            ["Memperbaiki bagian yang menjadi tanggung jawab unit saya", 3],
+            ["Memperbaiki bagian yang menjadi tanggung jawab unit saya dan membiarkan unit lain mengurus bagiannya", 3],
             ["Menunggu ada yang memulai", 2],
             ["Membiarkannya karena bukan masalah unit saya saja", 1],
           ],
@@ -860,7 +861,7 @@ export const CPNS_BAB10: CpnsBab = {
           "Seorang warga penyandang disabilitas daksa kesulitan mencapai loket di lantai dua karena tidak ada lift. Anda …",
           [
             ["Turun melayaninya di lantai satu dan mengusulkan loket layanan di lantai dasar", 5],
-            ["Turun melayaninya di lantai satu", 4],
+            ["Membawa berkasnya turun dan melayaninya di lantai bawah", 4],
             ["Meminta petugas lain membantunya naik", 3],
             ["Memintanya datang bersama pendamping", 2],
             ["Memintanya naik pelan-pelan", 1],

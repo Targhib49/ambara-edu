@@ -62,7 +62,9 @@ export function buildQuestion(q: CpnsQ, where: string, { warmup, section }: { wa
   if (warmup && (hints.length < 2 || hints.length > 4)) fail(where, `a Pemanasan question needs 2–4 hints, has ${hints.length}`);
 
   // Shuffle by the prompt, so the answer letter spreads evenly and a rebuild is stable.
-  const order = seededPermutation(`cpns:${prompt}`, 5);
+  // An odd-one-out prompt has no figure and the same words every time, so its
+  // seed also takes the key: otherwise every such item would share one letter.
+  const order = seededPermutation(`cpns:${prompt}${q.kind === "fig" && !q.figure ? `|${q.right}` : ""}`, 5);
   const options = order.map((i) => authored[i].text);
   const scores = Object.fromEntries(order.map((i, pos) => [OPTION_LETTERS[pos], authored[i].score]));
   const best = order.findIndex((i) => authored[i].score === 5);

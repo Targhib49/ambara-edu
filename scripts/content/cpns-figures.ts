@@ -17,7 +17,11 @@ export type Shape =
   | { t: "circle"; r?: number; fill?: boolean; at?: Pos }
   | { t: "dots"; count: number }
   | { t: "arrow"; angle: number }
-  | { t: "corner"; corner: 0 | 1 | 2 | 3; fill?: boolean };
+  | { t: "corner"; corner: 0 | 1 | 2 | 3; fill?: boolean }
+  /** An n×n grid (default 3) with the listed cells shaded, numbered row by row from 0. */
+  | { t: "grid"; on: number[]; n?: number }
+  /** A circle with one half shaded; the shaded half faces `angle` (0 = up, clockwise). */
+  | { t: "half"; angle: number };
 type Pos = [number, number];
 
 const INK = "#1f2937";
@@ -65,6 +69,18 @@ function shapeSvg(s: Shape): string {
       const [x, y] = [[10, 10], [70, 10], [70, 70], [10, 70]][s.corner];
       return `<rect x="${x}" y="${y}" width="20" height="20" fill="${s.fill === false ? "none" : INK}" ${stroke}/>`;
     }
+    case "grid": {
+      const n = s.n ?? 3;
+      const size = 72 / n;
+      const out: string[] = [];
+      for (let i = 0; i < n * n; i++) {
+        const [x, y] = [14 + (i % n) * size, 14 + Math.floor(i / n) * size];
+        out.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" fill="${s.on.includes(i) ? INK : "none"}" stroke="${INK}" stroke-width="2"/>`);
+      }
+      return out.join("");
+    }
+    case "half":
+      return `<g transform="rotate(${s.angle} 50 50)"><circle cx="50" cy="50" r="32" fill="none" ${stroke}/><path d="M 18 50 A 32 32 0 0 1 82 50 Z" fill="${INK}" ${stroke}/></g>`;
   }
 }
 
