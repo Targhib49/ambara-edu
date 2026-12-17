@@ -86,16 +86,23 @@ const lineCount = (s: string) => s.split("\n").length;
  * The whole page for the preview frame. `compiledApp` holds App.jsx already
  * turned into CommonJS JavaScript by the caller (sucrase jsx + imports).
  */
-export function buildSrcdoc(files: WebFiles, mode: WebMode, opts: { token: string; inspectSource: string; reactRuntime?: string; compiledApp?: string }): string {
+export function buildSrcdoc(
+  files: WebFiles,
+  mode: WebMode,
+  opts: { token: string; inspectSource: string; reactRuntime?: string; compiledApp?: string; tailwindRuntime?: string }
+): string {
   const css = Object.keys(files)
     .filter((n) => n.endsWith(".css"))
     .map((n) => files[n])
     .join("\n");
-  const head = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`;
+  // Tailwind's browser build (public/vendor/tailwind-browser.js), inlined like
+  // React: it reads the page's class names and adds the CSS they need.
+  const tailwind = opts.tailwindRuntime ? `<script>${opts.tailwindRuntime.replace(/<\/script/gi, "<\\/script")}</script>` : "";
+  const head = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${tailwind}`;
 
   if (mode === "react") {
     // React is inlined (public/vendor/react-runtime.js, built from the app's
-    // own React by scripts/build-react-runtime.mjs), so the page makes no
+    // own React by scripts/build-preview-vendor.mjs), so the page makes no
     // network requests at all. App.jsx arrives as CommonJS (sucrase "imports").
     return `${head}
 ${bridge(opts.token, opts.inspectSource, "null")}

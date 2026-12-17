@@ -107,7 +107,7 @@ Session ─┬─ SessionBoard (the live whiteboard doc)
   student pages can't touch the site. It loads nothing over the network:
   the console formatter (`public/js-inspect.js`) and, in React mode, React
   itself (`public/vendor/react-runtime.js`, rebuilt with
-  `node scripts/build-react-runtime.mjs` after a React upgrade) are inlined.
+  `node scripts/build-preview-vendor.mjs` after a React or Tailwind upgrade) are inlined.
   JavaScript prints the way Node does, because expected outputs come from
   Node runs.
 - **Adding a visualization:** add the schema, defaults and label in

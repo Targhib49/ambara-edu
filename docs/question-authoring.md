@@ -338,3 +338,18 @@ Check, then a Unit Test (TRYOUT) and a Challenge Test (EXAM) of 25 questions.
 (`public/js-worker.js`) and fails if anything prints differently, so what the
 key says is what a student's browser shows. Error questions ask for the
 error's name only, because the messages differ between browsers.
+
+Web pages are checked in real Chrome (`scripts/content/page-check.ts`, the
+installed Google Chrome through puppeteer-core; set `CHROME_PATH` for another
+one). The checker builds the page with the site's own `buildSrcdoc` and runs
+checks through the same sandbox bridge as the editor, so a guided step passes
+in `validate` exactly when it passes for a student. Page question kinds:
+`pageQuery` (the key is whichever option equals an expression evaluated in
+the loaded page, e.g. a computed style), `pageConsole`, `pageMistake` and
+`pageBlanks`; give `width: 375` or `1024` when media queries matter, and
+`tailwind: true` to load Tailwind. A `web` block or page question that is
+meant to throw needs `expectError: true`. Guided web steps must be checkable
+at any preview width: test media queries by reading the stylesheet's
+`CSSMediaRule`s, not by measuring, and don't rely on `element.focus()` (the
+preview frame may not have focus). The builder wraps each domCheck so a
+TypeError from a missing element fails with just the check's message.

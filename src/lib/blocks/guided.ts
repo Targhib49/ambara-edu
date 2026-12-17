@@ -60,6 +60,8 @@ export const guidedCodeSchema = z
     starterCode: z.string(),
     /** Web exercises: index.html, style.css, script.js… */
     starterFiles: webFilesSchema.optional(),
+    /** web: load Tailwind into the preview. */
+    tailwind: z.boolean().optional(),
     steps: z.array(guidedStepSchema).min(1),
   })
   .refine((g) => g.language !== "web" || g.starterFiles !== undefined, { message: "a web exercise needs starterFiles", path: ["starterFiles"] });

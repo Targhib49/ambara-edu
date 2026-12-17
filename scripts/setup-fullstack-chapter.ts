@@ -24,7 +24,8 @@ import fs from "fs";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { TMP, problems, fail, runCount, verifyAppRuns } from "./content/js-build";
-import { buildLesson, buildQuestion, setLanguage, type Built, type QuestionRow } from "./content/fullstack-build";
+import { buildLesson, buildQuestion, runPageJobs, setLanguage, type Built, type QuestionRow } from "./content/fullstack-build";
+import { closePageChecker, pageCheckCount } from "./content/page-check";
 import {
   COURSE_DESCRIPTION,
   COURSE_TITLE,
@@ -37,10 +38,13 @@ import {
   type JsChapter,
   type JsQuestion,
 } from "./content/fullstack-quiz";
+import { FULLSTACK_CH1 } from "./content/fullstack-ch1";
+import { FULLSTACK_CH2 } from "./content/fullstack-ch2";
+import { FULLSTACK_CH3 } from "./content/fullstack-ch3";
 import { FULLSTACK_CH4 } from "./content/fullstack-ch4";
 import { FULLSTACK_CH6 } from "./content/fullstack-ch6";
 
-const CHAPTERS: Record<string, JsChapter> = { "4": FULLSTACK_CH4, "6": FULLSTACK_CH6 };
+const CHAPTERS: Record<string, JsChapter> = { "1": FULLSTACK_CH1, "2": FULLSTACK_CH2, "3": FULLSTACK_CH3, "4": FULLSTACK_CH4, "6": FULLSTACK_CH6 };
 
 const key = process.argv[2] ?? "";
 const mode = process.argv[3] ?? "";
@@ -95,13 +99,18 @@ function build(): { lessons: BuiltLesson[]; tests: BuiltTest[] } {
 async function main() {
   const { lessons, tests } = build();
   const replayed = await verifyAppRuns();
+  try {
+    await runPageJobs();
+  } finally {
+    await closePageChecker();
+  }
   fs.rmSync(TMP, { recursive: true, force: true });
   const kinds = (rows: QuestionRow[]) => {
     const c: Record<string, number> = {};
     for (const r of rows) c[r.type] = (c[r.type] ?? 0) + 1;
     return Object.entries(c).map(([k, v]) => `${k} ${v}`).join(", ");
   };
-  console.log(`${content.chapterTitle}: ${lessons.length} lessons, ${runCount()} Node runs, ${replayed} replayed in the app's runner`);
+  console.log(`${content.chapterTitle}: ${lessons.length} lessons, ${runCount()} Node runs, ${replayed} replayed in the app's runner, ${pageCheckCount()} pages checked in Chrome`);
   for (const l of lessons) {
     console.log(`  ${l.title}: ${l.blocks.length} blocks`);
     console.log(`    Warm-up ${l.warmup.length} q · ${kinds(l.warmup)}`);
@@ -112,7 +121,7 @@ async function main() {
     console.error(`\n✗ ${problems.length} problem(s):\n- ${problems.join("\n- ")}`);
     process.exit(1);
   }
-  console.log("✓ every program ran as stated, the same in Node and in the app; every key accepted and a wrong answer rejected by the real grader");
+  console.log("✓ every program ran as stated, the same in Node and in the app; every page passed its checks in Chrome; every key accepted and a wrong answer rejected by the real grader");
   if (mode === "validate") return;
 
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });

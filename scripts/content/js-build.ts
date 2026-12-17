@@ -107,6 +107,18 @@ function runInWorker(workerSrc: string, inspectSrc: string, js: string, stdin: s
       clearTimeout,
       setInterval,
       clearInterval,
+      // Web APIs a browser worker has (a bare vm context doesn't).
+      URL,
+      URLSearchParams,
+      Headers,
+      Request,
+      Response,
+      TextEncoder,
+      TextDecoder,
+      atob,
+      btoa,
+      structuredClone,
+      queueMicrotask,
       importScripts: () => vm.runInContext(inspectSrc, context),
       addEventListener: (type: string, fn: typeof onReject) => {
         if (type === "unhandledrejection") onReject = fn;

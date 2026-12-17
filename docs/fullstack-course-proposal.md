@@ -1,8 +1,8 @@
 # Full Stack path: proposal (revised 2026-12-17)
 
-**Status:**
-- The editor code and the Chapter 4 JavaScript pilot are committed (c61ffe4), not pushed.
-- The pilot exists only locally, as DRAFT.
+**Status (2026-12-17, later):**
+- The editor code is live on prod (4e8c4af). Chapters 4 and 6 of course A are on prod as DRAFT, not published.
+- Chapters 1–3 are built and checked locally as DRAFT, uncommitted. They use the page checker (`scripts/content/page-check.ts`) and a small app change: Tailwind in the web preview (`tailwind: true` on a web block or guided web exercise).
 - The three-course split below was approved on 2026-12-17 ("Yes, as proposed"). The other open points take the defaults: titles as written, the capstone as a short fourth course, and course A built first.
 
 ## 1. What Targhib decided
@@ -97,15 +97,16 @@ Built and committed (c61ffe4):
 - **B.** guided web exercises;
 - **C.** JavaScript/TypeScript code questions;
 - **D.** React in the preview (inlined; the plan said a CDN, but the sandbox can't load one).
+- **H.** Tailwind in the preview (`@tailwindcss/browser`, pinned to the app's Tailwind, inlined like React), and the page checker: the content builder loads every web page and page question in headless Chrome (puppeteer-core with the installed Chrome) through the site's own preview code.
 
 Still to build (none needs a migration):
 - **E. SQL runner** (course C): PGlite, a SQL editor block, auto-graded `language: "sql"` questions that compare result rows.
-- **F. Libraries in the React preview** (A, Chapter 10): add TanStack Query, Zustand, React Hook Form and React Testing Library to the inlined bundle (`scripts/build-react-runtime.mjs`). The preview stays offline.
+- **F. Libraries in the React preview** (A, Chapter 10): add TanStack Query, Zustand, React Hook Form and React Testing Library to the inlined bundle (`scripts/build-preview-vendor.mjs`). The preview stays offline.
 - **G. Express-style handler questions** (B, Chapters 2–3): a small Express-compatible `app` in the JS worker. A test sends a fake request and checks the status, headers and JSON body. Real Express still runs on the laptop.
 
 ## 4. Build order
 
-1. Course A, Chapters 1–10 (Chapter 4 done), with F for Chapter 10.
+1. Course A, Chapters 1–10 (Chapters 1–4 and 6 done), with F for Chapter 10. Chapter 5 next.
 2. E, then course C.
 3. G, then course B.
 4. A Chapters 11–12, projects, capstone.
@@ -117,4 +118,4 @@ Still to build (none needs a migration):
 1. Three courses, as above (2026-12-17).
 2. Titles as written above.
 3. The capstone is a short fourth course in the syllabus.
-4. Course A is built first. After Chapter 4 comes Chapter 6 (TypeScript), which needs no new editor code. Chapters 1–3 and 5 come next; they need a DOM checker in the content builder.
+4. Course A is built first. After Chapter 4 comes Chapter 6 (TypeScript), which needs no new editor code. Chapters 1–3 followed (2026-12-17), with the page checker; Chapter 5 is next.

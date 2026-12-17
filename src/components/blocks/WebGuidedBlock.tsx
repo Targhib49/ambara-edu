@@ -237,6 +237,7 @@ export function WebGuidedBlock({
           ref={bench}
           initialFiles={parseFiles(initial?.code, starter)}
           mode="web"
+          tailwind={data.tailwind ?? false}
           onChange={onChange}
           actions={
             <>

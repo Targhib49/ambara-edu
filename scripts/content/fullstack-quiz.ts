@@ -26,6 +26,14 @@
  *   order    lines to put in order: no other order may print the same
  *   vars     the values of variables at the end (STEPS), as console.log prints them
  *   typeMistake  (TypeScript) the line the type checker reports, as FIND_MISTAKE
+ *   pageQuery    a web page and a question about it; the key is what Chrome
+ *                really computes (a style, a count, a text…)
+ *   pageConsole  what the page's console shows once it has loaded
+ *   pageMistake  the wrong line of one file of a page, proven by a page check
+ *   pageBlanks   gaps in one file of a page, proven by a page check
+ *
+ * Page kinds and the web blocks are checked in real headless Chrome with the
+ * site's own preview code (page-check.ts).
  *
  * A TypeScript chapter (`language: "typescript"`) also has the `typeError`
  * lesson block, and every program is type-checked in strict mode by the real
@@ -56,7 +64,32 @@ export type BlockSource =
   | { kind: "try"; title: string; task: string; starterCode: string; solution: string }
   /** TypeScript only: code the type checker rejects, its real error, why, and the fix (which must check clean). */
   | { kind: "typeError"; title: string; code: string; explain: string; fix: string }
-  | { kind: "web"; mode: "web" | "react"; files: Record<string, string> };
+  /** A web editor block; the page must load without errors (checked in Chrome). */
+  | { kind: "web"; mode: "web" | "react"; files: Record<string, string>; tailwind?: boolean; /** the page is meant to show an uncaught error (it must). */ expectError?: boolean }
+  /** A guided web exercise: each step's solution passes its checks in Chrome, and the files before it don't. */
+  | { kind: "webGuided"; title: string; intro: string; starterFiles: Record<string, string>; steps: WebStepSource[]; tailwind?: boolean };
+
+export type WebStepSource = {
+  title: string;
+  instructions: string;
+  hints?: string[];
+  /** Regexes over one file (`file`) or any file. */
+  codeChecks?: { pattern: string; message: string; file?: string }[];
+  /** Bodies of async functions of (document, $, $$, wait, logs), run in the page: throw or return false to fail. */
+  domChecks?: { test: string; message: string }[];
+  /** All files once this step is done. Never reaches the page. */
+  solution: Record<string, string>;
+};
+
+/** Page options shared by the page question kinds. */
+type PageOpts = {
+  files: Record<string, string>;
+  tailwind?: boolean;
+  /** preview width in px (375 = phone). */
+  width?: number;
+  /** The page is meant to throw an uncaught error (it must); pageConsole then compares the console.log lines only. */
+  expectError?: boolean;
+};
 
 export type LessonSource = { title: string; blocks: BlockSource[] };
 
@@ -83,6 +116,14 @@ export type JsQuestion = Base &
     | { kind: "vars"; prompt?: string; code: string; vars: string[] }
     /** TypeScript only: the one line the type checker reports (FIND_MISTAKE); `fixed` must check clean. */
     | { kind: "typeMistake"; prompt?: string; code: string; wrongLine: number; fixed: string }
+    /** A page question: the key is whichever option equals `expression` evaluated in the loaded page (Chrome). */
+    | ({ kind: "pageQuery"; prompt: string; expression: string; options: string[] } & PageOpts)
+    /** What the page's console shows after loading: the key is the real log, line by line. */
+    | ({ kind: "pageConsole"; prompt?: string; options: string[] } & PageOpts)
+    /** FIND_MISTAKE over one file of a page: `check` (a domCheck body) fails as written and passes with `fixed`. */
+    | ({ kind: "pageMistake"; prompt: string; file: string; wrongLine: number; fixed: string; check: string } & PageOpts)
+    /** FILL_BLANKS over one file of a page: every accepted filling passes `check`, and an empty gap doesn't. */
+    | ({ kind: "pageBlanks"; prompt: string; file: string; answers: string[][]; check: string } & PageOpts)
   );
 
 /** One lesson with its pair: a Warm-up (WARMUP, hints) then a Check (CHECK, graded). */

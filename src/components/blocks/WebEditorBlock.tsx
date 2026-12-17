@@ -6,7 +6,7 @@ import type { WebFiles, WebMode } from "@/lib/web/files";
 import { useT } from "@/lib/i18n/client";
 
 /** A web page (HTML/CSS/JS) or a React component to edit with a live preview. Practice only: nothing is saved. */
-export function WebEditorBlock({ files, mode }: { files: WebFiles; mode: WebMode }) {
+export function WebEditorBlock({ files, mode, tailwind = false }: { files: WebFiles; mode: WebMode; tailwind?: boolean }) {
   const t = useT();
   const bench = useRef<WebWorkbenchHandle>(null);
   return (
@@ -14,6 +14,7 @@ export function WebEditorBlock({ files, mode }: { files: WebFiles; mode: WebMode
       ref={bench}
       initialFiles={files}
       mode={mode}
+      tailwind={tailwind}
       actions={
         <button
           type="button"

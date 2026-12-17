@@ -13,6 +13,30 @@ import { isPracticeCorrect } from "../../src/lib/quiz/practice";
 import { BLANK_MARK, correctAnswerSchemas } from "../../src/lib/quiz/schema";
 import { fail, fence, norm, orderAlternatives, runNode, showTypeErrors, typeErrors, type JsLanguage, type Run } from "./js-build";
 import { ERROR, type BlockSource, type JsQuestion, type JsTest, type LessonSource } from "./fullstack-quiz";
+import { failedWebCodeChecks } from "../../src/lib/blocks/guided";
+import { checkPage, queryPage } from "./page-check";
+
+/**
+ * Page work runs in Chrome, which is async, while the builders are not: page
+ * blocks and questions queue a job here, and runPageJobs() runs them all (the
+ * setup script awaits it before reporting). Jobs fill in keys and report problems.
+ */
+const pageJobs: (() => Promise<void>)[] = [];
+export async function runPageJobs() {
+  for (const job of pageJobs.splice(0)) await job();
+}
+/** A page must load without uncaught errors, unless it is meant to show one. */
+function pageErrors(where: string, expected: boolean | undefined, errors: string[]) {
+  if (expected && !errors.length) fail(where, "the page should throw an error, and doesn't");
+  if (!expected && errors.length) fail(where, `page errors: ${errors.join(" | ")}`);
+}
+const fileLang = (name: string) => name.split(".").pop() ?? "text";
+/** A page's files as labelled code blocks, HTML first. */
+const showFiles = (files: Record<string, string>) =>
+  Object.keys(files)
+    .sort((a, b) => (a.endsWith(".html") ? -1 : b.endsWith(".html") ? 1 : a.localeCompare(b)))
+    .map((n) => `\`${n}\`\n\n${fence(fileLang(n), files[n])}`)
+    .join("\n\n");
 
 export type Built = { type: keyof BlockDataMap; data: unknown };
 export type QuestionRow = {
@@ -140,8 +164,53 @@ export function buildBlock(lesson: string, src: BlockSource, index: number): Bui
       ];
     }
 
-    case "web":
-      return [{ type: "CODE_EDITOR", data: { language: src.mode, starterCode: "", files: src.files } }];
+    case "web": {
+      if (src.mode === "web")
+        pageJobs.push(async () => {
+          const r = await checkPage(src.files, [], { tailwind: src.tailwind });
+          if (src.expectError && !r.errors.length) fail(where, "the page should show an error, and doesn't");
+          if (!src.expectError && r.errors.length) fail(where, `the page has errors: ${r.errors.join(" | ")}`);
+        });
+      return [{ type: "CODE_EDITOR", data: { language: src.mode, starterCode: "", files: src.files, ...(src.tailwind ? { tailwind: true } : {}) } }];
+    }
+
+    case "webGuided": {
+      const steps = src.steps.map((step, i) => {
+        const at = `${where} › step ${i + 1} "${step.title}"`;
+        const codeChecks = step.codeChecks ?? [];
+        // A TypeError (usually reading a property of an element that isn't
+        // there yet) fails the check with just its message, without the raw
+        // "Cannot read properties of null" detail. Errors a check throws on
+        // purpose (new Error("…")) still show their text.
+        const domChecks = (step.domChecks ?? []).map((d) => ({
+          ...d,
+          test: `try {\n${d.test}\n} catch (e) {\n  if (e instanceof TypeError) return false;\n  throw e;\n}`,
+        }));
+        if (!codeChecks.length && !domChecks.length) fail(at, "a step needs at least one check");
+        const own = failedWebCodeChecks(step.solution, codeChecks);
+        if (own.length) fail(at, `solution fails its own code checks: ${own.join(" | ")}`);
+        const before = i === 0 ? src.starterFiles : src.steps[i - 1].solution;
+        const beforeCode = failedWebCodeChecks(before, codeChecks);
+        pageJobs.push(async () => {
+          const sol = await checkPage(step.solution, domChecks.map((d) => d.test), { tailwind: src.tailwind });
+          if (sol.errors.length) fail(at, `the solution page has errors: ${sol.errors.join(" | ")}`);
+          sol.results.forEach((r, k) => !r.ok && fail(at, `the solution fails its own page check "${domChecks[k].message}"${r.detail ? `: ${r.detail}` : ""}`));
+          const prev = await checkPage(before, domChecks.map((d) => d.test), { tailwind: src.tailwind });
+          if (beforeCode.length === 0 && prev.results.every((r) => r.ok)) fail(at, "the files before this step already pass it");
+        });
+        return { title: step.title, instructions: step.instructions, expectedOutput: "", stdin: "", hints: step.hints ?? [], codeChecks, domChecks };
+      });
+      pageJobs.push(async () => {
+        const r = await checkPage(src.starterFiles, [], { tailwind: src.tailwind });
+        if (r.errors.length) fail(where, `the starter page has errors: ${r.errors.join(" | ")}`);
+      });
+      return [
+        {
+          type: "GUIDED_CODE",
+          data: { language: "web", title: src.title, intro: src.intro, starterCode: "", starterFiles: src.starterFiles, steps, ...(src.tailwind ? { tailwind: true } : {}) },
+        },
+      ];
+    }
   }
 }
 
@@ -326,6 +395,106 @@ export function buildQuestion(q: JsQuestion, where: string, { warmup }: { warmup
       };
       right = { lineIndex: i, correction: "" };
       wrong = { lineIndex: (i + 1) % lines.length, correction: "" };
+      break;
+    }
+
+    case "pageQuery":
+    case "pageConsole": {
+      const options = shuffle(q.options, q.prompt + JSON.stringify(q.files));
+      if (new Set(q.options).size !== q.options.length) fail(where, "options repeat");
+      if (options.length < 2 || options.length > 4) fail(where, "2–4 options");
+      const prompt = q.kind === "pageQuery" ? q.prompt : q.prompt ?? "What does the console show once this page has loaded?";
+      row = {
+        type: "MULTIPLE_CHOICE",
+        prompt: `${prompt}\n\n${showFiles(q.files)}${q.width && q.width < 500 ? `\n\n(The page is ${q.width}px wide, like a phone.)` : ""}`,
+        points: q.points ?? 1,
+        options: options.map((o) => (q.kind === "pageConsole" ? showOutput(o) : o.includes("\n") ? "```text\n" + o + "\n```" : "`" + o + "`")),
+        correctAnswer: { letter: "A" },
+        ...base,
+      };
+      const theRow = row;
+      pageJobs.push(async () => {
+        let real: string | null;
+        if (q.kind === "pageQuery") {
+          const r = await queryPage(q.files, q.expression, { tailwind: q.tailwind, width: q.width });
+          pageErrors(where, q.expectError, r.errors);
+          real = r.value;
+        } else {
+          const r = await checkPage(q.files, [], { tailwind: q.tailwind, width: q.width });
+          pageErrors(where, q.expectError, r.errors);
+          real = norm(r.logs.join("\n"));
+        }
+        const hits = options.map((o, i) => ({ o, i })).filter(({ o }) => (q.kind === "pageConsole" ? norm(o) : o) === real);
+        if (hits.length !== 1) {
+          fail(where, `the options match what Chrome shows ${hits.length} times; it is ${JSON.stringify(real)}`);
+          return;
+        }
+        const letter = LETTERS[hits[0].i];
+        theRow.correctAnswer = { letter };
+        checkGrades(where, theRow, { letter }, { letter: LETTERS[(hits[0].i + 1) % options.length] });
+      });
+      return row;
+    }
+
+    case "pageMistake": {
+      const source = q.files[q.file];
+      if (source === undefined) {
+        fail(where, `no file ${q.file}`);
+        return null;
+      }
+      const lines = source.split("\n");
+      const i = q.wrongLine - 1;
+      if (i < 0 || i >= lines.length) fail(where, "wrongLine is not a line of the file");
+      const fixedFiles = { ...q.files, [q.file]: lines.map((l, j) => (j === i ? q.fixed : l)).join("\n") };
+      pageJobs.push(async () => {
+        const bad = await checkPage(q.files, [q.check], { tailwind: q.tailwind, width: q.width });
+        const good = await checkPage(fixedFiles, [q.check], { tailwind: q.tailwind, width: q.width });
+        if (bad.results[0]?.ok) fail(where, "the check passes on the file as written: it isn't wrong");
+        if (!good.results[0]?.ok) fail(where, `the check fails with the fix${good.results[0]?.detail ? `: ${good.results[0].detail}` : ""}`);
+        if (good.errors.length) fail(where, `the fixed page has errors: ${good.errors.join(" | ")}`);
+      });
+      const others = Object.keys(q.files).filter((n) => n !== q.file);
+      row = {
+        type: "FIND_MISTAKE",
+        prompt: `${q.prompt}${others.length ? `\n\n${showFiles(Object.fromEntries(others.map((n) => [n, q.files[n]])))}` : ""}\n\nThe lines below are \`${q.file}\`.`,
+        points: q.points ?? 1,
+        options: [],
+        correctAnswer: { lines, wrongIndex: Math.max(0, i), correction: "" },
+        ...base,
+      };
+      right = { lineIndex: i, correction: "" };
+      wrong = { lineIndex: (i + 1) % lines.length, correction: "" };
+      break;
+    }
+
+    case "pageBlanks": {
+      const source = q.files[q.file] ?? "";
+      const gaps = source.split(BLANK_MARK).length - 1;
+      if (gaps !== q.answers.length) fail(where, `${gaps} gaps but ${q.answers.length} answer lists`);
+      const fill = (choice: (i: number) => string) => source.split(BLANK_MARK).reduce((acc, piece, i) => acc + (i === 0 ? "" : choice(i - 1)) + piece, "");
+      const filled = (choice: (i: number) => string) => ({ ...q.files, [q.file]: fill(choice) });
+      pageJobs.push(async () => {
+        const first = await checkPage(filled((i) => q.answers[i][0]), [q.check], { tailwind: q.tailwind, width: q.width });
+        if (!first.results[0]?.ok) fail(where, `the first answers fail the check${first.results[0]?.detail ? `: ${first.results[0].detail}` : ""}`);
+        for (const [gi, accepted] of q.answers.entries())
+          for (const alt of accepted.slice(1)) {
+            const r = await checkPage(filled((i) => (i === gi ? alt : q.answers[i][0])), [q.check], { tailwind: q.tailwind, width: q.width });
+            if (!r.results[0]?.ok) fail(where, `gap ${gi + 1}: "${alt}" fails the check`);
+          }
+        const empty = await checkPage(filled(() => ""), [q.check], { tailwind: q.tailwind, width: q.width });
+        if (empty.results[0]?.ok) fail(where, "the check passes with the gaps left empty");
+      });
+      const others = Object.keys(q.files).filter((n) => n !== q.file);
+      row = {
+        type: "FILL_BLANKS",
+        prompt: `${q.prompt}${others.length ? `\n\n${showFiles(Object.fromEntries(others.map((n) => [n, q.files[n]])))}` : ""}\n\nFill in \`${q.file}\`:`,
+        points: q.points ?? 2,
+        options: [],
+        correctAnswer: { code: source, blanks: q.answers.map((answers) => ({ answers })) },
+        ...base,
+      };
+      right = { blanks: q.answers.map((a) => a[0]) };
+      wrong = { blanks: q.answers.map(() => "") };
       break;
     }
 

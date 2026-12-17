@@ -277,7 +277,7 @@ export async function BlockRenderer({
       // the fresh doc (the component itself ignores prop changes after mount).
       if (parsed.data.language === "web" || parsed.data.language === "react") {
         const files = parsed.data.files ?? { "index.html": "" };
-        return <WebEditorBlock key={JSON.stringify(files)} files={files} mode={parsed.data.language} />;
+        return <WebEditorBlock key={JSON.stringify(files)} files={files} mode={parsed.data.language} tailwind={parsed.data.tailwind ?? false} />;
       }
       if (parsed.data.language === "javascript" || parsed.data.language === "typescript") {
         return <JsEditorBlock key={parsed.data.starterCode} starterCode={parsed.data.starterCode} language={parsed.data.language} />;

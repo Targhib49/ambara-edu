@@ -45,6 +45,8 @@ export const blockDataSchemas = {
     expectedOutput: z.string().optional(),
     // web/react only: the starting files, by name (see lib/web/files.ts).
     files: webFilesSchema.optional(),
+    /** web/react: load Tailwind into the preview. */
+    tailwind: z.boolean().optional(),
   }),
   VISUALIZATION: visualizationDataSchema,
   GUIDED_CODE: guidedCodeSchema,

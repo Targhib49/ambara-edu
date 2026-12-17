@@ -48,12 +48,15 @@ const LOAD_TIMEOUT_MS = 6_000;
 export function WebWorkbench({
   initialFiles,
   mode,
+  tailwind = false,
   onChange,
   actions,
   ref,
 }: {
   initialFiles: WebFiles;
   mode: WebMode;
+  /** Load Tailwind into the page, so class names like "p-4 bg-blue-500" work. */
+  tailwind?: boolean;
   onChange?: (files: WebFiles) => void;
   /** Extra buttons for the toolbar (Check step, Reset…). */
   actions?: ReactNode;
@@ -163,6 +166,7 @@ export function WebWorkbench({
         inspectSource: await loadInline("/js-inspect.js"),
         reactRuntime: mode === "react" ? await loadInline("/vendor/react-runtime.js") : undefined,
         compiledApp,
+        tailwindRuntime: tailwind ? await loadInline("/vendor/tailwind-browser.js") : undefined,
       }) + `<!-- run ${runCount.current} -->`;
     const loaded = new Promise<void>((resolve) => {
       loadWaiters.current.push(resolve);
@@ -171,8 +175,8 @@ export function WebWorkbench({
     setLogs(startLogs);
     setSrcdoc(doc);
     await loaded;
-    // Give React a moment to commit its first render.
-    if (mode === "react") await new Promise((r) => setTimeout(r, 100));
+    // Give React a moment to commit its first render, and Tailwind to add its CSS.
+    if (mode === "react" || tailwind) await new Promise((r) => setTimeout(r, tailwind ? 200 : 100));
   }
 
   useImperativeHandle(ref, () => ({
