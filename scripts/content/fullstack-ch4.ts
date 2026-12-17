@@ -1,5 +1,5 @@
 /**
- * Full Stack Web Development with Next.js — Chapter 4: JavaScript Essentials
+ * Front End Development with React and Next.js — Chapter 4: JavaScript Essentials
  * (the pilot, Dec 2026). Five lessons for learners who can already program in
  * another language, each with a Warm-up and a Check, then the Unit Test and
  * the Challenge Test. Built by scripts/setup-fullstack-chapter.ts 4.

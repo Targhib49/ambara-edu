@@ -52,7 +52,7 @@ export const guidedStepSchema = z.object({
 
 export const guidedCodeSchema = z
   .object({
-    language: z.enum(["cpp", "python", "javascript", "web"]),
+    language: z.enum(["cpp", "python", "javascript", "typescript", "web"]),
     title: z.string().min(1),
     /** Markdown shown above the steps. */
     intro: z.string().default(""),

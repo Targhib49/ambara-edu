@@ -325,7 +325,8 @@ course: nothing is taken from published question banks or past papers.
 
 ## Full Stack course (Dec 2026)
 
-"Full Stack Web Development with Next.js" (English) is built by
+The Full Stack Developer path (English; course A "Front End Development with
+React and Next.js" so far) is built by
 `scripts/setup-fullstack-chapter.ts <n> validate|plan|apply|publish
 [--replace] [--create-course]` from `scripts/content/fullstack-ch<n>.ts`.
 The block and question kinds are listed at the top of

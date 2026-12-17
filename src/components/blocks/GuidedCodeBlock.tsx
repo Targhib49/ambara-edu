@@ -63,10 +63,10 @@ export function GuidedCodeBlock({
   const t = useT();
   const total = data.steps.length;
   const isPython = data.language === "python";
-  const isJs = data.language === "javascript";
+  const isJs = data.language === "javascript" || data.language === "typescript";
   // Python and JavaScript run in the browser; only C++ goes to the server.
   const inBrowser = isPython || isJs;
-  const fileName = isPython ? "main.py" : isJs ? "main.js" : "main.cpp";
+  const fileName = isPython ? "main.py" : data.language === "typescript" ? "main.ts" : isJs ? "main.js" : "main.cpp";
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const stepsRef = useRef<HTMLOListElement>(null);
@@ -146,7 +146,7 @@ export function GuidedCodeBlock({
   async function compileAndRun(input: string): Promise<RunResult | Panel> {
     const code = viewRef.current?.state.doc.toString() ?? "";
     if (isJs) {
-      const run = await runJs(code, "javascript", input);
+      const run = await runJs(code, data.language === "typescript" ? "typescript" : "javascript", input);
       const stderr = run.lines.filter((l) => l.stream === "stderr").map((l) => l.text).join("\n");
       return { compiled: true, compileOutput: "", stdout: stdoutOf(run), stderr: stderr ? stderr + "\n" : "", exitCode: run.error ? 1 : 0, signal: "", error: run.error };
     }

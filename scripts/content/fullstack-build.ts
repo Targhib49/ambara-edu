@@ -11,7 +11,7 @@ import { failedCodeChecks } from "../../src/lib/blocks/guided";
 import { gradeQuestion } from "../../src/lib/quiz/grading";
 import { isPracticeCorrect } from "../../src/lib/quiz/practice";
 import { BLANK_MARK, correctAnswerSchemas } from "../../src/lib/quiz/schema";
-import { fail, fence, norm, orderAlternatives, runNode, type Run } from "./js-build";
+import { fail, fence, norm, orderAlternatives, runNode, showTypeErrors, typeErrors, type JsLanguage, type Run } from "./js-build";
 import { ERROR, type BlockSource, type JsQuestion, type JsTest, type LessonSource } from "./fullstack-quiz";
 
 export type Built = { type: keyof BlockDataMap; data: unknown };
@@ -26,7 +26,21 @@ export type QuestionRow = {
 };
 
 const LETTERS = ["A", "B", "C", "D"] as const;
-const run = (code: string, where: string): Run => runNode(code, { where });
+
+/** The chapter's language: set once by the setup script before building. */
+let LANG: JsLanguage = "javascript";
+export function setLanguage(language: JsLanguage) {
+  LANG = language;
+}
+const isTs = () => LANG === "typescript";
+const codeFence = () => (isTs() ? "ts" : "js");
+const run = (code: string, where: string): Run => runNode(code, { where, language: LANG });
+/** In a TypeScript chapter, a program shown or used as a key must pass the type checker. */
+function mustTypeCheck(code: string, where: string, what = "the code") {
+  if (!isTs()) return;
+  const errors = typeErrors(code);
+  if (errors.length) fail(where, `${what} doesn't type-check:\n  ${showTypeErrors(errors).replace(/\n/g, "\n  ")}`);
+}
 const outputBlock = (output: string) => (norm(output) === "" ? "_(no output)_" : fence("text", norm(output)));
 
 // ───────────────────────────────────────────────────────────── lessons
@@ -38,16 +52,19 @@ export function buildBlock(lesson: string, src: BlockSource, index: number): Bui
       return [{ type: "MARKDOWN", data: { markdown: src.text } }];
 
     case "example": {
-      const r = runNode(src.code, { where, language: src.lang });
+      const language = src.lang ?? LANG;
+      const r = runNode(src.code, { where, language });
       if (r.error) fail(where, `example threw ${r.error}`);
-      const parts = [src.lead ?? "", fence(src.lang === "typescript" ? "ts" : "js", src.code), "**Output:**", outputBlock(r.stdout)];
+      if (language === "typescript") mustTypeCheck(src.code, where);
+      const parts = [src.lead ?? "", fence(language === "typescript" ? "ts" : "js", src.code), "**Output:**", outputBlock(r.stdout)];
       return [{ type: "MARKDOWN", data: { markdown: parts.filter(Boolean).join("\n\n") } }];
     }
 
     case "crash": {
       const r = run(src.code, where);
       if (!r.error) fail(where, "a crash example ran without an error");
-      const parts = [src.lead ?? "", fence("js", src.code)];
+      mustTypeCheck(src.code, where);
+      const parts = [src.lead ?? "", fence(codeFence(), src.code)];
       if (norm(r.stdout)) parts.push("**Output:**", outputBlock(r.stdout));
       parts.push("**Then the program stops:**", fence("text", `Uncaught ${r.error ?? ""}`));
       return [{ type: "MARKDOWN", data: { markdown: parts.filter(Boolean).join("\n\n") } }];
@@ -57,6 +74,7 @@ export function buildBlock(lesson: string, src: BlockSource, index: number): Bui
       const bad = run(src.code, where);
       const fixed = run(src.fix, where);
       if (fixed.error) fail(where, `fix threw ${fixed.error}`);
+      mustTypeCheck(src.fix, where, "the fix");
       if (!bad.error && norm(bad.stdout) === norm(fixed.stdout)) fail(where, "the broken code neither throws nor prints anything different from the fix");
       const result = bad.error
         ? ["**What happens:**", fence("text", (norm(bad.stdout) ? norm(bad.stdout) + "\n" : "") + `Uncaught ${bad.error}`)]
@@ -65,7 +83,7 @@ export function buildBlock(lesson: string, src: BlockSource, index: number): Bui
       return [
         {
           type: "MARKDOWN",
-          data: { markdown: [`### ${src.title}`, "", fence("js", src.code), "", ...result, "", src.explain, "", "**The fix:**", "", fence("js", src.fix), ...fixedOut].join("\n") },
+          data: { markdown: [`### ${src.title}`, "", fence(codeFence(), src.code), "", ...result, "", src.explain, "", "**The fix:**", "", fence(codeFence(), src.fix), ...fixedOut].join("\n") },
         },
       ];
     }
@@ -75,19 +93,20 @@ export function buildBlock(lesson: string, src: BlockSource, index: number): Bui
         const at = `${where} › step ${i + 1} "${step.title}"`;
         const sol = run(step.solution, at);
         if (sol.error) fail(at, `solution threw ${sol.error}`);
+        mustTypeCheck(step.solution, at, "the solution");
         const expectedOutput = norm(sol.stdout);
         if (!expectedOutput) fail(at, "a step must print something to check");
-        const own = failedCodeChecks(step.solution, step.codeChecks ?? [], "javascript");
+        const own = failedCodeChecks(step.solution, step.codeChecks ?? [], LANG);
         if (own.length) fail(at, `solution fails its own code checks: ${own.join(" | ")}`);
         const before = i === 0 ? src.starterCode : src.steps[i - 1].solution;
         const prev = run(before, at);
-        const prevPasses = !prev.error && norm(prev.stdout) === expectedOutput && failedCodeChecks(before, step.codeChecks ?? [], "javascript").length === 0;
+        const prevPasses = !prev.error && norm(prev.stdout) === expectedOutput && failedCodeChecks(before, step.codeChecks ?? [], LANG).length === 0;
         if (prevPasses) fail(at, "the program before this step already passes it");
         return { title: step.title, instructions: step.instructions, expectedOutput, stdin: "", hints: step.hints ?? [], codeChecks: step.codeChecks ?? [] };
       });
       const starter = run(src.starterCode, where);
       if (starter.error) fail(where, `starter code threw ${starter.error}`);
-      return [{ type: "GUIDED_CODE", data: { language: "javascript", title: src.title, intro: src.intro, starterCode: src.starterCode, steps } }];
+      return [{ type: "GUIDED_CODE", data: { language: LANG, title: src.title, intro: src.intro, starterCode: src.starterCode, steps } }];
     }
 
     case "try": {
@@ -95,10 +114,29 @@ export function buildBlock(lesson: string, src: BlockSource, index: number): Bui
       if (starter.error) fail(where, `starter threw ${starter.error}`);
       const sol = run(src.solution, where);
       if (sol.error) fail(where, `solution threw ${sol.error}`);
+      mustTypeCheck(src.solution, where, "the solution");
       if (norm(starter.stdout) === norm(sol.stdout)) fail(where, "the starter already prints the target");
       return [
         { type: "MARKDOWN", data: { markdown: [`### ✏️ ${src.title}`, "", src.task, "", "**Target output:**", "", outputBlock(sol.stdout)].join("\n") } },
-        { type: "CODE_EDITOR", data: { language: "javascript", starterCode: src.starterCode } },
+        { type: "CODE_EDITOR", data: { language: LANG, starterCode: src.starterCode } },
+      ];
+    }
+
+    case "typeError": {
+      if (!isTs()) fail(where, "a typeError block needs a TypeScript chapter");
+      const errors = typeErrors(src.code);
+      if (!errors.length) fail(where, "the code type-checks: there is no error to show");
+      mustTypeCheck(src.fix, where, "the fix");
+      const fixed = run(src.fix, where);
+      if (fixed.error) fail(where, `the fix threw ${fixed.error}`);
+      const fixedOut = norm(fixed.stdout) ? ["", "**Output:**", "", fence("text", norm(fixed.stdout))] : [];
+      return [
+        {
+          type: "MARKDOWN",
+          data: {
+            markdown: [`### ${src.title}`, "", fence("ts", src.code), "", "**TypeScript reports:**", fence("text", showTypeErrors(errors)), "", src.explain, "", "**The fix:**", "", fence("ts", src.fix), ...fixedOut].join("\n"),
+          },
+        },
       ];
     }
 
@@ -119,11 +157,12 @@ export function buildLesson(lesson: LessonSource) {
 
 // ───────────────────────────────────────────────────────────── questions
 
-const codeBlock = (code: string) => fence("js", code);
+const codeBlock = (code: string) => fence(codeFence(), code);
 const withCode = (prompt: string, code: string) => `${prompt}\n\n${codeBlock(code)}`;
 
 /** What a program really does: its output, ending in ERROR if it throws. */
 function outcome(code: string, where: string): string {
+  mustTypeCheck(code, where);
   const r = run(code, where);
   if (!r.error) return norm(r.stdout);
   return norm(r.stdout) ? `${norm(r.stdout)}\n${ERROR}` : ERROR;
@@ -188,6 +227,7 @@ export function buildQuestion(q: JsQuestion, where: string, { warmup }: { warmup
     }
 
     case "error": {
+      mustTypeCheck(q.code, where);
       const r = run(q.code, where);
       if (!r.error) fail(where, "the program doesn't throw");
       const real = r.errorName ?? "";
@@ -209,6 +249,7 @@ export function buildQuestion(q: JsQuestion, where: string, { warmup }: { warmup
     }
 
     case "typed": {
+      mustTypeCheck(q.code, where);
       const r = run(q.code, where);
       if (r.error) fail(where, `the program threw ${r.error}`);
       const out = norm(r.stdout);
@@ -267,10 +308,32 @@ export function buildQuestion(q: JsQuestion, where: string, { warmup }: { warmup
       break;
     }
 
+    case "typeMistake": {
+      if (!isTs()) fail(where, "a typeMistake question needs a TypeScript chapter");
+      const lines = q.code.split("\n");
+      const i = q.wrongLine - 1;
+      if (i < 0 || i >= lines.length) fail(where, "wrongLine is not a line of the code");
+      const reported = [...new Set(typeErrors(q.code).map((e) => e.line))];
+      if (reported.length !== 1 || reported[0] !== q.wrongLine) fail(where, `the type checker reports line(s) ${JSON.stringify(reported)}, not just line ${q.wrongLine}`);
+      mustTypeCheck(lines.map((l, j) => (j === i ? q.fixed : l)).join("\n"), where, "the fixed code");
+      row = {
+        type: "FIND_MISTAKE",
+        prompt: q.prompt ?? "TypeScript reports an error on one line of this program. Which line?",
+        points: q.points ?? 1,
+        options: [],
+        correctAnswer: { lines, wrongIndex: Math.max(0, i), correction: "" },
+        ...base,
+      };
+      right = { lineIndex: i, correction: "" };
+      wrong = { lineIndex: (i + 1) % lines.length, correction: "" };
+      break;
+    }
+
     case "fix":
     case "write": {
       const tests = q.tests ?? [{ input: "" }];
       const testCases = tests.map((t, k) => {
+        mustTypeCheck(withCall(q.solution, t), `${where} › test ${k + 1}`, "the solution with this test's call");
         const r = run(withCall(q.solution, t), `${where} › test ${k + 1}`);
         if (r.error) fail(`${where} › test ${k + 1}`, `the solution threw ${r.error}`);
         return { input: t.input ?? "", expectedOutput: norm(r.stdout), ...(t.call ? { call: t.call } : {}), ...(t.hidden ? { hidden: true } : {}) };
@@ -287,7 +350,7 @@ export function buildQuestion(q: JsQuestion, where: string, { warmup }: { warmup
         prompt: q.prompt,
         points: q.points ?? 3,
         options: [],
-        correctAnswer: { testCases, starterCode: starter, autoGrade: true, language: "javascript" },
+        correctAnswer: { testCases, starterCode: starter, autoGrade: true, language: LANG },
         ...base,
         explanation: `${q.explanation}\n\n${codeBlock(q.solution)}`,
       };
@@ -300,10 +363,12 @@ export function buildQuestion(q: JsQuestion, where: string, { warmup }: { warmup
       const gaps = q.code.split(BLANK_MARK).length - 1;
       if (gaps !== q.answers.length) fail(where, `${gaps} gaps but ${q.answers.length} answer lists`);
       const fill = (choice: (i: number) => string) => q.code.split(BLANK_MARK).reduce((acc, piece, i) => acc + (i === 0 ? "" : choice(i - 1)) + piece, "");
+      mustTypeCheck(fill((i) => q.answers[i][0]), where, "the code with the first answers");
       const target = run(fill((i) => q.answers[i][0]), where);
       if (target.error) fail(where, `the code with the first answers threw ${target.error}`);
       q.answers.forEach((accepted, gi) =>
         accepted.slice(1).forEach((alt) => {
+          mustTypeCheck(fill((i) => (i === gi ? alt : q.answers[i][0])), where, `gap ${gi + 1} filled with "${alt}"`);
           const r = run(fill((i) => (i === gi ? alt : q.answers[i][0])), where);
           if (r.error || norm(r.stdout) !== norm(target.stdout)) fail(where, `gap ${gi + 1}: "${alt}" doesn't do the same as "${accepted[0]}"`);
         })
@@ -315,11 +380,12 @@ export function buildQuestion(q: JsQuestion, where: string, { warmup }: { warmup
     }
 
     case "order": {
+      mustTypeCheck(q.lines.join("\n"), where, "the right order");
       const real = run(q.lines.join("\n"), where);
       if (real.error) fail(where, `the right order threw ${real.error}`);
       if (q.lines.length > 8) fail(where, "more than 8 lines can't be checked for a unique order");
       else {
-        const res = orderAlternatives(q.lines, q.distractors ?? []);
+        const res = orderAlternatives(q.lines, q.distractors ?? [], LANG);
         if (res.real === null) fail(where, "the right order does not run in the order checker");
         if (res.alternatives.length) fail(where, `another order prints the same: ${JSON.stringify(res.alternatives[0])}`);
         if (res.distractorFits.length) fail(where, `a distractor fits in: ${JSON.stringify(res.distractorFits[0])}`);
@@ -332,6 +398,7 @@ export function buildQuestion(q: JsQuestion, where: string, { warmup }: { warmup
     }
 
     case "vars": {
+      mustTypeCheck(q.code, where);
       const probe = `${q.code}\n${q.vars.map((v) => `console.log(${v});`).join("\n")}\n`;
       const r = run(probe, where);
       if (r.error) fail(where, `the program threw ${r.error}`);

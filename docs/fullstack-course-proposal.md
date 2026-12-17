@@ -1,98 +1,120 @@
-# Full Stack course: proposal (2026-12-17)
+# Full Stack path: proposal (revised 2026-12-17)
 
-Not committed. Nothing built yet.
+**Status:**
+- The editor code and the Chapter 4 JavaScript pilot are committed (c61ffe4), not pushed.
+- The pilot exists only locally, as DRAFT.
+- The three-course split below was approved on 2026-12-17 ("Yes, as proposed"). The other open points take the defaults: titles as written, the capstone as a short fourth course, and course A built first.
 
-## 1. What Targhib decided (2026-12-17)
+## 1. What Targhib decided
 
-- **Audience:** university students and adults. The course is in **English**, with chapters titled "Chapter N: …" like the C++ course.
-- **Stack:** Next.js + Prisma + Postgres (the stack AmbaraEdu runs on).
-- **Format:** the Basic Python shape plus a web editor:
-  - step-by-step lessons,
-  - a Warm-up and a Check quiz after every lesson,
-  - two timed tests per chapter,
-  - a final project.
-- **Access:** listed on Explore, free, by request (like Basic Python). Specific students can still be enrolled directly.
+- **Audience:** university students and adults who can already program. Written in **English**, chapters titled "Chapter N: …".
+- **Format:** the Basic Python shape plus the web editor:
+  - step-by-step lessons;
+  - a Warm-up and a Check after every lesson;
+  - a Unit Test (TRYOUT, 25 questions, 60 min, 2 tries) and a Challenge Test (EXAM, 25 questions, 90 min, 1 try) per chapter;
+  - no minus scoring.
+- **Access:** on Explore, free by request; specific students can still be enrolled directly.
+- **Split (2026-12-17):** three courses instead of one:
+  - front end (with Next.js);
+  - backend (Node.js / Express);
+  - databases, from queries to advanced topics.
+- **Also (2026-12-17):**
+  - Prisma and modern architecture;
+  - the React component lifecycle;
+  - more advanced techniques.
 
-## 2. Proposed chapters
+## 2. The path
 
-We **assume students can already program** in some language (variables, loops, functions). This saves two chapters of basics. Please confirm (question 1).
+The three courses are bundled as a **"Full Stack Developer" syllabus**. A student can take one course or the whole path.
 
-"Where they practise" says where the code runs: in the browser (on the site) or on the student's own laptop.
-
-| # | Chapter | Lessons | Where they practise |
+| Course | Chapters | Lessons (about) | Practice |
 |---|---|---|---|
-| 1 | How the Web Works: HTTP, URLs, request/response, DevTools, JSON | 4 | Browser: web editor, and fetch against a mock API |
-| 2 | HTML: semantics, forms, accessibility basics | 4 | Browser: web editor with DOM checks |
-| 3 | CSS: box model, flexbox, grid, responsive design, intro to Tailwind | 5 | Browser: web editor with DOM/style checks |
-| 4 | JavaScript Essentials: values, functions, arrays/objects, map/filter/reduce, modules | 5 | Browser: auto-graded JS CODE questions |
-| 5 | JavaScript in the Browser: DOM, events, fetch, async/await, errors | 5 | Browser: web editor and JS CODE questions |
-| 6 | TypeScript: types, interfaces, unions, narrowing, generics | 4 | Browser: auto-graded TS CODE questions |
-| 7 | React: components, props, state, effects, lists, forms | 6 | Browser: web editor with JSX |
-| 8 | Next.js App Router: routing, layouts, server vs client components, data fetching | 5 | Laptop: guided setup; quizzes read the code |
-| 9 | SQL and Postgres: tables, SELECT/WHERE/JOIN/GROUP BY, constraints, indexes | 5 | Browser: real Postgres (PGlite), auto-graded queries |
-| 10 | Prisma: schema, migrations, CRUD, relations, transactions | 4 | Laptop, with read-the-code quizzes |
-| 11 | Mutations and Auth: Server Actions, route handlers, Zod validation, sessions, password hashing | 5 | Laptop, with read-the-code quizzes |
-| 12 | Shipping It: env vars, Vercel, managed Postgres, a production checklist | 3 | Laptop |
-| 13 | Final Project: a full app built in milestones (repo + live URL), and a final exam | – | Laptop, reviewed by the tutor |
+| A. Front End Development with React and Next.js | 12 + project | 58 | Mostly in the browser (web editor, React mode) |
+| B. Backend Development with Node.js, Express and Prisma | 9 + project | 42 | Laptop, plus graded handler questions in the browser (needs change G) |
+| C. Databases: SQL and PostgreSQL from Queries to Advanced | 10 + project | 42 | In the browser, on real Postgres (PGlite) |
 
-**Per chapter:**
-- a Warm-up (practice, with hints) and a Check (graded) after each lesson;
-- a "Unit Test" (TRYOUT, 25 questions, 60 minutes, 2 tries) and a "Challenge Test" (EXAM, 25 questions, 90 minutes, 1 try);
-- no minus scoring.
+Suggested order for a student: A chapters 1–6 (web + JavaScript + TypeScript) → C → B → A chapters 7–12. Each course also works on its own:
+- B expects JavaScript (A's Chapter 4, or an entry test);
+- C expects nothing.
 
-**Totals:** about 55 lessons, about 110 pair quizzes and 24 tests, so this is a big build. It goes chapter by chapter, with your review after each one (as Python did).
+### A. Front End Development with React and Next.js
 
-**Laptop chapters (8, 10–12):**
-- Each lesson ends with a WORKED task. The student pastes code or output, and you mark it with a rubric.
-- Quizzes are about reading code: predict what renders or what query runs, find the bug, and order the lines.
-- No app change is needed for these.
+| # | Chapter | Where |
+|---|---|---|
+| 1 | How the Web Works: HTTP, URLs, request/response, DevTools, JSON | Browser |
+| 2 | HTML: semantics, forms, accessibility | Browser, page checks |
+| 3 | CSS and Tailwind: box model, flexbox, grid, responsive design | Browser, page/style checks |
+| 4 | **JavaScript Essentials** *(built, local DRAFT)* | Browser, graded JS |
+| 5 | JavaScript in the Browser: DOM, events, fetch, promises, async/await, errors | Browser |
+| 6 | TypeScript: types, interfaces, unions, narrowing, generics, utility types | Browser, graded TS |
+| 7 | React Fundamentals: JSX, components, props, state, lists and keys, forms | Browser, React mode |
+| 8 | **The React Component Lifecycle:** render vs commit, mount/update/unmount, reconciliation and keys, effects and cleanup, StrictMode's double run, refs. Class lifecycle methods (`componentDidMount`…) for reading older code, and error boundaries | Browser: components log each phase to the console |
+| 9 | **Advanced React:** context, `useReducer`, custom hooks, memoization (`memo`, `useMemo`, `useCallback`, React Compiler), Suspense and `lazy`, transitions (`useTransition`, `useDeferredValue`), portals, React 19 Actions (`useActionState`, `useOptimistic`), profiling | Browser |
+| 10 | **Front-end architecture and patterns:** server state (TanStack Query) vs client state (Zustand), forms (React Hook Form + Zod), component patterns (compound components, controlled/uncontrolled, composition over props), folder structure by feature, design systems, testing with React Testing Library | Browser (needs change F) |
+| 11 | Next.js App Router: routing, layouts, server vs client components, data fetching, streaming, loading/error UI | Laptop + reading code |
+| 12 | **Advanced Next.js:** caching and revalidation, Server Actions, rendering strategies (static, dynamic, partial prerendering), middleware/proxy, metadata and images, Core Web Vitals, deploying to Vercel | Laptop + reading code |
+| 13 | Project: the booking app's front end, deployed | Laptop, reviewed |
 
-## 3. Code changes needed (proposed, for your OK)
+### B. Backend Development with Node.js, Express and Prisma
 
-Today every editor and runner handles only Python and C++. **None of these changes needs a database migration.** The language lives in block and question JSON checked by Zod. The code still has to be deployed **before** any content that uses it is published, the same as the C++ editor.
+| # | Chapter | Where |
+|---|---|---|
+| 1 | Node.js: the runtime and event loop, ES modules, npm, files, environment variables | Browser (graded JS) + laptop |
+| 2 | HTTP and REST API design: resources, methods, status codes, pagination, filtering, versioning, OpenAPI | Browser |
+| 3 | Express: routing, middleware, error handling, validation with Zod | Browser (change G) + laptop |
+| 4 | **Prisma:** schema, migrations, CRUD, relations, `select`/`include`, transactions, the N+1 problem, seeding | Laptop + reading code |
+| 5 | Auth and security: password hashing, sessions vs JWT, OAuth sign-in, roles/permissions, CORS, rate limiting, OWASP risks | Laptop + reading code |
+| 6 | **Modern backend architecture:** layers (routes → controllers → services → repositories), dependency injection, config, typed errors, logging. Modular monolith vs microservices, BFF and Next.js route handlers, tRPC vs REST vs GraphQL | Reading code + design questions |
+| 7 | Beyond request/response: caching with Redis, background jobs and queues, file uploads to object storage, webhooks, real-time (SSE/WebSockets) | Laptop |
+| 8 | Testing and quality: unit and integration tests (Vitest + Supertest), a test database, CI | Laptop |
+| 9 | Shipping: Docker, managed Postgres, migrations in deploys, observability (logs, metrics, traces) | Laptop |
+| 10 | Project: the booking app's REST API | Laptop, reviewed |
 
-**A. Web editor block** (`CODE_EDITOR` with `language: "web"`):
-- tabs for HTML, CSS and JS;
-- a live preview in a sandboxed iframe (`srcdoc`, `sandbox="allow-scripts"`, no same-origin, so student code can't reach the site or the session);
-- a console panel (postMessage), and a reset button.
+### C. Databases: SQL and PostgreSQL from Queries to Advanced
 
-**B. Web guided exercises** (`GUIDED_CODE` with `language: "web"`):
-- steps are checked by small assertions that run inside the preview, for example "the nav has 3 links" or "`.card` uses `display: grid`";
-- progress is saved as today, with no score.
+| # | Chapter | Where |
+|---|---|---|
+| 1 | The relational model and first queries: SELECT, WHERE, ORDER BY, LIMIT, NULL | Browser, graded SQL |
+| 2 | Joins: inner, left, self, many-to-many | Browser |
+| 3 | Aggregation: GROUP BY, HAVING, aggregate functions | Browser |
+| 4 | Subqueries and CTEs, including recursive ones | Browser |
+| 5 | Window functions: ranking, running totals, LAG/LEAD, partitions | Browser |
+| 6 | Changing data and constraints: INSERT/UPDATE/DELETE, keys, UNIQUE, CHECK, ON DELETE | Browser |
+| 7 | Schema design: normalization, relations, enums, JSONB, when to denormalize | Browser |
+| 8 | Performance: indexes (B-tree, composite, partial, GIN), `EXPLAIN ANALYZE` | Browser |
+| 9 | Transactions, isolation levels and locking | Browser + reading code |
+| 10 | Databases in production: Prisma vs raw SQL, connection pooling, zero-downtime migrations, backups | Reading code |
+| 11 | Project: design and query the booking app's schema | Browser, reviewed |
 
-**C. JavaScript and TypeScript CODE questions:**
-- auto-graded in a Web Worker, comparing console output, with `call` tests like the Python final;
-- TypeScript is stripped with `sucrase` (small, browser-safe);
-- the trust model is the same as Python: checks run in the browser and review is the backstop.
+### Capstone
 
-**D. React in the preview:**
-- JSX is transpiled with `sucrase`;
-- React 19 is loaded inside the iframe from a pinned CDN URL (the same idea as the Pyodide CDN loader).
+The full booking app, built from all three courses: the Next.js front end, the Express + Prisma API and the Postgres schema, on a live URL. It sits at the end of the path. Where it lives is question 3.
 
-**E. SQL runner:**
-- PGlite (real Postgres compiled to WASM, about 3 MB, lazy-loaded) for a SQL editor block and auto-graded `language: "sql"` CODE questions;
-- each block or question carries its own seed schema;
-- the answer is checked by comparing result rows (order-sensitive only when the question asks for ORDER BY).
+## 3. Code changes
 
-I'll mock the editor (A, with the console and the React mode) on the Design canvas before building it.
+Built and committed (c61ffe4):
+- **A.** the web editor block;
+- **B.** guided web exercises;
+- **C.** JavaScript/TypeScript code questions;
+- **D.** React in the preview (inlined; the plan said a CDN, but the sandbox can't load one).
+
+Still to build (none needs a migration):
+- **E. SQL runner** (course C): PGlite, a SQL editor block, auto-graded `language: "sql"` questions that compare result rows.
+- **F. Libraries in the React preview** (A, Chapter 10): add TanStack Query, Zustand, React Hook Form and React Testing Library to the inlined bundle (`scripts/build-react-runtime.mjs`). The preview stays offline.
+- **G. Express-style handler questions** (B, Chapters 2–3): a small Express-compatible `app` in the JS worker. A test sends a fake request and checks the status, headers and JSON body. Real Express still runs on the laptop.
 
 ## 4. Build order
 
-1. Mock the web editor, then build A, B and C.
-2. **Pilot: Chapter 4 (JavaScript Essentials)** for your review, as the core of the course.
-3. Chapters 1–3 and 5–7 (D lands with Chapter 7).
-4. E, then Chapter 9.
-5. Chapters 8 and 10–12.
-6. Tests, and the final project and exam.
-7. Course art, then `list-course-on-request.ts`.
-8. Prod, chapter by chapter. Each prod step needs your OK: deploy the code → `plan` → `apply` as DRAFT → publish.
+1. Course A, Chapters 1–10 (Chapter 4 done), with F for Chapter 10.
+2. E, then course C.
+3. G, then course B.
+4. A Chapters 11–12, projects, capstone.
+5. Course art, the "Full Stack Developer" syllabus, `list-course-on-request.ts` for each course.
+6. Prod, one chapter at a time, each step with Targhib's OK: deploy the code → `plan` → `apply` as DRAFT → publish.
 
-New material stays DRAFT until you say publish.
+## 5. Decided
 
-## 5. Questions
-
-1. **Prerequisite:** may we assume they can already program (as above)? Or should we add a "Programming with JavaScript" chapter 0?
-2. **Title:** "Full Stack Web Development with Next.js"?
-3. **Pilot:** Chapter 4 JavaScript, or a different chapter?
-4. **CDN:** OK to load React and PGlite from a pinned CDN, as we do for Pyodide?
-5. **Final project theme:** my default is a booking/tutoring app (users, sessions, a dashboard), which mirrors AmbaraEdu at a small scale. Or would you like something else?
+1. Three courses, as above (2026-12-17).
+2. Titles as written above.
+3. The capstone is a short fourth course in the syllabus.
+4. Course A is built first. After Chapter 4 comes Chapter 6 (TypeScript), which needs no new editor code. Chapters 1–3 and 5 come next; they need a DOM checker in the content builder.

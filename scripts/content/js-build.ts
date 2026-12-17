@@ -17,6 +17,7 @@ import path from "path";
 import vm from "vm";
 import { spawnSync } from "child_process";
 import { transform } from "sucrase";
+import ts from "typescript";
 
 export type JsLanguage = "javascript" | "typescript";
 export type Run = { stdout: string; stderr: string; error: string | null; errorName: string | null };
@@ -179,3 +180,50 @@ export function orderAlternatives(lines: string[], distractors: string[], langua
 }
 
 export const fence = (lang: string, body: string) => "```" + lang + "\n" + body.replace(/\n+$/, "") + "\n```";
+
+// ───────────────────────────────────────────────────────────── type checking
+
+
+/** What the playground gives every program, as the type checker sees it (no DOM). */
+const GLOBALS_D_TS = `
+declare const console: { log(...args: unknown[]): void; error(...args: unknown[]): void; warn(...args: unknown[]): void; info(...args: unknown[]): void; table(...args: unknown[]): void };
+declare function readline(): string | null;
+declare function setTimeout(fn: (...args: unknown[]) => void, ms?: number): number;
+declare function clearTimeout(id: number | undefined): void;
+declare function setInterval(fn: (...args: unknown[]) => void, ms?: number): number;
+declare function clearInterval(id: number | undefined): void;
+`;
+const TS_OPTIONS: ts.CompilerOptions = {
+  strict: true,
+  noEmit: true,
+  target: ts.ScriptTarget.ES2022,
+  lib: ["lib.es2023.d.ts"],
+  types: [],
+  noUnusedLocals: false,
+};
+
+export type TypeError_ = { line: number; code: number; message: string };
+
+/** Real TypeScript diagnostics (strict mode) for one program, the way tsc reports them. */
+export function typeErrors(code: string): TypeError_[] {
+  const files: Record<string, string> = { "/main.ts": code, "/globals.d.ts": GLOBALS_D_TS };
+  const host = ts.createCompilerHost(TS_OPTIONS);
+  const getSourceFile = host.getSourceFile.bind(host);
+  host.getSourceFile = (name, lang, ...rest) => (name in files ? ts.createSourceFile(name, files[name], lang) : getSourceFile(name, lang, ...rest));
+  const fileExists = host.fileExists.bind(host);
+  host.fileExists = (name) => name in files || fileExists(name);
+  const readFile = host.readFile.bind(host);
+  host.readFile = (name) => files[name] ?? readFile(name);
+  const program = ts.createProgram(["/main.ts", "/globals.d.ts"], TS_OPTIONS, host);
+  return ts
+    .getPreEmitDiagnostics(program)
+    .filter((d) => d.file?.fileName === "/main.ts" || !d.file)
+    .map((d) => ({
+      line: d.file && d.start !== undefined ? d.file.getLineAndCharacterOfPosition(d.start).line + 1 : 0,
+      code: d.code,
+      message: ts.flattenDiagnosticMessageText(d.messageText, "\n"),
+    }));
+}
+
+/** "line 3: Type 'string' is not assignable to type 'number'." as an editor would show it. */
+export const showTypeErrors = (errors: TypeError_[]) => errors.map((e) => `line ${e.line}: ${e.message}`).join("\n");

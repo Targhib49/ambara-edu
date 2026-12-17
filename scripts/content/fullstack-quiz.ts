@@ -1,5 +1,5 @@
 /**
- * The shared vocabulary of the Full Stack course (Dec 2026), English. Lessons
+ * The shared vocabulary of the Full Stack path's courses (Dec 2026), English. Lessons
  * and questions are written as code; scripts/setup-fullstack-chapter.ts builds
  * them with fullstack-build.ts, running every program in real Node and again
  * in the app's own runner, so no output on the page or in a key is typed by hand.
@@ -25,6 +25,11 @@
  *   blanks   [___] gaps; every accepted filling must print the same as the first
  *   order    lines to put in order: no other order may print the same
  *   vars     the values of variables at the end (STEPS), as console.log prints them
+ *   typeMistake  (TypeScript) the line the type checker reports, as FIND_MISTAKE
+ *
+ * A TypeScript chapter (`language: "typescript"`) also has the `typeError`
+ * lesson block, and every program is type-checked in strict mode by the real
+ * compiler. The site's editors don't type-check: they strip the types and run.
  */
 
 /** An option that stands for "the program throws". */
@@ -49,6 +54,8 @@ export type BlockSource =
   | { kind: "mistake"; title: string; code: string; explain: string; fix: string }
   | { kind: "guided"; title: string; intro: string; starterCode: string; steps: GuidedStepSource[] }
   | { kind: "try"; title: string; task: string; starterCode: string; solution: string }
+  /** TypeScript only: code the type checker rejects, its real error, why, and the fix (which must check clean). */
+  | { kind: "typeError"; title: string; code: string; explain: string; fix: string }
   | { kind: "web"; mode: "web" | "react"; files: Record<string, string> };
 
 export type LessonSource = { title: string; blocks: BlockSource[] };
@@ -74,6 +81,8 @@ export type JsQuestion = Base &
     | { kind: "blanks"; prompt: string; code: string; answers: string[][] }
     | { kind: "order"; prompt: string; lines: string[]; distractors?: string[] }
     | { kind: "vars"; prompt?: string; code: string; vars: string[] }
+    /** TypeScript only: the one line the type checker reports (FIND_MISTAKE); `fixed` must check clean. */
+    | { kind: "typeMistake"; prompt?: string; code: string; wrongLine: number; fixed: string }
   );
 
 /** One lesson with its pair: a Warm-up (WARMUP, hints) then a Check (CHECK, graded). */
@@ -82,15 +91,22 @@ export type PairedLesson = { lesson: LessonSource; warmup: JsQuestion[]; check: 
 export type JsChapter = {
   /** "Chapter N: …" */
   chapterTitle: string;
+  /**
+   * typescript: every program is type-checked (strict) as well as run, and
+   * must check clean unless the block or question is about a type error.
+   * Default javascript.
+   */
+  language?: "javascript" | "typescript";
   lessons: PairedLesson[];
   /** 25 each, closing the chapter. A test question may not repeat a pair question or the other test. */
   unitTest: JsQuestion[];
   challengeTest: JsQuestion[];
 };
 
-export const COURSE_TITLE = "Full Stack Web Development with Next.js";
+/** Course A of the "Full Stack Developer" path (docs/fullstack-course-proposal.md). */
+export const COURSE_TITLE = "Front End Development with React and Next.js";
 export const COURSE_DESCRIPTION =
-  "Build and ship real web apps: HTML, CSS and JavaScript, then TypeScript, React, Next.js, Postgres and Prisma, ending with a full app of your own on a live URL. For learners who can already program a little.";
+  "Build modern front ends: HTML, CSS and Tailwind, JavaScript and TypeScript, then React from the component lifecycle to advanced patterns, and Next.js, ending with an app of your own on a live URL. For learners who can already program a little. Part of the Full Stack Developer path.";
 
 export const warmupTitle = (lesson: string) => `${lesson} — Warm-up`;
 export const checkTitle = (lesson: string) => `${lesson} — Check`;

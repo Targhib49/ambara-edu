@@ -1,5 +1,6 @@
 /**
- * Builds one chapter of "Full Stack Web Development with Next.js" (Dec 2026):
+ * Builds one chapter of "Front End Development with React and Next.js",
+ * course A of the Full Stack Developer path (Dec 2026):
  * the lessons of scripts/content/fullstack-ch<N>.ts, each followed by its
  * Warm-up (WARMUP, hints, ungraded) and Check (CHECK, graded), then the
  * chapter's Unit Test (TRYOUT, 60 min, 2 tries) and Challenge Test (EXAM,
@@ -23,7 +24,7 @@ import fs from "fs";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { TMP, problems, fail, runCount, verifyAppRuns } from "./content/js-build";
-import { buildLesson, buildQuestion, type Built, type QuestionRow } from "./content/fullstack-build";
+import { buildLesson, buildQuestion, setLanguage, type Built, type QuestionRow } from "./content/fullstack-build";
 import {
   COURSE_DESCRIPTION,
   COURSE_TITLE,
@@ -37,8 +38,9 @@ import {
   type JsQuestion,
 } from "./content/fullstack-quiz";
 import { FULLSTACK_CH4 } from "./content/fullstack-ch4";
+import { FULLSTACK_CH6 } from "./content/fullstack-ch6";
 
-const CHAPTERS: Record<string, JsChapter> = { "4": FULLSTACK_CH4 };
+const CHAPTERS: Record<string, JsChapter> = { "4": FULLSTACK_CH4, "6": FULLSTACK_CH6 };
 
 const key = process.argv[2] ?? "";
 const mode = process.argv[3] ?? "";
@@ -55,6 +57,7 @@ type BuiltTest = { title: string; kind: "unit" | "challenge"; rows: QuestionRow[
 const signature = (q: QuestionRow) => q.prompt + JSON.stringify(q.correctAnswer);
 
 function build(): { lessons: BuiltLesson[]; tests: BuiltTest[] } {
+  setLanguage(content.language ?? "javascript");
   if (!Number.isFinite(chapterNo(content.chapterTitle))) fail(content.chapterTitle, 'the chapter title must start with "Chapter N:"');
   const rows = (qs: JsQuestion[], label: string, warmup: boolean) =>
     qs.map((q, k) => buildQuestion(q, `${label} ${k + 1} (${q.kind})`, { warmup })).filter((r): r is QuestionRow => r !== null);
