@@ -3,13 +3,15 @@
 // Client-side test-case runner for CODE quiz questions (spec §5 v2). Python
 // runs in the Pyodide Web Worker (src/lib/pyodideWorker.ts) so runs never
 // block the UI thread and infinite loops get terminated. C++ is compiled on
-// the server (/api/run/cpp/tests); either way the outputs are compared here.
+// the server (/api/run/cpp/tests); JavaScript and TypeScript run in their own
+// worker (src/lib/js/runner.ts). Either way the outputs are compared here.
 
 import { normalizeOutput, runTestCases as runInWorker } from "@/lib/pyodideWorker";
 import type { TestCase, TestResult } from "@/lib/quiz/schema";
 import type { CppCaseOutcome } from "@/app/api/run/cpp/tests/route";
+import { runJsTests } from "@/lib/js/runner";
 
-export type CodeLanguage = "python" | "cpp";
+export type CodeLanguage = "python" | "cpp" | "javascript" | "typescript";
 
 /** The C++ compiler service couldn't be reached: the tests didn't run at all. */
 export class CodeRunUnavailableError extends Error {
@@ -25,6 +27,7 @@ export class CodeRunUnavailableError extends Error {
  */
 export async function runTestCases(code: string, testCases: TestCase[], language: CodeLanguage = "python"): Promise<TestResult[]> {
   if (language === "cpp") return runCpp(code, testCases);
+  if (language === "javascript" || language === "typescript") return runJsTests(code, testCases, language);
   if (!testCases.some((tc) => tc.call)) return runInWorker(code, testCases);
   const results: TestResult[] = new Array(testCases.length);
   const plain = testCases.map((tc, i) => ({ tc, i })).filter(({ tc }) => !tc.call);

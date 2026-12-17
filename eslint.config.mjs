@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated: the React bundle for the web editor's preview.
+    "public/vendor/**",
   ]),
 ]);
 

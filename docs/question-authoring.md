@@ -164,6 +164,18 @@ review queue as well, unless `autoGrade` is set. Optional fields:
   with `unavailable: true` and goes to the review queue with 0 points rather
   than failing.
 
+  `"javascript"` and `"typescript"` run in the browser too, in a Web Worker
+  (`public/js-worker.js`, client `src/lib/js/runner.ts`). A `call` is
+  appended after the student's code, as in Python. TypeScript is stripped
+  with sucrase (types are not checked); `import`/`export` lines become
+  CommonJS, and `require` of anything throws. Top-level `await`, promises and
+  timers work; a run that never ends is stopped after 8 seconds. `input` is
+  read with a global `readline()` (next line, or `null`).
+  `console.log` prints the way **Node** prints (`public/js-inspect.js` copies
+  `util.inspect`: `[ 1, 2 ]`, `{ a: 'x' }`, arrays of more than 6 short items
+  grouped in columns), and expected outputs must come from a real Node run.
+  Error stacks and `%o` don't match Node, so don't print them.
+
 ### FILL_BLANKS — fill in the code
 ```json
 { "code": "for i in range([___]):\n    print([___])", "blanks": [{ "answers": ["5", "0, 5"] }, { "answers": ["i"] }] }
@@ -310,3 +322,18 @@ are worth 5 points. `validate` regenerates `public/figures/cpns/` and runs
 every key through the real grader. Every question is written for this
 course: nothing is taken from published question banks or past papers.
 
+
+## Full Stack course (Dec 2026)
+
+"Full Stack Web Development with Next.js" (English) is built by
+`scripts/setup-fullstack-chapter.ts <n> validate|plan|apply|publish
+[--replace] [--create-course]` from `scripts/content/fullstack-ch<n>.ts`.
+The block and question kinds are listed at the top of
+`scripts/content/fullstack-quiz.ts` (the Python kinds, minus `errorLine`, plus
+a `web` block for the web editor). Each chapter is lessons with a Warm-up and a
+Check, then a Unit Test (TRYOUT) and a Challenge Test (EXAM) of 25 questions.
+`validate` runs every program in real Node for the keys
+(`scripts/content/js-build.ts`), then replays each run in the app's own worker
+(`public/js-worker.js`) and fails if anything prints differently, so what the
+key says is what a student's browser shows. Error questions ask for the
+error's name only, because the messages differ between browsers.

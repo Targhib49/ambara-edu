@@ -133,29 +133,49 @@ function CodeSnippetEditor({ block }: { block: { id: string; data: BlockDataMap[
   );
 }
 
+type ScratchLanguage = "python" | "cpp" | "javascript" | "typescript";
+
 function CodeEditorEditor({ block }: { block: { id: string; data: BlockDataMap["CODE_EDITOR"] } }) {
+  const lang = block.data.language;
+  // Web pages and React exercises hold several files and come from a script.
+  if (lang === "web" || lang === "react") {
+    return (
+      <p className="text-sm text-ink-subtle">
+        {lang === "web" ? "Web page" : "React"} editor with files {Object.keys(block.data.files ?? {}).join(", ") || "(none)"}. Written by a script
+        (scripts/content/), so it can&apos;t be edited here.
+      </p>
+    );
+  }
+  return <ScratchpadEditor block={block} initialLanguage={lang ?? "python"} />;
+}
+
+function ScratchpadEditor({ block, initialLanguage }: { block: { id: string; data: BlockDataMap["CODE_EDITOR"] }; initialLanguage: ScratchLanguage }) {
   const [starterCode, setStarterCode] = useState(block.data.starterCode);
-  const [language, setLanguage] = useState<"python" | "cpp">(block.data.language ?? "python");
+  const [language, setLanguage] = useState<ScratchLanguage>(initialLanguage);
   const [expectedOutput, setExpectedOutput] = useState(block.data.expectedOutput ?? "");
   const { pending, saved, save } = useSave(block.id);
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        // Python blocks keep their original shape; the extra fields only exist for C++.
-        save(language === "cpp" ? { starterCode, language, ...(expectedOutput.trim() ? { expectedOutput } : {}) } : { starterCode });
+        // Python blocks keep their original shape; the extra fields only exist for the others.
+        save(
+          language === "cpp"
+            ? { starterCode, language, ...(expectedOutput.trim() ? { expectedOutput } : {}) }
+            : language === "python"
+              ? { starterCode }
+              : { starterCode, language }
+        );
       }}
       className="space-y-2"
     >
       <label className={labelCls}>
         Language
-        <select
-          value={language}
-          onChange={(e) => setLanguage(e.target.value === "cpp" ? "cpp" : "python")}
-          className={`${inputCls} mt-1`}
-        >
+        <select value={language} onChange={(e) => setLanguage(e.target.value as ScratchLanguage)} className={`${inputCls} mt-1`}>
           <option value="python">Python — runs in the student&apos;s browser</option>
           <option value="cpp">C++ — compiled on the server</option>
+          <option value="javascript">JavaScript — runs in the student&apos;s browser</option>
+          <option value="typescript">TypeScript — runs in the student&apos;s browser</option>
         </select>
       </label>
       <label className={labelCls}>Starter code — students edit and run it</label>
@@ -165,7 +185,7 @@ function CodeEditorEditor({ block }: { block: { id: string; data: BlockDataMap["
         rows={8}
         className={`${inputCls} font-mono`}
         spellCheck={false}
-        placeholder={language === "cpp" ? "#include <iostream>" : 'print("Hello from Python!")'}
+        placeholder={language === "cpp" ? "#include <iostream>" : language === "python" ? 'print("Hello from Python!")' : 'console.log("Hello!");'}
       />
       {language === "cpp" && (
         <label className={labelCls}>

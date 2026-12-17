@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth";
-import { guidedCodeSchema } from "@/lib/blocks/guided";
+import { guidedCodeSchema, guidedStartCode } from "@/lib/blocks/guided";
 
 /**
  * Saves a student's place in a GUIDED_CODE block. Checks run in the browser
@@ -14,7 +14,8 @@ import { guidedCodeSchema } from "@/lib/blocks/guided";
  */
 
 const inputSchema = z.object({
-  code: z.string().max(20_000),
+  // A web exercise saves its files as JSON, so it gets more room.
+  code: z.string().max(60_000),
   /** Steps passed after this save: the current count, or one more when a check just passed. */
   passedSteps: z.number().int().min(0),
 });
@@ -35,7 +36,9 @@ export async function saveGuidedCode(blockId: string, input: { code: string; pas
     select: { data: true },
   });
   if (!block) throw new Error("Exercise not found");
-  const { steps, starterCode } = guidedCodeSchema.parse(block.data);
+  const data = guidedCodeSchema.parse(block.data);
+  const { steps } = data;
+  const starterCode = guidedStartCode(data);
 
   const key = { studentId_blockId: { studentId: student.id, blockId } };
   const existing = await db.guidedCodeProgress.findUnique({ where: key });

@@ -98,10 +98,18 @@ Session ─┬─ SessionBoard (the live whiteboard doc)
 | `EQUATION`, `CODE_SNIPPET` | A display equation; a read-only code sample | same |
 | `FILE_ATTACHMENT` | An upload. `display: "inline"` shows PDFs in the **page-flip reader** (`PdfFlipViewer.tsx`, pdf.js); otherwise it's a download | `lib/blocks/schema.ts` → `effectiveFileDisplay()` |
 | `VIDEO_EMBED` | A YouTube or Vimeo link (no uploads) | `lib/blocks/video.ts` |
-| `CODE_EDITOR` | A Python scratchpad (Pyodide) or a C++ editor (Wandbox via `/api/run/cpp`) | `CodeEditorBlock.tsx`, `CppEditorBlock.tsx` |
+| `CODE_EDITOR` | A Python scratchpad (Pyodide), a C++ editor (Wandbox via `/api/run/cpp`), a JavaScript/TypeScript scratchpad (`language: "javascript"\|"typescript"`, a Web Worker), or a web editor (`language: "web"\|"react"` with `files`: tabs, live preview in a sandboxed iframe, console) | `CodeEditorBlock.tsx`, `CppEditorBlock.tsx`, `JsEditorBlock.tsx`, `WebEditorBlock.tsx` → `components/web/WebWorkbench.tsx` |
 | `VISUALIZATION` | An interactive animation: `{component, props}` checked by a Zod union (incl. `code_tracer` for Python) | `lib/viz/schemas.ts`, `components/viz/VizBlock.tsx` |
-| `GUIDED_CODE` | A step-by-step coding exercise in Python or C++, with saved progress and no score. **Added by script only** | `lib/blocks/guided.ts`, `GuidedCodeBlock.tsx` |
+| `GUIDED_CODE` | A step-by-step coding exercise in Python, C++ or JavaScript, or a web page (`language: "web"`, `starterFiles`, steps checked by `domChecks` that run inside the preview), with saved progress and no score. **Added by script only** | `lib/blocks/guided.ts`, `GuidedCodeBlock.tsx`, `WebGuidedBlock.tsx` |
 
+- **The web preview** (`lib/web/files.ts`) is a `srcdoc` iframe with
+  `sandbox="allow-scripts allow-forms allow-modals"` and no same-origin, so
+  student pages can't touch the site. It loads nothing over the network:
+  the console formatter (`public/js-inspect.js`) and, in React mode, React
+  itself (`public/vendor/react-runtime.js`, rebuilt with
+  `node scripts/build-react-runtime.mjs` after a React upgrade) are inlined.
+  JavaScript prints the way Node does, because expected outputs come from
+  Node runs.
 - **Adding a visualization:** add the schema, defaults and label in
   `lib/viz/schemas.ts`, add an entry to the union, write the component, and
   add a case to `VizBlock`. No database change is needed.

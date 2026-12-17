@@ -3,6 +3,7 @@ import { BlockType } from "@/generated/prisma/enums";
 import { defaultVisualizationData, visualizationDataSchema } from "@/lib/viz/schemas";
 import { VIDEO_URL_HINT, parseVideoUrl } from "@/lib/blocks/video";
 import { guidedCodeSchema } from "@/lib/blocks/guided";
+import { webFilesSchema } from "@/lib/web/files";
 
 /**
  * The single registration point for content block data shapes.
@@ -36,10 +37,14 @@ export const blockDataSchemas = {
   CODE_EDITOR: z.object({
     starterCode: z.string(),
     // Absent means Python, which is every block made before C++ existed.
-    language: z.enum(["python", "cpp"]).optional(),
+    // javascript/typescript: a console scratchpad (public/js-worker.js).
+    // web/react: files plus a live preview in a sandboxed frame (`files`).
+    language: z.enum(["python", "cpp", "javascript", "typescript", "web", "react"]).optional(),
     // C++ only: what the finished program should print. With it, the block
     // checks each run and tells the student whether the output matches.
     expectedOutput: z.string().optional(),
+    // web/react only: the starting files, by name (see lib/web/files.ts).
+    files: webFilesSchema.optional(),
   }),
   VISUALIZATION: visualizationDataSchema,
   GUIDED_CODE: guidedCodeSchema,

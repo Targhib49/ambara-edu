@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { EditorView, basicSetup } from "codemirror";
-import { cpp } from "@codemirror/lang-cpp";
-import { python } from "@codemirror/lang-python";
+import { editorLanguage } from "@/lib/code/editorLanguage";
+import { runJs, stdoutOf } from "@/lib/js/runner";
 import { useT } from "@/lib/i18n/client";
 import { failedCodeChecks, type GuidedCode } from "@/lib/blocks/guided";
 import { saveGuidedCode } from "@/lib/actions/guided";
@@ -63,7 +63,10 @@ export function GuidedCodeBlock({
   const t = useT();
   const total = data.steps.length;
   const isPython = data.language === "python";
-  const fileName = isPython ? "main.py" : "main.cpp";
+  const isJs = data.language === "javascript";
+  // Python and JavaScript run in the browser; only C++ goes to the server.
+  const inBrowser = isPython || isJs;
+  const fileName = isPython ? "main.py" : isJs ? "main.js" : "main.cpp";
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const stepsRef = useRef<HTMLOListElement>(null);
@@ -112,7 +115,7 @@ export function GuidedCodeBlock({
       doc: initial?.code ?? data.starterCode,
       extensions: [
         basicSetup,
-        isPython ? python() : cpp(),
+        editorLanguage(data.language),
         EditorView.updateListener.of((update) => {
           if (!update.docChanged || preview) return;
           setSaveState("dirty");
@@ -142,6 +145,11 @@ export function GuidedCodeBlock({
 
   async function compileAndRun(input: string): Promise<RunResult | Panel> {
     const code = viewRef.current?.state.doc.toString() ?? "";
+    if (isJs) {
+      const run = await runJs(code, "javascript", input);
+      const stderr = run.lines.filter((l) => l.stream === "stderr").map((l) => l.text).join("\n");
+      return { compiled: true, compileOutput: "", stdout: stdoutOf(run), stderr: stderr ? stderr + "\n" : "", exitCode: run.error ? 1 : 0, signal: "", error: run.error };
+    }
     if (isPython) {
       try {
         const [run] = await runProject({ "main.py": code }, [{ input }], "main.py");
@@ -318,7 +326,7 @@ export function GuidedCodeBlock({
       {showInput && (
         <div className="border-t border-line bg-surface-muted px-3 py-2">
           <label className="block text-xs font-medium text-ink-muted">
-            {t(isPython ? "guided.inputLabelPy" : "cpp.inputLabel")}
+            {t(isPython ? "guided.inputLabelPy" : isJs ? "guided.inputLabelJs" : "cpp.inputLabel")}
             <textarea
               value={stdin}
               onChange={(e) => setStdin(e.target.value)}
@@ -335,14 +343,14 @@ export function GuidedCodeBlock({
           <button
             onClick={check}
             disabled={busy !== null}
-            title={t(isPython ? "guided.checkTitlePy" : "guided.checkTitle")}
+            title={t(inBrowser ? "guided.checkTitlePy" : "guided.checkTitle")}
             className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-50"
           >
             {busy === "check" ? t("project.checking") : t("guided.check")}
           </button>
         )}
         <button onClick={run} disabled={busy !== null} title={t("guided.runShortcut", { file: fileName })} className={btn}>
-          {busy === "run" ? t(isPython ? "code.running" : "cpp.compiling") : t("project.run")}
+          {busy === "run" ? t(inBrowser ? "code.running" : "cpp.compiling") : t("project.run")}
         </button>
         <button onClick={restore} disabled={busy !== null} title={t("guided.restoreTitle")} className={btn}>
           {t("project.restore")}
@@ -350,7 +358,7 @@ export function GuidedCodeBlock({
         <button onClick={() => setShowInput((v) => !v)} aria-expanded={showInput} className={btn}>
           {t("cpp.inputToggle")}
         </button>
-        <span className="ml-auto text-xs text-ink-faint">{t(isPython ? "guided.runsInBrowser" : "cpp.runsOnServer")}</span>
+        <span className="ml-auto text-xs text-ink-faint">{t(isPython ? "guided.runsInBrowser" : isJs ? "js.runsInBrowser" : "cpp.runsOnServer")}</span>
       </div>
 
       {panel && <ResultPanel panel={panel} />}

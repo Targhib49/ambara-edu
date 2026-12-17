@@ -105,7 +105,7 @@ function codeParts(question: QuestionRow): Pick<QuestionForForm, "testCases" | "
     return {
       testCases: answer.testCases,
       ...(answer.starterCode ? { starterCode: answer.starterCode } : {}),
-      ...(answer.language === "cpp" ? { language: "cpp" as const } : {}),
+      ...(answer.language !== "python" ? { language: answer.language } : {}),
     };
   } catch {
     return { testCases: [] };

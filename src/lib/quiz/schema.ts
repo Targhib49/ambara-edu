@@ -71,8 +71,10 @@ export const correctAnswerSchemas = {
      * python runs in the browser (Pyodide); cpp is compiled on the server via
      * /api/run/cpp/tests. For cpp, a test's `call` is the body of a `main()`
      * appended to the student's code, so they write everything but main.
+     * javascript/typescript run in the browser (public/js-worker.js); a
+     * test's `call` is appended, like Python.
      */
-    language: z.enum(["python", "cpp"]).default("python"),
+    language: z.enum(["python", "cpp", "javascript", "typescript"]).default("python"),
   }),
   /**
    * Code with gaps. `code` marks each gap with [___]; `blanks[i].answers` are

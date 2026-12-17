@@ -11,6 +11,9 @@ import { parseVideoUrl } from "@/lib/blocks/video";
 import type { BlockType } from "@/generated/prisma/enums";
 import { CodeEditorBlock } from "./CodeEditorBlock";
 import { CppEditorBlock } from "./CppEditorBlock";
+import { JsEditorBlock } from "./JsEditorBlock";
+import { WebEditorBlock } from "./WebEditorBlock";
+import { WebGuidedBlock } from "./WebGuidedBlock";
 import { GuidedCodeBlock } from "./GuidedCodeBlock";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -233,6 +236,9 @@ async function GuidedCodeRenderer({ blockId, data }: { blockId: string; data: Bl
         select: { code: true, stepStartCode: true, passedSteps: true },
       })
     : null;
+  if (data.language === "web") {
+    return <WebGuidedBlock key={JSON.stringify(data)} blockId={blockId} data={data} initial={progress} preview={!isStudent} />;
+  }
   return <GuidedCodeBlock key={JSON.stringify(data)} blockId={blockId} data={data} initial={progress} preview={!isStudent} />;
 }
 
@@ -269,6 +275,13 @@ export async function BlockRenderer({
     case "CODE_EDITOR":
       // Keyed on the starter code so a tutor's save remounts the preview with
       // the fresh doc (the component itself ignores prop changes after mount).
+      if (parsed.data.language === "web" || parsed.data.language === "react") {
+        const files = parsed.data.files ?? { "index.html": "" };
+        return <WebEditorBlock key={JSON.stringify(files)} files={files} mode={parsed.data.language} />;
+      }
+      if (parsed.data.language === "javascript" || parsed.data.language === "typescript") {
+        return <JsEditorBlock key={parsed.data.starterCode} starterCode={parsed.data.starterCode} language={parsed.data.language} />;
+      }
       if (parsed.data.language === "cpp") {
         return (
           <CppEditorBlock

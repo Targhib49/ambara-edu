@@ -1,0 +1,363 @@
+/**
+ * Builds Full Stack course lessons and questions (fullstack-quiz.ts describes
+ * the kinds). Every program runs in real Node (js-build.ts) and the key is the
+ * real result; verifyAppRuns() then replays each run in the app's worker.
+ * Every key goes through the app's own grader: it earns full marks and a
+ * wrong answer does not.
+ */
+import type { QuestionType } from "../../src/generated/prisma/enums";
+import { blockDataSchemas, type BlockDataMap } from "../../src/lib/blocks/schema";
+import { failedCodeChecks } from "../../src/lib/blocks/guided";
+import { gradeQuestion } from "../../src/lib/quiz/grading";
+import { isPracticeCorrect } from "../../src/lib/quiz/practice";
+import { BLANK_MARK, correctAnswerSchemas } from "../../src/lib/quiz/schema";
+import { fail, fence, norm, orderAlternatives, runNode, type Run } from "./js-build";
+import { ERROR, type BlockSource, type JsQuestion, type JsTest, type LessonSource } from "./fullstack-quiz";
+
+export type Built = { type: keyof BlockDataMap; data: unknown };
+export type QuestionRow = {
+  type: QuestionType;
+  prompt: string;
+  points: number;
+  options: string[];
+  correctAnswer: unknown;
+  explanation: string;
+  hints: string[];
+};
+
+const LETTERS = ["A", "B", "C", "D"] as const;
+const run = (code: string, where: string): Run => runNode(code, { where });
+const outputBlock = (output: string) => (norm(output) === "" ? "_(no output)_" : fence("text", norm(output)));
+
+// ───────────────────────────────────────────────────────────── lessons
+
+export function buildBlock(lesson: string, src: BlockSource, index: number): Built[] {
+  const where = `${lesson} › block ${index + 1} (${src.kind})`;
+  switch (src.kind) {
+    case "md":
+      return [{ type: "MARKDOWN", data: { markdown: src.text } }];
+
+    case "example": {
+      const r = runNode(src.code, { where, language: src.lang });
+      if (r.error) fail(where, `example threw ${r.error}`);
+      const parts = [src.lead ?? "", fence(src.lang === "typescript" ? "ts" : "js", src.code), "**Output:**", outputBlock(r.stdout)];
+      return [{ type: "MARKDOWN", data: { markdown: parts.filter(Boolean).join("\n\n") } }];
+    }
+
+    case "crash": {
+      const r = run(src.code, where);
+      if (!r.error) fail(where, "a crash example ran without an error");
+      const parts = [src.lead ?? "", fence("js", src.code)];
+      if (norm(r.stdout)) parts.push("**Output:**", outputBlock(r.stdout));
+      parts.push("**Then the program stops:**", fence("text", `Uncaught ${r.error ?? ""}`));
+      return [{ type: "MARKDOWN", data: { markdown: parts.filter(Boolean).join("\n\n") } }];
+    }
+
+    case "mistake": {
+      const bad = run(src.code, where);
+      const fixed = run(src.fix, where);
+      if (fixed.error) fail(where, `fix threw ${fixed.error}`);
+      if (!bad.error && norm(bad.stdout) === norm(fixed.stdout)) fail(where, "the broken code neither throws nor prints anything different from the fix");
+      const result = bad.error
+        ? ["**What happens:**", fence("text", (norm(bad.stdout) ? norm(bad.stdout) + "\n" : "") + `Uncaught ${bad.error}`)]
+        : ["**Its output** (no error, but wrong):", outputBlock(bad.stdout)];
+      const fixedOut = norm(fixed.stdout) ? ["", fence("text", norm(fixed.stdout))] : [];
+      return [
+        {
+          type: "MARKDOWN",
+          data: { markdown: [`### ${src.title}`, "", fence("js", src.code), "", ...result, "", src.explain, "", "**The fix:**", "", fence("js", src.fix), ...fixedOut].join("\n") },
+        },
+      ];
+    }
+
+    case "guided": {
+      const steps = src.steps.map((step, i) => {
+        const at = `${where} › step ${i + 1} "${step.title}"`;
+        const sol = run(step.solution, at);
+        if (sol.error) fail(at, `solution threw ${sol.error}`);
+        const expectedOutput = norm(sol.stdout);
+        if (!expectedOutput) fail(at, "a step must print something to check");
+        const own = failedCodeChecks(step.solution, step.codeChecks ?? [], "javascript");
+        if (own.length) fail(at, `solution fails its own code checks: ${own.join(" | ")}`);
+        const before = i === 0 ? src.starterCode : src.steps[i - 1].solution;
+        const prev = run(before, at);
+        const prevPasses = !prev.error && norm(prev.stdout) === expectedOutput && failedCodeChecks(before, step.codeChecks ?? [], "javascript").length === 0;
+        if (prevPasses) fail(at, "the program before this step already passes it");
+        return { title: step.title, instructions: step.instructions, expectedOutput, stdin: "", hints: step.hints ?? [], codeChecks: step.codeChecks ?? [] };
+      });
+      const starter = run(src.starterCode, where);
+      if (starter.error) fail(where, `starter code threw ${starter.error}`);
+      return [{ type: "GUIDED_CODE", data: { language: "javascript", title: src.title, intro: src.intro, starterCode: src.starterCode, steps } }];
+    }
+
+    case "try": {
+      const starter = run(src.starterCode, where);
+      if (starter.error) fail(where, `starter threw ${starter.error}`);
+      const sol = run(src.solution, where);
+      if (sol.error) fail(where, `solution threw ${sol.error}`);
+      if (norm(starter.stdout) === norm(sol.stdout)) fail(where, "the starter already prints the target");
+      return [
+        { type: "MARKDOWN", data: { markdown: [`### ✏️ ${src.title}`, "", src.task, "", "**Target output:**", "", outputBlock(sol.stdout)].join("\n") } },
+        { type: "CODE_EDITOR", data: { language: "javascript", starterCode: src.starterCode } },
+      ];
+    }
+
+    case "web":
+      return [{ type: "CODE_EDITOR", data: { language: src.mode, starterCode: "", files: src.files } }];
+  }
+}
+
+export function buildLesson(lesson: LessonSource) {
+  const blocks = lesson.blocks.flatMap((b, i) => buildBlock(lesson.title, b, i));
+  for (const [i, block] of blocks.entries()) {
+    const parsed = blockDataSchemas[block.type].safeParse(block.data);
+    if (!parsed.success) fail(`${lesson.title} › built block ${i + 1} (${block.type})`, parsed.error.issues.map((x) => `${x.path.join(".")}: ${x.message}`).join("; "));
+    else block.data = parsed.data;
+  }
+  return { title: lesson.title, blocks };
+}
+
+// ───────────────────────────────────────────────────────────── questions
+
+const codeBlock = (code: string) => fence("js", code);
+const withCode = (prompt: string, code: string) => `${prompt}\n\n${codeBlock(code)}`;
+
+/** What a program really does: its output, ending in ERROR if it throws. */
+function outcome(code: string, where: string): string {
+  const r = run(code, where);
+  if (!r.error) return norm(r.stdout);
+  return norm(r.stdout) ? `${norm(r.stdout)}\n${ERROR}` : ERROR;
+}
+
+function showOutput(option: string): string {
+  if (option === ERROR) return "It throws an error";
+  if (option === "") return "(no output)";
+  if (option.endsWith(`\n${ERROR}`)) return "```text\n" + option.slice(0, -ERROR.length - 1) + "\n```\nthen it throws an error";
+  if (option.includes("\n") || option.includes("`") || option !== option.trim()) return "```text\n" + option + "\n```";
+  return "`" + option + "`";
+}
+
+/** A fixed shuffle (by seed), so the right answer isn't always in the same place. */
+function shuffle<T>(items: T[], seed: string): T[] {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const next = () => ((h = Math.imul(h ^ (h >>> 13), 1274126177)) >>> 0) / 4294967296;
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+const withCall = (code: string, test: JsTest) => (test.call ? `${code}\n\n${test.call}\n` : code);
+
+function checkGrades(where: string, row: QuestionRow, right: unknown, wrong: unknown) {
+  const g = gradeQuestion(row, right);
+  if (g.correct !== true || g.earnedPoints !== row.points) fail(where, `the key is not accepted by the grader (${JSON.stringify(g)})`);
+  if (!isPracticeCorrect(row, right)) fail(where, "the key fails the practice check");
+  const w = gradeQuestion(row, wrong);
+  if (w.correct === true || w.status !== "AUTO_GRADED") fail(where, `a wrong answer is not marked wrong (${JSON.stringify(w)})`);
+}
+
+export function buildQuestion(q: JsQuestion, where: string, { warmup }: { warmup: boolean }): QuestionRow | null {
+  const hints = q.hints ?? [];
+  if (warmup && hints.length === 0) fail(where, "a Warm-up question needs at least one hint");
+  const base = { explanation: q.explanation, hints: warmup ? hints : [] };
+  // Prompts, explanations and hints are not Markdown: **bold** shows its asterisks.
+  for (const text of ["prompt" in q ? q.prompt ?? "" : "", q.explanation, ...hints])
+    if (/\*\*[^*\s`][^*`]*\*\*/.test(text.replace(/```[\s\S]*?```|`[^`\n]*`/g, ""))) fail(where, `**bold** is shown literally in quiz text: ${text.slice(0, 60)}`);
+
+  let row: QuestionRow;
+  let right: unknown;
+  let wrong: unknown;
+
+  switch (q.kind) {
+    case "output": {
+      const real = outcome(q.code, where);
+      const options = shuffle(q.options, q.code);
+      const hits = options.map((o, i) => ({ o, i })).filter(({ o }) => norm(o) === real);
+      if (hits.length !== 1) fail(where, `the options match the real outcome ${hits.length} times; it is ${JSON.stringify(real)}`);
+      if (new Set(q.options.map(norm)).size !== q.options.length) fail(where, "options repeat");
+      if (options.length < 2 || options.length > 4) fail(where, "an output question needs 2–4 options");
+      const answer = hits[0]?.i ?? 0;
+      row = { type: "MULTIPLE_CHOICE", prompt: withCode(q.prompt ?? "What does this program print?", q.code), points: q.points ?? 1, options: options.map(showOutput), correctAnswer: { letter: LETTERS[answer] }, ...base };
+      right = { letter: LETTERS[answer] };
+      wrong = { letter: LETTERS[(answer + 1) % options.length] };
+      break;
+    }
+
+    case "error": {
+      const r = run(q.code, where);
+      if (!r.error) fail(where, "the program doesn't throw");
+      const real = r.errorName ?? "";
+      const order = shuffle(q.options.map((_, i) => i), q.code);
+      const hits = order.filter((i) => q.options[i] === real);
+      if (hits.length !== 1) fail(where, `the options match the real error ${hits.length} times; it is ${real}`);
+      const answer = order.indexOf(hits[0] ?? 0);
+      row = {
+        type: "MULTIPLE_CHOICE",
+        prompt: withCode(q.prompt ?? "This program throws an error. Which one?", q.code),
+        points: q.points ?? 1,
+        options: order.map((i) => "`" + q.options[i] + "`"),
+        correctAnswer: { letter: LETTERS[answer] },
+        ...base,
+      };
+      right = { letter: LETTERS[answer] };
+      wrong = { letter: LETTERS[(answer + 1) % order.length] };
+      break;
+    }
+
+    case "typed": {
+      const r = run(q.code, where);
+      if (r.error) fail(where, `the program threw ${r.error}`);
+      const out = norm(r.stdout);
+      if (out === "" || out.includes("\n")) fail(where, `a typed answer needs one line of output; got ${JSON.stringify(out)}`);
+      row = {
+        type: "FILL_BLANKS",
+        prompt: withCode(q.prompt ?? "Type exactly what this program prints.", q.code),
+        points: q.points ?? 1,
+        options: [],
+        correctAnswer: { code: BLANK_MARK, blanks: [{ answers: [out] }] },
+        ...base,
+      };
+      right = { blanks: [out] };
+      wrong = { blanks: [out + "x"] };
+      break;
+    }
+
+    case "choice":
+    case "multi": {
+      const letters = q.kind === "choice" ? [LETTERS[q.answer]] : q.answer.map((i) => LETTERS[i]);
+      if (q.options.length < 2 || q.options.length > 4) fail(where, "2–4 options");
+      if (letters.some((l) => !l || "ABCD".indexOf(l) >= q.options.length)) fail(where, "the answer points past the options");
+      row = {
+        type: q.kind === "choice" ? "MULTIPLE_CHOICE" : "MULTI_SELECT",
+        prompt: q.prompt,
+        points: q.points ?? 1,
+        options: q.options,
+        correctAnswer: q.kind === "choice" ? { letter: letters[0] } : { letters },
+        ...base,
+      };
+      right = q.kind === "choice" ? { letter: letters[0] } : { letters };
+      const other = LETTERS.slice(0, q.options.length).find((l) => !letters.includes(l))!;
+      wrong = q.kind === "choice" ? { letter: other } : { letters: [other] };
+      break;
+    }
+
+    case "mistake": {
+      const lines = q.code.split("\n");
+      const i = q.wrongLine - 1;
+      if (i < 0 || i >= lines.length) fail(where, "wrongLine is not a line of the code");
+      const fixedCode = lines.map((l, j) => (j === i ? q.fixed : l)).join("\n");
+      const bad = run(q.code, where);
+      const good = run(fixedCode, where);
+      if (good.error) fail(where, `the fixed program threw ${good.error}`);
+      if (!bad.error && norm(bad.stdout) === norm(good.stdout)) fail(where, "the code is not wrong: it prints the same as the fixed one");
+      row = {
+        type: "FIND_MISTAKE",
+        prompt: q.prompt ?? "One line of this program is wrong. Which one?",
+        points: q.points ?? 1,
+        options: [],
+        correctAnswer: { lines, wrongIndex: Math.max(0, i), correction: "" },
+        ...base,
+      };
+      right = { lineIndex: i, correction: "" };
+      wrong = { lineIndex: (i + 1) % lines.length, correction: "" };
+      break;
+    }
+
+    case "fix":
+    case "write": {
+      const tests = q.tests ?? [{ input: "" }];
+      const testCases = tests.map((t, k) => {
+        const r = run(withCall(q.solution, t), `${where} › test ${k + 1}`);
+        if (r.error) fail(`${where} › test ${k + 1}`, `the solution threw ${r.error}`);
+        return { input: t.input ?? "", expectedOutput: norm(r.stdout), ...(t.call ? { call: t.call } : {}), ...(t.hidden ? { hidden: true } : {}) };
+      });
+      const starter = q.kind === "fix" ? q.starter : q.starter ?? "";
+      const starterPasses = testCases.every((tc, k) => {
+        const r = run(withCall(starter, tests[k]), `${where} › starter`);
+        return !r.error && norm(r.stdout) === tc.expectedOutput;
+      });
+      if (starterPasses) fail(where, "the starter already passes every test");
+      if (testCases.some((tc) => tc.expectedOutput === "")) fail(where, "a test expects no output, so empty code would pass it");
+      row = {
+        type: "CODE",
+        prompt: q.prompt,
+        points: q.points ?? 3,
+        options: [],
+        correctAnswer: { testCases, starterCode: starter, autoGrade: true, language: "javascript" },
+        ...base,
+        explanation: `${q.explanation}\n\n${codeBlock(q.solution)}`,
+      };
+      right = { code: q.solution, testResults: testCases.map(() => ({ passed: true, actualOutput: "" })) };
+      wrong = { code: starter, testResults: testCases.map((_, k) => ({ passed: k > 0, actualOutput: "" })) };
+      break;
+    }
+
+    case "blanks": {
+      const gaps = q.code.split(BLANK_MARK).length - 1;
+      if (gaps !== q.answers.length) fail(where, `${gaps} gaps but ${q.answers.length} answer lists`);
+      const fill = (choice: (i: number) => string) => q.code.split(BLANK_MARK).reduce((acc, piece, i) => acc + (i === 0 ? "" : choice(i - 1)) + piece, "");
+      const target = run(fill((i) => q.answers[i][0]), where);
+      if (target.error) fail(where, `the code with the first answers threw ${target.error}`);
+      q.answers.forEach((accepted, gi) =>
+        accepted.slice(1).forEach((alt) => {
+          const r = run(fill((i) => (i === gi ? alt : q.answers[i][0])), where);
+          if (r.error || norm(r.stdout) !== norm(target.stdout)) fail(where, `gap ${gi + 1}: "${alt}" doesn't do the same as "${accepted[0]}"`);
+        })
+      );
+      row = { type: "FILL_BLANKS", prompt: q.prompt, points: q.points ?? 2, options: [], correctAnswer: { code: q.code, blanks: q.answers.map((answers) => ({ answers })) }, ...base };
+      right = { blanks: q.answers.map((a) => a[0]) };
+      wrong = { blanks: q.answers.map(() => "") };
+      break;
+    }
+
+    case "order": {
+      const real = run(q.lines.join("\n"), where);
+      if (real.error) fail(where, `the right order threw ${real.error}`);
+      if (q.lines.length > 8) fail(where, "more than 8 lines can't be checked for a unique order");
+      else {
+        const res = orderAlternatives(q.lines, q.distractors ?? []);
+        if (res.real === null) fail(where, "the right order does not run in the order checker");
+        if (res.alternatives.length) fail(where, `another order prints the same: ${JSON.stringify(res.alternatives[0])}`);
+        if (res.distractorFits.length) fail(where, `a distractor fits in: ${JSON.stringify(res.distractorFits[0])}`);
+      }
+      row = { type: "ORDER_LINES", prompt: q.prompt, points: q.points ?? 2, options: [], correctAnswer: { lines: q.lines, distractors: q.distractors ?? [] }, ...base };
+      right = { lines: q.lines };
+      const rotations = q.lines.map((_, k) => [...q.lines.slice(k), ...q.lines.slice(0, k)]);
+      wrong = { lines: rotations.find((r) => r.join("\n") !== q.lines.join("\n")) ?? [] };
+      break;
+    }
+
+    case "vars": {
+      const probe = `${q.code}\n${q.vars.map((v) => `console.log(${v});`).join("\n")}\n`;
+      const r = run(probe, where);
+      if (r.error) fail(where, `the program threw ${r.error}`);
+      const values = norm(r.stdout).split("\n").slice(-q.vars.length);
+      if (values.some((v) => v.includes("{") || v.includes("["))) fail(where, "vars answers must be single values, not arrays or objects");
+      const steps = q.vars.map((v, i) => ({ prompt: `The value of \`${v}\` at the end`, answer: values[i] ?? "" }));
+      row = {
+        type: "STEPS",
+        prompt: withCode(q.prompt ?? "Run this program in your head. What do the variables hold at the end? (Write them the way console.log prints them.)", q.code),
+        points: q.points ?? q.vars.length,
+        options: [],
+        correctAnswer: { steps },
+        ...base,
+      };
+      right = { steps: steps.map((s) => s.answer) };
+      wrong = { steps: steps.map(() => "wrong") };
+      break;
+    }
+  }
+
+  const parsed = correctAnswerSchemas[row.type].safeParse(row.correctAnswer);
+  if (!parsed.success) {
+    fail(where, parsed.error.issues.map((x) => `${x.path.join(".")}: ${x.message}`).join("; "));
+    return null;
+  }
+  row.correctAnswer = parsed.data;
+  checkGrades(where, row, right, wrong);
+  return row;
+}

@@ -17,6 +17,9 @@
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/state": "^6.7.5",
     "@prisma/adapter-pg": "^7.10.1",
@@ -38,6 +41,7 @@
     "resend": "^6.17.1",
     "server-only": "^0.0.1",
     "shiki": "^4.3.1",
+    "sucrase": "^3.35.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^4.6.7"
   },

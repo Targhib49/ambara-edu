@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n/client";
 import { PART_LETTERS } from "@/lib/quiz/format";
 import type { QuestionType } from "@/generated/prisma/enums";
 import { MAX_OPTIONS, OPTION_LETTERS } from "@/lib/quiz/letters";
+import type { CodeLanguage } from "@/lib/quiz/codeRunner";
 
 const inputCls =
   "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm focus:border-focus focus:outline-none";
@@ -421,14 +422,14 @@ type EditCase = { input: string; expectedOutput: string; call?: string; hidden?:
 
 function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
   const t = useT();
-  const ca = question.correctAnswer as { testCases?: EditCase[]; starterCode?: string; autoGrade?: boolean; language?: "python" | "cpp" };
+  const ca = question.correctAnswer as { testCases?: EditCase[]; starterCode?: string; autoGrade?: boolean; language?: CodeLanguage };
   const [prompt, setPrompt] = useState(question.prompt);
   const [points, setPoints] = useState(question.points);
   const [explanation, setExplanation] = useState(question.explanation);
   const [testCases, setTestCases] = useState<EditCase[]>(ca.testCases ?? []);
   const [starterCode, setStarterCode] = useState(ca.starterCode ?? "");
   const [autoGrade, setAutoGrade] = useState(ca.autoGrade ?? false);
-  const [language, setLanguage] = useState<"python" | "cpp">(ca.language ?? "python");
+  const [language, setLanguage] = useState<CodeLanguage>(ca.language ?? "python");
   const { pending, saved, error, save } = useSave(question.id);
 
   function updateCase(i: number, patch: Partial<EditCase>) {
@@ -471,11 +472,13 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
         <select
           id={`lang-${question.id}`}
           value={language}
-          onChange={(e) => setLanguage(e.target.value === "cpp" ? "cpp" : "python")}
+          onChange={(e) => setLanguage(e.target.value as CodeLanguage)}
           className={inputCls}
         >
           <option value="python">Python</option>
           <option value="cpp">C++</option>
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
         </select>
         <p className={hintCls}>{t("qEditor.codeLanguageHint")}</p>
       </div>

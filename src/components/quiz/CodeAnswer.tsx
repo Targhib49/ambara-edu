@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
-import { python } from "@codemirror/lang-python";
-import { cpp } from "@codemirror/lang-cpp";
+import { editorLanguage } from "@/lib/code/editorLanguage";
 import { runTestCases, type CodeLanguage } from "@/lib/quiz/codeRunner";
 import type { TestCase, TestResult } from "@/lib/quiz/schema";
 import { useT } from "@/lib/i18n/client";
@@ -30,7 +29,7 @@ export function CodeAnswer({
    * (e.g. navigating away from and back to the question in a one-at-a-time
    * exam flow), since CodeMirror otherwise always starts blank. */
   initialCode?: string;
-  /** Python runs in the browser; C++ is compiled on the server. */
+  /** Python and JavaScript/TypeScript run in the browser; C++ is compiled on the server. */
   language?: CodeLanguage;
   onCodeChange: (code: string) => void;
 }) {
@@ -46,7 +45,7 @@ export function CodeAnswer({
       doc: initialCode ?? starterCode ?? "",
       extensions: [
         basicSetup,
-        language === "cpp" ? cpp() : python(),
+        editorLanguage(language),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             onCodeChange(update.state.doc.toString());
