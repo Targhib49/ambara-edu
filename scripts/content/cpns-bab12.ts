@@ -5,6 +5,7 @@
  * reasoning.
  */
 import { tag, tkp, type CpnsBab } from "./cpns-types";
+import { BAB12_PAKET } from "./cpns-paket-bab12";
 
 const profesional = [
   `## Aspek profesionalisme
@@ -857,5 +858,6 @@ export const CPNS_BAB12: CpnsBab = {
         ),
       ]),
     },
+    ...BAB12_PAKET,
   ],
 };

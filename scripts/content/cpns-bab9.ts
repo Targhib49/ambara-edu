@@ -8,6 +8,7 @@
  */
 import { cellFile, stripFile, type Shape } from "./cpns-figures";
 import { fig, tag, type CpnsBab } from "./cpns-types";
+import { BAB9_PAKET } from "./cpns-paket-bab9";
 import { analogy, b3, b4, gfile, grid, grow, move, oddCount, oddSym, oddTurn, series, shrink, T3, T4, ANALOGY, ODD, SERIES } from "./cpns-grid";
 
 // ------------------------------------------------------------ hand-drawn items
@@ -230,5 +231,6 @@ export const CPNS_BAB9: CpnsBab = {
         fig(ODD, null, cellFile(half(45)), files([half(0), half(90), half(180), half(270)]), "Pada empat gambar, bagian hitam menghadap lurus ke atas, kanan, bawah, atau kiri. Bagian hitam yang menghadap miring tidak sekelompok."),
       ]),
     },
+    ...BAB9_PAKET,
   ],
 };

@@ -4,6 +4,7 @@
  * here, never a typed-in result; comparison keys are decided by code.
  */
 import { id, num, qc, tag, type CpnsBab } from "./cpns-types";
+import { BAB7_PAKET } from "./cpns-paket-bab7";
 
 const hitungCepat = [
   `## Mengapa hitung cepat penting
@@ -285,5 +286,6 @@ export const CPNS_BAB7: CpnsBab = {
         qc("Lima kemeja harganya Rp450.000. x = harga 3 kemeja itu dan y = Rp250.000. Hubungan x dan y adalah …", [(450000 / 5) * 3], [250000], "Satu kemeja Rp90.000, jadi 3 kemeja Rp270.000 > Rp250.000."),
       ]),
     },
+    ...BAB7_PAKET,
   ],
 };

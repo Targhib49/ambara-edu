@@ -5,6 +5,7 @@
  * gives the reasoning.
  */
 import { tag, tkp, type CpnsBab } from "./cpns-types";
+import { BAB11_PAKET } from "./cpns-paket-bab11";
 
 const sosbud = [
   `## Aspek sosial budaya
@@ -857,5 +858,6 @@ export const CPNS_BAB11: CpnsBab = {
         ),
       ]),
     },
+    ...BAB11_PAKET,
   ],
 };

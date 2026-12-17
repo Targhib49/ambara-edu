@@ -7,6 +7,7 @@
  * our own.
  */
 import { mc, tag, type CpnsBab } from "./cpns-types";
+import { BAB4_PAKET } from "./cpns-paket-bab4";
 
 const nasionalisme = [
   `## Mengapa materi ini diujikan
@@ -829,5 +830,6 @@ export const CPNS_BAB4: CpnsBab = {
         ),
       ]),
     },
+    ...BAB4_PAKET,
   ],
 };

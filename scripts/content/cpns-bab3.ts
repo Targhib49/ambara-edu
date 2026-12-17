@@ -6,6 +6,7 @@
  * the four amendments) and UU 24/2009; every question is our own.
  */
 import { mc, tag, type CpnsBab } from "./cpns-types";
+import { BAB3_PAKET } from "./cpns-paket-bab3";
 
 const struktur = [
   `## Mengapa materi ini diujikan
@@ -832,5 +833,6 @@ export const CPNS_BAB3: CpnsBab = {
         ),
       ]),
     },
+    ...BAB3_PAKET,
   ],
 };

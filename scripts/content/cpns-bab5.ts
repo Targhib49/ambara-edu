@@ -5,6 +5,7 @@
  * Word meanings follow KBBI; every question is our own.
  */
 import { mc, tag, type CpnsBab } from "./cpns-types";
+import { BAB5_PAKET } from "./cpns-paket-bab5";
 
 const NO = "Tidak dapat ditarik kesimpulan";
 
@@ -426,5 +427,6 @@ export const CPNS_BAB5: CpnsBab = {
         ),
       ]),
     },
+    ...BAB5_PAKET,
   ],
 };

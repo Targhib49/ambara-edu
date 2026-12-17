@@ -9,6 +9,8 @@
  *   npx tsx scripts/setup-cpns.ts <bab> plan       validate + where the Bab goes and what apply writes (read-only)
  *   npx tsx scripts/setup-cpns.ts <bab> apply      adds the Bab, all DRAFT (creates the course, DRAFT, the first time)
  *   npx tsx scripts/setup-cpns.ts <bab> apply --replace   rebuilds a Bab nobody has worked in yet (backup first)
+ *   npx tsx scripts/setup-cpns.ts <bab> apply --add-tests  on a Bab that exists (live, with students' work): creates
+ *                                                         only the tests whose titles aren't in it yet, DRAFT; touches nothing else
  *   npx tsx scripts/setup-cpns.ts <bab> publish    publishes the Bab's lessons and quizzes (not the course)
  *   npx tsx scripts/setup-cpns.ts all validate     checks every Bab, including duplicates across the course
  *
@@ -222,8 +224,28 @@ async function main() {
             ? Math.max(...chapters.map((c) => c.order)) + 1
             : 0;
     const replace = process.argv.includes("--replace");
+    const addTests = process.argv.includes("--add-tests");
+    if (replace && addTests) throw new Error("--replace and --add-tests don't go together");
+    if (addTests) {
+      if (!course || !existing) throw new Error(`--add-tests needs "${built.bab.title}" to exist already`);
+      const have = new Set((await db.quiz.findMany({ where: { chapterId: existing.id }, select: { title: true } })).map((q) => q.title));
+      const fresh = built.tests.filter((t) => !have.has(t.test.title));
+      console.log(`→ "${built.bab.title}" [${existing.order}]: ${fresh.length} new test(s), DRAFT; nothing else changes.`);
+      for (const t of fresh) console.log(`  + ${t.test.title} (${t.rows.length} q)`);
+      if (mode === "plan" || fresh.length === 0) return;
+      const chapterId = existing.id;
+      let stamp = Date.now();
+      await db.$transaction(
+        async (tx) => {
+          for (const t of fresh) await tx.quiz.create({ data: tryoutData(chapterId, t, new Date((stamp += 1000))) });
+        },
+        { timeout: 120_000 }
+      );
+      console.log(`✓ added ${fresh.length} test(s) to "${built.bab.title}" — DRAFT. Publish with: ${key} publish`);
+      return;
+    }
     if (existing && !replace) {
-      console.error(`"${built.bab.title}" already exists. Pass --replace to rebuild it.`);
+      console.error(`"${built.bab.title}" already exists. Pass --replace to rebuild it, or --add-tests to add only new tests.`);
       process.exit(1);
     }
     if (existing) {
@@ -317,23 +339,7 @@ async function main() {
               },
             });
         }
-        for (const t of built.tests) {
-          await tx.quiz.create({
-            data: {
-              chapterId,
-              title: t.test.title,
-              style: "TRYOUT",
-              status: "DRAFT",
-              timeLimitMinutes: t.test.minutes,
-              maxAttempts: t.test.maxAttempts,
-              // Shuffled within each subtest (sections) or across the test.
-              randomizeQuestionOrder: true,
-              ...(t.sectionRules ? { sectionRules: t.sectionRules as object } : {}),
-              createdAt: new Date((stamp += 1000)),
-              questions: questions(t.rows),
-            },
-          });
-        }
+        for (const t of built.tests) await tx.quiz.create({ data: tryoutData(chapterId!, t, new Date((stamp += 1000))) });
       },
       { timeout: 120_000 }
     );
@@ -341,6 +347,23 @@ async function main() {
   } finally {
     await db.$disconnect();
   }
+}
+
+/** The quiz row for one test (Ujian Bab, tryout): DRAFT, timed, shuffled. */
+function tryoutData(chapterId: string, t: BuiltTest, createdAt: Date) {
+  return {
+    chapterId,
+    title: t.test.title,
+    style: "TRYOUT" as const,
+    status: "DRAFT" as const,
+    timeLimitMinutes: t.test.minutes,
+    maxAttempts: t.test.maxAttempts,
+    // Shuffled within each subtest (sections) or across the test.
+    randomizeQuestionOrder: true,
+    ...(t.sectionRules ? { sectionRules: t.sectionRules as object } : {}),
+    createdAt,
+    questions: { create: t.rows.map((r, i) => ({ ...r, order: i, correctAnswer: r.correctAnswer as object })) },
+  };
 }
 
 main().catch((e) => {

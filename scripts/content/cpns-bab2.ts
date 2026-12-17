@@ -6,6 +6,7 @@
  * our own.
  */
 import { mc, tag, type CpnsBab } from "./cpns-types";
+import { BAB2_PAKET } from "./cpns-paket-bab2";
 
 const sejarah = [
   `## Mengapa materi ini diujikan
@@ -825,5 +826,6 @@ export const CPNS_BAB2: CpnsBab = {
         ),
       ]),
     },
+    ...BAB2_PAKET,
   ],
 };

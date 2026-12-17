@@ -5,6 +5,7 @@
  * value is an expression, never a typed-in result.
  */
 import { id, mc, num, pct, rp, tag, type CpnsBab } from "./cpns-types";
+import { BAB8_PAKET } from "./cpns-paket-bab8";
 
 // ------------------------------------------------------------ series helpers
 
@@ -372,5 +373,6 @@ export const CPNS_BAB8: CpnsBab = {
         mc("Kereta berangkat pukul 13.40 dan menempuh 260 km dengan kecepatan rata-rata 80 km/jam. Kereta tiba pukul …", "16.55", ["16.25", "17.05", "16.45", "17.15"], "260 ÷ 80 = 3,25 jam = 3 jam 15 menit. 13.40 + 3.15 = 16.55."),
       ]),
     },
+    ...BAB8_PAKET,
   ],
 };

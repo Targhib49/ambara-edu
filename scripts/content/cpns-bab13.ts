@@ -21,6 +21,10 @@ import { TRYOUT3 } from "./cpns-tryout3";
 import { TRYOUT4 } from "./cpns-tryout4";
 import { TRYOUT5 } from "./cpns-tryout5";
 import { TRYOUT6 } from "./cpns-tryout6";
+import { TRYOUT7 } from "./cpns-tryout7";
+import { TRYOUT8 } from "./cpns-tryout8";
+import { TRYOUT9 } from "./cpns-tryout9";
+import { TRYOUT10 } from "./cpns-tryout10";
 
 const membacaNilai = [
   `## Tryout di Bab ini
@@ -991,5 +995,9 @@ export const CPNS_BAB13: CpnsBab = {
     TRYOUT4,
     TRYOUT5,
     TRYOUT6,
+    TRYOUT7,
+    TRYOUT8,
+    TRYOUT9,
+    TRYOUT10,
   ],
 };

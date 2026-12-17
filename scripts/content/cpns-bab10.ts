@@ -5,6 +5,7 @@
  * reasoning so the student learns the pattern, not a key.
  */
 import { tag, tkp, type CpnsBab } from "./cpns-types";
+import { BAB10_PAKET } from "./cpns-paket-bab10";
 
 const pelayanan = [
   `## Cara TKP dinilai
@@ -870,5 +871,6 @@ export const CPNS_BAB10: CpnsBab = {
         ),
       ]),
     },
+    ...BAB10_PAKET,
   ],
 };
