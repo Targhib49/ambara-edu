@@ -537,6 +537,12 @@ model TimedQuizSession {
   quiz          Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
   startedAt     DateTime @default(now())
   questionOrder String[] // frozen shuffled Question ids for this attempt
+  // Answers so far, { [questionId]: response }, saved as the student works so
+  // leaving the page or losing the connection doesn't lose them.
+  answers       Json     @default("{}")
+  // A tutor reopened a handed-in attempt: handing it in again replaces that
+  // submission without counting as a new attempt.
+  resumesSubmission Boolean @default(false)
   createdAt     DateTime @default(now())
 
   @@unique([studentId, quizId])
@@ -629,6 +635,9 @@ model Submission {
   manualScore Float?
   status      SubmissionStatus
   feedback    String           @default("")
+  // Timed quizzes: how long the attempt took, so a tutor can reopen it with
+  // the time that was left.
+  timeUsedSeconds Int?
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 

@@ -154,6 +154,7 @@ export default async function StudentQuizPage({
         exitHref={backHref}
         startedAt={timedSession.startedAt.toISOString()}
         timeLimitMinutes={quiz.timeLimitMinutes!}
+        savedResponses={(timedSession.answers ?? {}) as Record<string, unknown>}
         questions={orderedQuestions.map((q) => ({
           ...toQuestionForForm(q),
           // Seeded by the attempt, so a reload keeps the order and a retake reshuffles.

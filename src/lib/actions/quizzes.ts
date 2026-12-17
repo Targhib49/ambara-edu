@@ -10,6 +10,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireTutor, requireStudent } from "@/lib/auth";
+import { requireUuids } from "@/lib/params";
 import { parseWorkbook, validateRows, type ImportResult } from "@/lib/quiz/import";
 import { gradeForQuiz, aggregateSubmission } from "@/lib/quiz/grading";
 import { submissionAnswersSchema, correctAnswerSchemas } from "@/lib/quiz/schema";
@@ -548,14 +549,135 @@ export async function startTimedAttempt(quizId: string) {
   revalidatePath(`/quizzes/${quizId}`);
 }
 
+/** How long after the clock runs out a hand-in still counts: covers the network and slow code tests. */
+const LATE_GRACE_MS = 2 * 60_000;
+/** A generous ceiling on saved answers, so a broken client can't store megabytes. */
+const MAX_SAVED_ANSWERS_BYTES = 512 * 1024;
+
+function attemptDeadlineMs(startedAt: Date, timeLimitMinutes: number) {
+  return startedAt.getTime() + timeLimitMinutes * 60_000;
+}
+
+/** Saved answers ({ [questionId]: response }) as a submission's answer list. */
+function savedAnswerList(saved: unknown) {
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) return [];
+  return Object.entries(saved as Record<string, unknown>)
+    .filter(([, response]) => response !== undefined && response !== null)
+    .map(([questionId, response]) => ({ questionId, response }));
+}
+
+/**
+ * Saves a timed attempt's answers so far. Called by the exam screen as the
+ * student works; refused once the clock (plus grace) has run out, so answers
+ * can't be changed after time.
+ */
+export async function saveTimedAnswers(quizId: string, raw: unknown): Promise<{ ok: boolean }> {
+  const student = await requireStudent();
+  requireUuids(quizId);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ok: false };
+  if (JSON.stringify(raw).length > MAX_SAVED_ANSWERS_BYTES) return { ok: false };
+
+  const session = await db.timedQuizSession.findUnique({
+    where: { studentId_quizId: { studentId: student.id, quizId } },
+    include: { quiz: { select: { timeLimitMinutes: true, questions: { select: { id: true } } } } },
+  });
+  if (!session?.quiz.timeLimitMinutes) return { ok: false };
+  if (Date.now() > attemptDeadlineMs(session.startedAt, session.quiz.timeLimitMinutes) + LATE_GRACE_MS) return { ok: false };
+
+  // Keep only this quiz's questions.
+  const ids = new Set(session.quiz.questions.map((q) => q.id));
+  const answers = Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter(([id]) => ids.has(id)));
+  await db.timedQuizSession.update({
+    where: { id: session.id },
+    data: { answers: answers as Prisma.InputJsonValue },
+  });
+  return { ok: true };
+}
+
+/**
+ * Tutor: reopens a handed-in timed attempt with its answers and the given
+ * minutes left, e.g. when a session ended before the test did. Handing it in
+ * again replaces the submission and doesn't use up another attempt.
+ */
+export async function reopenSubmission(submissionId: string, minutesLeft: number) {
+  await requireTutor();
+  requireUuids(submissionId);
+  const submission = await db.submission.findUniqueOrThrow({
+    where: { id: submissionId },
+    include: { quiz: { include: { questions: { select: { id: true, section: true, type: true }, orderBy: { order: "asc" } } } } },
+  });
+  const { quiz } = submission;
+  if (!isTimedQuiz(quiz) || !quiz.timeLimitMinutes) throw new Error("Only a timed quiz can be reopened.");
+  const minutes = Math.min(quiz.timeLimitMinutes, Math.max(1, Math.round(Number(minutesLeft))));
+  if (!Number.isFinite(minutes)) throw new Error("Invalid minutes.");
+
+  // The saved form of each answer, as the exam screen keeps it: a CODE answer
+  // is just its code (its tests run again on hand-in).
+  const parsed = submissionAnswersSchema.safeParse(submission.answers);
+  const types = new Map(quiz.questions.map((q) => [q.id, q.type]));
+  const answers: Record<string, unknown> = {};
+  for (const a of parsed.success ? parsed.data : []) {
+    if (!types.has(a.questionId)) continue;
+    answers[a.questionId] =
+      types.get(a.questionId) === "CODE" ? { code: (a.response as { code?: string } | null)?.code ?? "" } : a.response;
+  }
+
+  // Never overwrite an attempt the student is in the middle of.
+  const inProgress = await db.timedQuizSession.findUnique({
+    where: { studentId_quizId: { studentId: submission.studentId, quizId: quiz.id } },
+  });
+  if (inProgress && !inProgress.resumesSubmission) throw new Error("The student has another attempt in progress.");
+
+  const startedAt = new Date(Date.now() - (quiz.timeLimitMinutes - minutes) * 60_000);
+  const data = {
+    startedAt,
+    answers: answers as Prisma.InputJsonValue,
+    resumesSubmission: true,
+    questionOrder: attemptOrder(quiz.questions, parseSectionRules(quiz.sectionRules), quiz.randomizeQuestionOrder),
+  };
+  await db.timedQuizSession.upsert({
+    where: { studentId_quizId: { studentId: submission.studentId, quizId: quiz.id } },
+    create: { studentId: submission.studentId, quizId: quiz.id, ...data },
+    update: data,
+  });
+  revalidatePath(`/quizzes/${quiz.id}`);
+  revalidatePath(`/tutor/quizzes/${quiz.id}/submissions/${submissionId}`);
+}
+
+/** Tutor: takes back a reopen the student hasn't handed in yet; the submission stays as it was. */
+export async function cancelReopen(submissionId: string) {
+  await requireTutor();
+  requireUuids(submissionId);
+  const submission = await db.submission.findUniqueOrThrow({ where: { id: submissionId } });
+  await db.timedQuizSession.deleteMany({
+    where: { studentId: submission.studentId, quizId: submission.quizId, resumesSubmission: true },
+  });
+  revalidatePath(`/quizzes/${submission.quizId}`);
+  revalidatePath(`/tutor/quizzes/${submission.quizId}/submissions/${submissionId}`);
+}
+
 export async function submitQuizAnswers(quizId: string, rawAnswers: unknown) {
   const student = await requireStudent();
-  const answers = submissionAnswersSchema.parse(rawAnswers);
+  let answers = submissionAnswersSchema.parse(rawAnswers);
 
   const quiz = await db.quiz.findUniqueOrThrow({
     where: { id: quizId },
     include: { questions: true },
   });
+
+  // A timed attempt in progress: note how long it took, and past the clock
+  // (plus grace) grade what was saved in time rather than what was just sent.
+  const session = isTimedQuiz(quiz)
+    ? await db.timedQuizSession.findUnique({ where: { studentId_quizId: { studentId: student.id, quizId } } })
+    : null;
+  let timeUsedSeconds: number | null = null;
+  if (session && quiz.timeLimitMinutes) {
+    const limitMs = quiz.timeLimitMinutes * 60_000;
+    timeUsedSeconds = Math.round(Math.min(limitMs, Math.max(0, Date.now() - session.startedAt.getTime())) / 1000);
+    if (Date.now() > attemptDeadlineMs(session.startedAt, quiz.timeLimitMinutes) + LATE_GRACE_MS) {
+      answers = submissionAnswersSchema.parse(savedAnswerList(session.answers));
+    }
+  }
 
   const grades = quiz.questions.map((q) => {
     const answer = answers.find((a) => a.questionId === q.id);
@@ -568,7 +690,8 @@ export async function submitQuizAnswers(quizId: string, rawAnswers: unknown) {
   const existing = await db.submission.findUnique({
     where: { studentId_quizId: { studentId: student.id, quizId } },
   });
-  if (existing) {
+  // A reopened attempt carries on the same attempt: no snapshot, no extra count.
+  if (existing && !session?.resumesSubmission) {
     const previousAttempts = await db.submissionAttempt.count({
       where: { studentId: student.id, quizId },
     });
@@ -593,10 +716,12 @@ export async function submitQuizAnswers(quizId: string, rawAnswers: unknown) {
       answers: answers as unknown as Prisma.InputJsonValue,
       autoScore,
       status,
+      timeUsedSeconds,
     },
     update: {
       answers: answers as unknown as Prisma.InputJsonValue,
       autoScore,
+      timeUsedSeconds,
       manualScore: null,
       status,
       feedback: "",

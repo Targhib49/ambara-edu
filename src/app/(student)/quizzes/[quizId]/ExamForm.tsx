@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { MathText } from "@/components/quiz/MathText";
-import { submitQuizAnswers } from "@/lib/actions/quizzes";
+import { saveTimedAnswers, submitQuizAnswers } from "@/lib/actions/quizzes";
 import { codeResponse } from "@/lib/quiz/codeRunner";
 import { formatCountdown, useCountdown } from "@/lib/quiz/countdown";
 import { QuestionAnswerInput, type QuestionForForm } from "@/components/quiz/QuestionAnswerInput";
@@ -39,6 +39,7 @@ export function ExamForm({
   questions,
   startedAt,
   timeLimitMinutes,
+  savedResponses,
 }: {
   quizId: string;
   title: string;
@@ -48,11 +49,13 @@ export function ExamForm({
   /** Timed quizzes only. */
   startedAt?: string;
   timeLimitMinutes?: number;
+  /** Timed quizzes: answers saved so far, restored when the student comes back. */
+  savedResponses?: Record<string, unknown>;
 }) {
   const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [responses, setResponses] = useState<Record<string, unknown>>({});
+  const [responses, setResponses] = useState<Record<string, unknown>>(() => savedResponses ?? {});
   const [flags, setFlags] = useState<Set<string>>(() => new Set());
   const [index, setIndex] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -85,6 +88,27 @@ export function ExamForm({
       router.refresh();
     });
   }
+
+  // A timed attempt saves its answers as the student works (a moment after
+  // the last change), so leaving the page or a lost connection keeps them.
+  const lastSaved = useRef(JSON.stringify(savedResponses ?? {}));
+  const [saveState, setSaveState] = useState<"saved" | "saving" | "failed">("saved");
+  useEffect(() => {
+    if (!startedAt) return;
+    const json = JSON.stringify(responses);
+    if (json === lastSaved.current) return;
+    setSaveState("saving");
+    const timer = setTimeout(async () => {
+      try {
+        const { ok } = await saveTimedAnswers(quizId, responses);
+        if (ok) lastSaved.current = json;
+        setSaveState(ok ? "saved" : "failed");
+      } catch {
+        setSaveState("failed");
+      }
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [responses, startedAt, quizId]);
 
   // Hand in exactly once when the clock runs out, whatever is answered.
   useEffect(() => {
@@ -160,6 +184,14 @@ export function ExamForm({
       progress={timed && timeLimitMinutes ? (remainingMs! / (timeLimitMinutes * 60_000)) * 100 : (answered / questions.length) * 100}
       right={
         <div className="flex items-center gap-2">
+          {timed && (
+            <span
+              role="status"
+              className={`hidden text-xs sm:inline ${saveState === "failed" ? "text-danger-ink" : "text-ink-subtle"}`}
+            >
+              {t(saveState === "saved" ? "exam.saved" : saveState === "saving" ? "exam.saving" : "exam.saveFailed")}
+            </span>
+          )}
           {timed && (
             <span
               role="timer"

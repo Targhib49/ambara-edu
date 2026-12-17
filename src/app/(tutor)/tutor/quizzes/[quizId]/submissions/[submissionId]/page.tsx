@@ -9,6 +9,9 @@ import { submissionAnswersSchema } from "@/lib/quiz/schema";
 import { CodeSubmissionView } from "@/components/quiz/CodeSubmissionView";
 import { WorkedReview } from "@/components/quiz/WorkedReview";
 import { ReviewForm } from "./ReviewForm";
+import { ReopenForm } from "./ReopenForm";
+import { nowMs } from "@/lib/sessions/format";
+import { isTimedQuiz } from "@/lib/quiz/styles";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProjectFilesViewer } from "@/components/projects/ProjectFilesViewer";
 import { ProjectReviewForm } from "./ProjectReviewForm";
@@ -133,6 +136,18 @@ export default async function SubmissionReviewPage({
     );
   }
 
+  // A timed test can be reopened for the student with the time that was left.
+  const timed = isTimedQuiz(submission.quiz) && submission.quiz.timeLimitMinutes ? submission.quiz.timeLimitMinutes : null;
+  const openSession = timed
+    ? await db.timedQuizSession.findUnique({
+        where: { studentId_quizId: { studentId: submission.studentId, quizId } },
+      })
+    : null;
+  const reopenedMinutesLeft =
+    timed && openSession?.resumesSubmission
+      ? Math.max(0, Math.ceil((openSession.startedAt.getTime() + timed * 60_000 - nowMs()) / 60_000))
+      : null;
+
   const rows = submission.quiz.questions.map((q) => {
     const answer = answers.find((a) => a.questionId === q.id);
     const grade = gradeForQuiz(submission.quiz, q, answer?.response ?? null);
@@ -229,6 +244,16 @@ export default async function SubmissionReviewPage({
           </div>
         ))}
       </div>
+
+      {timed && (
+        <ReopenForm
+          submissionId={submission.id}
+          timeLimitMinutes={timed}
+          timeUsedSeconds={submission.timeUsedSeconds}
+          reopenedMinutesLeft={reopenedMinutesLeft}
+          otherAttemptInProgress={!!openSession && !openSession.resumesSubmission}
+        />
+      )}
 
       <ReviewForm
         submissionId={submission.id}

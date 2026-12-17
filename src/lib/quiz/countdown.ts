@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 export function useCountdown(startedAt: string | undefined, timeLimitMinutes: number | undefined) {
   const deadlineMs =
     startedAt && timeLimitMinutes ? new Date(startedAt).getTime() + timeLimitMinutes * 60_000 : null;
-  const [remainingMs, setRemainingMs] = useState(() => (deadlineMs ? deadlineMs - Date.now() : null));
+  const [remainingMs, setRemainingMs] = useState(() => (deadlineMs ? Math.max(0, deadlineMs - Date.now()) : null));
 
   useEffect(() => {
     if (!deadlineMs) return;
