@@ -11,12 +11,14 @@
 import fs from "fs";
 import path from "path";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
-import { buildSrcdoc, type WebFiles } from "../../src/lib/web/files";
+import { transform } from "sucrase";
+import { buildSrcdoc, reactEntry, type WebFiles } from "../../src/lib/web/files";
 
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const ROOT = path.resolve(__dirname, "../..");
 const INSPECT = fs.readFileSync(path.join(ROOT, "public/js-inspect.js"), "utf8");
 const TAILWIND = fs.readFileSync(path.join(ROOT, "public/vendor/tailwind-browser.js"), "utf8");
+const REACT = fs.readFileSync(path.join(ROOT, "public/vendor/react-runtime.js"), "utf8");
 const TOKEN = "page-check";
 /** The editor's preview pane is about this wide on a laptop; Phone mode is 375. */
 export const DESKTOP_WIDTH = 640;
@@ -60,7 +62,30 @@ export type PageRun = {
 export async function checkPage(files: WebFiles, tests: string[], opts: { tailwind?: boolean; width?: number } = {}): Promise<PageRun> {
   checks++;
   const page = await hostPage();
-  const srcdoc = buildSrcdoc(files, "web", { token: TOKEN, inspectSource: INSPECT, tailwindRuntime: opts.tailwind ? TAILWIND : undefined });
+  // A page with App.jsx (or App.tsx) runs in React mode, as in the editor:
+  // the entry compiled by sucrase the way WebWorkbench compiles it.
+  const entry = reactEntry(files);
+  let compiledApp: string | undefined;
+  if (entry) {
+    try {
+      compiledApp = transform(files[entry], {
+        transforms: entry.endsWith(".tsx") ? ["typescript", "jsx", "imports"] : ["jsx", "imports"],
+        jsxRuntime: "automatic",
+        production: true,
+        disableESTransforms: true,
+      }).code;
+    } catch (err) {
+      const text = err instanceof Error ? err.message.replace(/^Error transforming[^:]*:\s*/, "") : String(err);
+      return { results: tests.map(() => ({ ok: false, detail: `SyntaxError: ${text}` })), logs: [], errors: [`SyntaxError: ${text}`] };
+    }
+  }
+  const srcdoc = buildSrcdoc(files, entry ? "react" : "web", {
+    token: TOKEN,
+    inspectSource: INSPECT,
+    tailwindRuntime: opts.tailwind ? TAILWIND : undefined,
+    reactRuntime: entry ? REACT : undefined,
+    compiledApp,
+  });
   // Sent as text: tsx's compiled functions reference helpers the page doesn't have.
   const args = JSON.stringify([srcdoc, tests, TOKEN, opts.width ?? DESKTOP_WIDTH]);
   return page.evaluate(`(${IN_PAGE})(...${args})`) as Promise<PageRun>;

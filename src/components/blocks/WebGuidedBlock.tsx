@@ -236,7 +236,7 @@ export function WebGuidedBlock({
         <WebWorkbench
           ref={bench}
           initialFiles={parseFiles(initial?.code, starter)}
-          mode="web"
+          mode={data.react ? "react" : "web"}
           tailwind={data.tailwind ?? false}
           onChange={onChange}
           actions={

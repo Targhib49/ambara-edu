@@ -15,6 +15,7 @@ import { fail, fence, norm, orderAlternatives, runNode, showTypeErrors, typeErro
 import { ERROR, type BlockSource, type JsQuestion, type JsTest, type LessonSource } from "./fullstack-quiz";
 import { failedWebCodeChecks } from "../../src/lib/blocks/guided";
 import { checkPage, queryPage } from "./page-check";
+import { reactEntry } from "../../src/lib/web/files";
 
 /**
  * Page work runs in Chrome, which is async, while the builders are not: page
@@ -168,12 +169,13 @@ export function buildBlock(lesson: string, src: BlockSource, index: number): Bui
     }
 
     case "web": {
-      if (src.mode === "web")
-        pageJobs.push(async () => {
-          const r = await checkPage(src.files, [], { tailwind: src.tailwind });
-          if (src.expectError && !r.errors.length) fail(where, "the page should show an error, and doesn't");
-          if (!src.expectError && r.errors.length) fail(where, `the page has errors: ${r.errors.join(" | ")}`);
-        });
+      // The checker runs a page with App.jsx in React mode, so the mode must agree.
+      if ((src.mode === "react") !== (reactEntry(src.files) !== null)) fail(where, "a react block needs App.jsx, and only a react block may have one");
+      pageJobs.push(async () => {
+        const r = await checkPage(src.files, [], { tailwind: src.tailwind });
+        if (src.expectError && !r.errors.length) fail(where, "the page should show an error, and doesn't");
+        if (!src.expectError && r.errors.length) fail(where, `the page has errors: ${r.errors.join(" | ")}`);
+      });
       return [{ type: "CODE_EDITOR", data: { language: src.mode, starterCode: "", files: src.files, ...(src.tailwind ? { tailwind: true } : {}) } }];
     }
 
@@ -210,7 +212,17 @@ export function buildBlock(lesson: string, src: BlockSource, index: number): Bui
       return [
         {
           type: "GUIDED_CODE",
-          data: { language: "web", title: src.title, intro: src.intro, starterCode: "", starterFiles: src.starterFiles, steps, ...(src.tailwind ? { tailwind: true } : {}) },
+          data: {
+            language: "web",
+            title: src.title,
+            intro: src.intro,
+            starterCode: "",
+            starterFiles: src.starterFiles,
+            steps,
+            ...(src.tailwind ? { tailwind: true } : {}),
+            // React mode when the exercise has App.jsx, as the checker ran it.
+            ...(reactEntry(src.starterFiles) ? { react: true } : {}),
+          },
         },
       ];
     }

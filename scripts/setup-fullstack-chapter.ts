@@ -44,8 +44,9 @@ import { FULLSTACK_CH3 } from "./content/fullstack-ch3";
 import { FULLSTACK_CH4 } from "./content/fullstack-ch4";
 import { FULLSTACK_CH5 } from "./content/fullstack-ch5";
 import { FULLSTACK_CH6 } from "./content/fullstack-ch6";
+import { FULLSTACK_CH7 } from "./content/fullstack-ch7";
 
-const CHAPTERS: Record<string, JsChapter> = { "1": FULLSTACK_CH1, "2": FULLSTACK_CH2, "3": FULLSTACK_CH3, "4": FULLSTACK_CH4, "5": FULLSTACK_CH5, "6": FULLSTACK_CH6 };
+const CHAPTERS: Record<string, JsChapter> = { "1": FULLSTACK_CH1, "2": FULLSTACK_CH2, "3": FULLSTACK_CH3, "4": FULLSTACK_CH4, "5": FULLSTACK_CH5, "6": FULLSTACK_CH6, "7": FULLSTACK_CH7 };
 
 const key = process.argv[2] ?? "";
 const mode = process.argv[3] ?? "";

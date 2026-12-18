@@ -362,3 +362,11 @@ submit itself when the student's code didn't (Chapter 5's `ADD` helper), or
 the preview navigates away and the check only times out. Pages that call
 `fetch` carry the pretend server (`SERVER` in fullstack-ch5.ts) in
 `index.html`; questions show its comment, not its code.
+
+A page with `App.jsx` runs in React mode, in the checker as in the editor, and
+a guided web exercise with `App.jsx` is saved with `react: true`. React
+commits a click's update a moment later, so checks must yield between actions:
+use Chapter 7's `SETTLE` helpers (`click`, `type`, `settle`, built on
+message-channel ticks, which Chrome doesn't slow down off screen). `type` sets
+the value the way the browser does, so React's `onChange` runs. The preview
+runs React's production build, so it shows no key warnings.

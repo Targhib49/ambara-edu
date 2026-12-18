@@ -62,6 +62,8 @@ export const guidedCodeSchema = z
     starterFiles: webFilesSchema.optional(),
     /** web: load Tailwind into the preview. */
     tailwind: z.boolean().optional(),
+    /** web: a React exercise (App.jsx + styles.css), run in the preview's React mode. */
+    react: z.boolean().optional(),
     steps: z.array(guidedStepSchema).min(1),
   })
   .refine((g) => g.language !== "web" || g.starterFiles !== undefined, { message: "a web exercise needs starterFiles", path: ["starterFiles"] });
