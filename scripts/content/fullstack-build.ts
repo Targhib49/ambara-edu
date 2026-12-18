@@ -31,11 +31,14 @@ function pageErrors(where: string, expected: boolean | undefined, errors: string
   if (!expected && errors.length) fail(where, `page errors: ${errors.join(" | ")}`);
 }
 const fileLang = (name: string) => name.split(".").pop() ?? "text";
-/** A page's files as labelled code blocks, HTML first. */
+/**
+ * A page's files as labelled code blocks, HTML first. A pretend-server script
+ * (Chapter 5's SERVER) is left out: the comment above it says what it answers.
+ */
 const showFiles = (files: Record<string, string>) =>
   Object.keys(files)
     .sort((a, b) => (a.endsWith(".html") ? -1 : b.endsWith(".html") ? 1 : a.localeCompare(b)))
-    .map((n) => `\`${n}\`\n\n${fence(fileLang(n), files[n])}`)
+    .map((n) => `\`${n}\`\n\n${fence(fileLang(n), files[n].replace(/<script data-pretend-server>[\s\S]*?<\/script>\n?/g, ""))}`)
     .join("\n\n");
 
 export type Built = { type: keyof BlockDataMap; data: unknown };

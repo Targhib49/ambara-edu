@@ -353,3 +353,12 @@ at any preview width: test media queries by reading the stylesheet's
 `CSSMediaRule`s, not by measuring, and don't rely on `element.focus()` (the
 preview frame may not have focus). The builder wraps each domCheck so a
 TypeError from a missing element fails with just the check's message.
+
+Two more rules for guided checks, from Chapter 5. Wait for results by
+polling (Chapter 5's `UNTIL` helper), never a fixed `wait(150)`: Chrome slows
+timers in a preview that is scrolled out of view, which it usually is when the
+student presses Check step. And a check that submits a form must cancel the
+submit itself when the student's code didn't (Chapter 5's `ADD` helper), or
+the preview navigates away and the check only times out. Pages that call
+`fetch` carry the pretend server (`SERVER` in fullstack-ch5.ts) in
+`index.html`; questions show its comment, not its code.

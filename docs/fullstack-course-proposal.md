@@ -106,7 +106,7 @@ Still to build (none needs a migration):
 
 ## 4. Build order
 
-1. Course A, Chapters 1–10 (Chapters 1–4 and 6 done), with F for Chapter 10. Chapter 5 next.
+1. Course A, Chapters 1–10 (Chapters 1–6 done), with F for Chapter 10. Chapter 7 next.
 2. E, then course C.
 3. G, then course B.
 4. A Chapters 11–12, projects, capstone.
@@ -118,4 +118,4 @@ Still to build (none needs a migration):
 1. Three courses, as above (2026-12-17).
 2. Titles as written above.
 3. The capstone is a short fourth course in the syllabus.
-4. Course A is built first. After Chapter 4 comes Chapter 6 (TypeScript), which needs no new editor code. Chapters 1–3 followed (2026-12-17), with the page checker; Chapter 5 is next.
+4. Course A is built first. After Chapter 4 comes Chapter 6 (TypeScript), which needs no new editor code. Chapters 1–3 followed (2026-12-17), with the page checker, then Chapter 5 (2026-12-18); Chapter 7 is next.
