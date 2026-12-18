@@ -230,7 +230,11 @@ export function ExamForm({
                   </span>
                 )}
                 <span className="inline-flex h-[26px] items-center rounded-full bg-brand-soft px-2.5 text-xs font-semibold text-brand-ink">
-                  {t(TYPE_LABEL[question.type] ?? "exam.type.choice")}
+                  {t(
+                    question.structure?.kind === "worked" && question.structure.submission
+                      ? "exam.type.submission"
+                      : (TYPE_LABEL[question.type] ?? "exam.type.choice")
+                  )}
                 </span>
                 {question.points !== 1 && <span className="text-xs text-ink-subtle">{t("exam.points", { n: question.points })}</span>}
                 <span className="flex-1" />

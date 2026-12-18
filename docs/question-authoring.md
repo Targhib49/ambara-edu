@@ -299,6 +299,11 @@ tutor.
 - Working and solution are Markdown with `$…$` maths, rendered with KaTeX.
 - It's excluded from mastery, drills and mixed review, which check an answer
   on the spot and have nothing to check here.
+- `"submission": true` makes it a project hand-in (Full Stack Chapter 13):
+  the box is labelled "Your answer" with a links-and-notes hint, the badge
+  says "Project hand-in", and there's no final-answer line. Use it with
+  `finalAnswer: ""` and `answerMarks: 0`. The tutor's question editor keeps
+  the flag when it saves.
 
 ## C++ chapters (Dec 2026 revamp)
 
@@ -413,3 +418,15 @@ in `node_modules/next/dist/docs`: `error.js` gets `retry`, middleware is
 Server Actions, `next/image` uses `preload` (not `priority`). In `js(`…`)`
 code, write `"\\n"` for a newline in a string: a bare `\n` becomes a real line
 break in the program.
+
+Project chapters (Chapter 13) are `ProjectChapter`s (`kind: "project"` in
+fullstack-quiz.ts): lessons with no Warm-up or Check, whose guided exercises
+are practice, then one hand-in quiz (CLASSIC, `maxAttempts`) of WORKED
+`submission` questions built from `submission.items` (a prompt, a rubric, and
+an optional model answer shown after marking). Each question is worth the sum
+of its rubric's marks. Keep the marking scheme written in the brief lesson
+word for word the same as the rubrics. Guided exercises that call a pretend
+server with `setTimeout` delays are slowest off screen (about 1 s per delay):
+keep a step to a handful of requests, and put a fail-fast guard
+(`if (!$("#my-bookings")) return false;`) on every check after the first, so a
+wrong answer fails well inside the 8-second budget.

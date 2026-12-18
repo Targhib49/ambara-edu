@@ -144,6 +144,28 @@ export type JsChapter = {
   challengeTest: JsQuestion[];
 };
 
+/** One graded hand-in question of a project: the student's links and notes, marked by the tutor against `rubric`. */
+export type SubmissionItem = {
+  prompt: string;
+  /** What earns the marks; the question is worth their sum. */
+  rubric: { point: string; marks: number }[];
+  /** Shown to the student once their hand-in has been marked. */
+  solution?: string;
+};
+
+/**
+ * A project chapter: lessons with no Warm-up or Check (guided exercises in
+ * them are practice), then one hand-in quiz (CLASSIC) of WORKED questions
+ * flagged `submission`, which the tutor marks.
+ */
+export type ProjectChapter = {
+  kind: "project";
+  /** "Chapter N: …" */
+  chapterTitle: string;
+  lessons: LessonSource[];
+  submission: { title: string; maxAttempts: number; items: SubmissionItem[] };
+};
+
 /** Course A of the "Full Stack Developer" path (docs/fullstack-course-proposal.md). */
 export const COURSE_TITLE = "Front End Development with React and Next.js";
 export const COURSE_DESCRIPTION =

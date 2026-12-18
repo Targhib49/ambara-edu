@@ -959,7 +959,13 @@ type RubricItem = { point: string; marks: number };
  */
 function WorkedEditor({ question }: { question: QuestionForEdit }) {
   const t = useT();
-  const stored = question.correctAnswer as { finalAnswer?: string; answerMarks?: number; rubric?: RubricItem[]; solution?: string } | null;
+  const stored = question.correctAnswer as {
+    finalAnswer?: string;
+    answerMarks?: number;
+    rubric?: RubricItem[];
+    solution?: string;
+    submission?: boolean;
+  } | null;
   const [prompt, setPrompt] = useState(question.prompt);
   const [points, setPoints] = useState(question.points);
   const [explanation, setExplanation] = useState(question.explanation);
@@ -981,7 +987,8 @@ function WorkedEditor({ question }: { question: QuestionForEdit }) {
           points,
           explanation,
           options: [],
-          correctAnswer: { finalAnswer, answerMarks, rubric: rubric.filter((r) => r.point.trim() !== ""), solution },
+          // submission isn't edited here; keep it, so a project hand-in stays one.
+          correctAnswer: { finalAnswer, answerMarks, rubric: rubric.filter((r) => r.point.trim() !== ""), solution, submission: stored?.submission ?? false },
         });
       }}
       className="space-y-3"

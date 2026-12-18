@@ -27,7 +27,7 @@ export async function WorkedResult({
   return (
     <div className="mt-2 space-y-3">
       <div className="rounded-lg border border-line bg-surface-muted/60 p-3">
-        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-subtle">{t("worked.working")}</p>
+        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-subtle">{t(scheme?.submission ? "worked.answer" : "worked.working")}</p>
         {given?.working.trim() ? (
           <div className="prose prose-sm prose-zinc max-w-none">
             <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>

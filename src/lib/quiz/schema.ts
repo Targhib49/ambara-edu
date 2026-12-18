@@ -137,6 +137,11 @@ export const correctAnswerSchemas = {
     rubric: z.array(z.object({ point: z.string().min(1), marks: z.number().positive() })).max(10).default([]),
     /** The model solution, shown once the work has been marked. */
     solution: z.string().default(""),
+    /**
+     * A project hand-in rather than a problem: the box asks for links and
+     * notes, not working, and there's never a final answer to state.
+     */
+    submission: z.boolean().default(false),
   }),
 } as const satisfies Record<QuestionType, z.ZodType>;
 

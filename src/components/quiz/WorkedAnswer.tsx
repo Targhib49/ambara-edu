@@ -20,11 +20,14 @@ export function WorkedAnswer({
   working,
   finalAnswer,
   wantsFinalAnswer,
+  submission = false,
   onChange,
 }: {
   working: string;
   finalAnswer: string;
   wantsFinalAnswer: boolean;
+  /** A project hand-in: links and notes, so no maths wording and no final-answer line. */
+  submission?: boolean;
   onChange: (patch: { working?: string; finalAnswer?: string }) => void;
 }) {
   const t = useT();
@@ -35,7 +38,7 @@ export function WorkedAnswer({
       <div>
         <div className="mb-1 flex items-center justify-between">
           <label className="text-xs font-medium text-ink-subtle" htmlFor="worked-working">
-            {t("worked.working")}
+            {t(submission ? "worked.answer" : "worked.working")}
           </label>
           <button
             type="button"
@@ -48,7 +51,7 @@ export function WorkedAnswer({
         {preview ? (
           <div className="prose prose-sm prose-zinc min-h-[8rem] max-w-none rounded-md border border-line bg-surface-muted px-3 py-2">
             <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
-              {working || t("worked.workingHint")}
+              {working || t(submission ? "worked.submissionHint" : "worked.workingHint")}
             </ReactMarkdown>
           </div>
         ) : (
@@ -60,7 +63,7 @@ export function WorkedAnswer({
             className={`${fieldCls} font-mono`}
           />
         )}
-        <p className="mt-1 text-xs text-ink-subtle">{t("worked.workingHint")}</p>
+        <p className="mt-1 text-xs text-ink-subtle">{t(submission ? "worked.submissionHint" : "worked.workingHint")}</p>
       </div>
 
       {wantsFinalAnswer ? (
@@ -75,7 +78,7 @@ export function WorkedAnswer({
             className={`${fieldCls} sm:w-48`}
           />
         </div>
-      ) : (
+      ) : submission ? null : (
         <p className="text-xs text-ink-subtle">{t("worked.noFinalAnswer")}</p>
       )}
     </div>

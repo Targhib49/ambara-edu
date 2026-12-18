@@ -13,6 +13,9 @@
  *   npx tsx scripts/setup-fullstack-chapter.ts 4 publish    publishes the chapter's lessons and quizzes
  *   --create-course   makes the course as DRAFT when it doesn't exist yet
  *
+ * A project chapter (`kind: "project"`) has lessons with no pairs and, instead
+ * of the two tests, one hand-in quiz (CLASSIC) of WORKED submission questions.
+ *
  * Runs against whatever `.env` points at — the local stack. For the live site
  * (only with Targhib's OK): npm run prod -- npx tsx scripts/setup-fullstack-chapter.ts 4 plan
  *
@@ -26,6 +29,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { TMP, problems, fail, runCount, verifyAppRuns } from "./content/js-build";
 import { buildLesson, buildQuestion, runPageJobs, setLanguage, type Built, type QuestionRow } from "./content/fullstack-build";
 import { closePageChecker, pageCheckCount } from "./content/page-check";
+import { parseCorrectAnswer } from "../src/lib/quiz/schema";
 import {
   COURSE_DESCRIPTION,
   COURSE_TITLE,
@@ -37,6 +41,7 @@ import {
   warmupTitle,
   type JsChapter,
   type JsQuestion,
+  type ProjectChapter,
 } from "./content/fullstack-quiz";
 import { FULLSTACK_CH1 } from "./content/fullstack-ch1";
 import { FULLSTACK_CH2 } from "./content/fullstack-ch2";
@@ -50,8 +55,9 @@ import { FULLSTACK_CH9 } from "./content/fullstack-ch9";
 import { FULLSTACK_CH10 } from "./content/fullstack-ch10";
 import { FULLSTACK_CH11 } from "./content/fullstack-ch11";
 import { FULLSTACK_CH12 } from "./content/fullstack-ch12";
+import { FULLSTACK_CH13 } from "./content/fullstack-ch13";
 
-const CHAPTERS: Record<string, JsChapter> = { "1": FULLSTACK_CH1, "2": FULLSTACK_CH2, "3": FULLSTACK_CH3, "4": FULLSTACK_CH4, "5": FULLSTACK_CH5, "6": FULLSTACK_CH6, "7": FULLSTACK_CH7, "8": FULLSTACK_CH8, "9": FULLSTACK_CH9, "10": FULLSTACK_CH10, "11": FULLSTACK_CH11, "12": FULLSTACK_CH12 };
+const CHAPTERS: Record<string, JsChapter | ProjectChapter> = { "1": FULLSTACK_CH1, "2": FULLSTACK_CH2, "3": FULLSTACK_CH3, "4": FULLSTACK_CH4, "5": FULLSTACK_CH5, "6": FULLSTACK_CH6, "7": FULLSTACK_CH7, "8": FULLSTACK_CH8, "9": FULLSTACK_CH9, "10": FULLSTACK_CH10, "11": FULLSTACK_CH11, "12": FULLSTACK_CH12, "13": FULLSTACK_CH13 };
 
 const key = process.argv[2] ?? "";
 const mode = process.argv[3] ?? "";
@@ -64,17 +70,47 @@ const chapterNo = (title: string) => Number(title.match(/^Chapter (\d+):/)?.[1] 
 
 type BuiltLesson = { title: string; blocks: Built[]; warmup: QuestionRow[]; check: QuestionRow[] };
 type BuiltTest = { title: string; kind: "unit" | "challenge"; rows: QuestionRow[] };
+type BuiltSubmission = { title: string; maxAttempts: number; rows: QuestionRow[] };
+
+/** A project chapter's lessons (no pairs) and its hand-in. */
+function buildProject(chapter: ProjectChapter): { lessons: BuiltLesson[]; submission: BuiltSubmission } {
+  const { title, maxAttempts, items } = chapter.submission;
+  const lessons = chapter.lessons.map((source) => {
+    const lesson = buildLesson(source);
+    return { title: lesson.title, blocks: lesson.blocks, warmup: [], check: [] };
+  });
+  if (items.length === 0) fail(title, "a hand-in needs at least one question");
+  const rows = items.map((item, k): QuestionRow => {
+    const where = `${title} ${k + 1}`;
+    if (item.rubric.length === 0) fail(where, "a hand-in question needs a rubric");
+    if (item.prompt.includes("**")) fail(where, "no **bold** in quiz prompts");
+    const correctAnswer = { finalAnswer: "", answerMarks: 0, rubric: item.rubric, solution: item.solution ?? "", submission: true };
+    try {
+      parseCorrectAnswer("WORKED", correctAnswer);
+    } catch (e) {
+      fail(where, `not a valid WORKED answer: ${String(e)}`);
+    }
+    const points = item.rubric.reduce((s, r) => s + r.marks, 0);
+    return { type: "WORKED", prompt: item.prompt, points, options: [], correctAnswer, explanation: "", hints: [] };
+  });
+  return { lessons, submission: { title, maxAttempts, rows } };
+}
 
 const signature = (q: QuestionRow) => q.prompt + JSON.stringify(q.correctAnswer);
 
-function build(): { lessons: BuiltLesson[]; tests: BuiltTest[] } {
-  setLanguage(content.language ?? "javascript");
+function build(): { lessons: BuiltLesson[]; tests: BuiltTest[]; submission?: BuiltSubmission } {
   if (!Number.isFinite(chapterNo(content.chapterTitle))) fail(content.chapterTitle, 'the chapter title must start with "Chapter N:"');
+  if ("kind" in content && content.kind === "project") {
+    setLanguage("javascript");
+    return { ...buildProject(content), tests: [] };
+  }
+  const chapter = content as JsChapter;
+  setLanguage(chapter.language ?? "javascript");
   const rows = (qs: JsQuestion[], label: string, warmup: boolean) =>
     qs.map((q, k) => buildQuestion(q, `${label} ${k + 1} (${q.kind})`, { warmup })).filter((r): r is QuestionRow => r !== null);
 
   const seen = new Set<string>();
-  const lessons = content.lessons.map((pair) => {
+  const lessons = chapter.lessons.map((pair) => {
     const lesson = buildLesson(pair.lesson);
     const warmup = rows(pair.warmup, `${lesson.title} › Warm-up`, true);
     const check = rows(pair.check, `${lesson.title} › Check`, false);
@@ -89,7 +125,7 @@ function build(): { lessons: BuiltLesson[]; tests: BuiltTest[] } {
   });
 
   const tests = (["unit", "challenge"] as const).map((kind) => {
-    const source = kind === "unit" ? content.unitTest : content.challengeTest;
+    const source = kind === "unit" ? chapter.unitTest : chapter.challengeTest;
     const label = kind === "unit" ? "Unit Test" : "Challenge Test";
     // Every test question is worth the same.
     const built = rows(source.map((q) => ({ ...q, points: TEST_POINTS })), label, false);
@@ -98,13 +134,13 @@ function build(): { lessons: BuiltLesson[]; tests: BuiltTest[] } {
       if (seen.has(signature(q))) fail(label, `repeats a question from a pair or the other test: ${q.prompt.slice(0, 60)}`);
       seen.add(signature(q));
     }
-    return { title: testTitle(content.chapterTitle, kind), kind, rows: built };
+    return { title: testTitle(chapter.chapterTitle, kind), kind, rows: built };
   });
   return { lessons, tests };
 }
 
 async function main() {
-  const { lessons, tests } = build();
+  const { lessons, tests, submission } = build();
   const replayed = await verifyAppRuns();
   try {
     await runPageJobs();
@@ -120,10 +156,12 @@ async function main() {
   console.log(`${content.chapterTitle}: ${lessons.length} lessons, ${runCount()} Node runs, ${replayed} replayed in the app's runner, ${pageCheckCount()} pages checked in Chrome`);
   for (const l of lessons) {
     console.log(`  ${l.title}: ${l.blocks.length} blocks`);
-    console.log(`    Warm-up ${l.warmup.length} q · ${kinds(l.warmup)}`);
-    console.log(`    Check ${l.check.length} q, ${l.check.reduce((s, q) => s + q.points, 0)} points · ${kinds(l.check)}`);
+    if (l.warmup.length) console.log(`    Warm-up ${l.warmup.length} q · ${kinds(l.warmup)}`);
+    if (l.check.length) console.log(`    Check ${l.check.length} q, ${l.check.reduce((s, q) => s + q.points, 0)} points · ${kinds(l.check)}`);
   }
   for (const t of tests) console.log(`  ${t.title}: ${t.rows.length} q · ${kinds(t.rows)}`);
+  if (submission)
+    console.log(`  ${submission.title}: ${submission.rows.length} q, ${submission.rows.reduce((s, q) => s + q.points, 0)} points · ${kinds(submission.rows)}, ${submission.maxAttempts} attempts, marked by the tutor`);
   if (problems.length) {
     console.error(`\n✗ ${problems.length} problem(s):\n- ${problems.join("\n- ")}`);
     process.exit(1);
@@ -142,7 +180,11 @@ async function main() {
       process.exit(1);
     }
     const existing = course?.chapters.find((c) => c.title === content.chapterTitle);
-    const quizTitles = [...lessons.flatMap((x) => [warmupTitle(x.title), checkTitle(x.title)]), ...tests.map((t) => t.title)];
+    const quizTitles = [
+      ...lessons.flatMap((x) => [warmupTitle(x.title), checkTitle(x.title)]),
+      ...tests.map((t) => t.title),
+      ...(submission ? [submission.title] : []),
+    ];
     if (mode === "publish") {
       if (!existing) throw new Error(`No chapter "${content.chapterTitle}" in "${COURSE_TITLE}"`);
       const l = await db.lesson.updateMany({ where: { chapterId: existing.id, status: "DRAFT" }, data: { status: "PUBLISHED" } });
@@ -179,7 +221,8 @@ async function main() {
       }
       console.log(`→ "${content.chapterTitle}" [${existing.order}] will be rebuilt in place.`);
     } else console.log(`→ "${content.chapterTitle}" will be added at [${insertAt}]; the ${chapters.length - insertAt} chapter(s) from there move down one.`);
-    console.log(`  ${lessons.length} lessons + ${lessons.length * 2} after-lesson quizzes + ${tests.length} tests, all DRAFT.`);
+    if (submission) console.log(`  ${lessons.length} lessons + the hand-in "${submission.title}", all DRAFT.`);
+    else console.log(`  ${lessons.length} lessons + ${lessons.length * 2} after-lesson quizzes + ${tests.length} tests, all DRAFT.`);
     if (mode === "plan") return;
 
     if (!course) {
@@ -214,6 +257,7 @@ async function main() {
             [warmupTitle(lesson.title), "WARMUP", lesson.warmup],
             [checkTitle(lesson.title), "CHECK", lesson.check],
           ] as const) {
+            if (rows.length === 0) continue; // a project lesson has no pair
             // A second apart, so the pair lists the Warm-up first.
             await tx.quiz.create({ data: { chapterId, lessonId: created.id, title, style, status: "DRAFT", createdAt: new Date((stamp += 1000)), questions: questions(rows) } });
           }
@@ -221,6 +265,19 @@ async function main() {
         for (const t of tests)
           await tx.quiz.create({
             data: { chapterId, lessonId: null, title: t.title, status: "DRAFT", ...TEST_SETTINGS[t.kind], createdAt: new Date((stamp += 1000)), questions: questions(t.rows) },
+          });
+        if (submission)
+          await tx.quiz.create({
+            data: {
+              chapterId,
+              lessonId: null,
+              title: submission.title,
+              status: "DRAFT",
+              style: "CLASSIC",
+              maxAttempts: submission.maxAttempts,
+              createdAt: new Date((stamp += 1000)),
+              questions: questions(submission.rows),
+            },
           });
       },
       { timeout: 120_000 }

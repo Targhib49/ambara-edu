@@ -49,15 +49,17 @@ export function WorkedReview({
   return (
     <div className="mt-3 space-y-3">
       <div className="rounded-lg border border-line bg-surface-muted/60 p-3">
-        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-subtle">{t("worked.working")}</p>
+        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-subtle">{t(scheme.submission ? "worked.answer" : "worked.working")}</p>
         {given?.working.trim() ? <Maths text={given.working} /> : <p className="text-sm text-ink-faint">{t("quiz.noAnswer")}</p>}
       </div>
 
       <div className="flex flex-wrap gap-4 text-sm">
-        <p>
-          <span className="text-ink-subtle">{t("worked.finalAnswer")}: </span>
-          <span className="font-medium text-ink">{given?.finalAnswer.trim() || "—"}</span>
-        </p>
+        {!scheme.submission && (
+          <p>
+            <span className="text-ink-subtle">{t("worked.finalAnswer")}: </span>
+            <span className="font-medium text-ink">{given?.finalAnswer.trim() || "—"}</span>
+          </p>
+        )}
         {scheme.finalAnswer.trim() && (
           <p>
             <span className="text-ink-subtle">{t("review.correctAnswer")}</span>

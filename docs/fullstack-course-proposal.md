@@ -1,6 +1,8 @@
 # Full Stack path: proposal (revised 2026-12-17)
 
-**Status (2026-12-18):** Course A, Chapters 9–12 are built and checked locally as DRAFT, uncommitted, with change F (libraries in the React preview). Chapters 1–8 are on prod as DRAFT. Course A's chapters are now all written; next is projects, then E and course C.
+**Status (2026-12-19):** Course A, Chapters 1–12 are on prod as DRAFT (ca0b594). Chapter 13, the project (TutorBook), is built and checked locally as DRAFT, uncommitted: two browser build exercises (practice), Next.js milestones on the laptop, and a hand-in of five WORKED questions (40 marks) that Targhib marks, graded as a "reviewed submission" (his choice). It needs a small app change, the WORKED `submission` flag (JSON only, no migration), deployed before it goes to prod. Next: E and course C.
+
+**Earlier status (2026-12-18):** Chapters 9–12 built with change F.
 
 **Earlier status (2026-12-17, later):**
 - The editor code is live on prod (4e8c4af). Chapters 4 and 6 of course A are on prod as DRAFT, not published.
@@ -111,7 +113,7 @@ Still to build (none needs a migration):
 1. Course A, Chapters 1–12 (all built; 9–12 local only, 2026-12-18), with F for Chapter 10.
 2. E, then course C.
 3. G, then course B.
-4. Course A projects, capstone.
+4. Course A project (Chapter 13, built 2026-12-19, local), capstone.
 5. Course art, the "Full Stack Developer" syllabus, `list-course-on-request.ts` for each course.
 6. Prod, one chapter at a time, each step with Targhib's OK: deploy the code → `plan` → `apply` as DRAFT → publish.
 

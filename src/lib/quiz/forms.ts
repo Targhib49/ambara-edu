@@ -12,7 +12,7 @@ export type QuestionStructure =
   | { kind: "parts"; parts: { prompt: string; marks: number }[] }
   | { kind: "lines"; lines: string[]; wantsCorrection: boolean }
   /** A competition problem: whether it wants a stated answer as well as the working. */
-  | { kind: "worked"; wantsFinalAnswer: boolean }
+  | { kind: "worked"; wantsFinalAnswer: boolean; submission: boolean }
   /** Code with gaps: the code around the gaps, so there is one more piece than gaps. */
   | { kind: "blanks"; pieces: string[] }
   /** Lines to put in order, shuffled, with any extra lines mixed in. */
@@ -39,8 +39,10 @@ export function questionStructure(question: QuestionRow): QuestionStructure | un
           kind: "parts",
           parts: parseCorrectAnswer("MULTI_PART", question.correctAnswer).parts.map((p) => ({ prompt: p.prompt, marks: p.marks })),
         };
-      case "WORKED":
-        return { kind: "worked", wantsFinalAnswer: parseCorrectAnswer("WORKED", question.correctAnswer).finalAnswer.trim() !== "" };
+      case "WORKED": {
+        const answer = parseCorrectAnswer("WORKED", question.correctAnswer);
+        return { kind: "worked", wantsFinalAnswer: answer.finalAnswer.trim() !== "", submission: answer.submission };
+      }
       case "FILL_BLANKS":
         return { kind: "blanks", pieces: parseCorrectAnswer("FILL_BLANKS", question.correctAnswer).code.split(BLANK_MARK) };
       case "ORDER_LINES": {

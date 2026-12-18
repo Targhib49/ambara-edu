@@ -207,9 +207,10 @@ export function QuestionAnswerInput({
 
   if (question.type === "WORKED" && question.structure?.kind === "worked") {
     const given = response as { working?: string; finalAnswer?: string } | undefined;
-    const { wantsFinalAnswer } = question.structure;
+    const { wantsFinalAnswer, submission } = question.structure;
     return (
       <WorkedAnswer
+        submission={submission}
         working={given?.working ?? ""}
         finalAnswer={given?.finalAnswer ?? ""}
         wantsFinalAnswer={wantsFinalAnswer}
