@@ -370,3 +370,15 @@ use Chapter 7's `SETTLE` helpers (`click`, `type`, `settle`, built on
 message-channel ticks, which Chrome doesn't slow down off screen). `type` sets
 the value the way the browser does, so React's `onChange` runs. The preview
 runs React's production build, so it shows no key warnings.
+
+Lifecycle questions (Chapter 8) read the console: `logs` in a check body is
+the page's console so far (`{ stream, text }` objects), so a pageQuery can
+click and then return what was logged (`clicksThenLog` in fullstack-ch8.ts).
+Never decide that a timer has stopped by looking once after a fixed wait: off
+screen, Chrome wakes the wait and the interval together, and React's
+re-render lands after the look, so a running timer seems stopped. Spy on
+`setInterval`/`clearInterval` instead (Chapter 8's `SPY`), or, if you must
+watch the screen, poll. Polling with `wait` also overshoots off screen (each
+wait can take a second), so keep a step's polls short and avoid two long polls
+in one step: the whole step has 8 seconds. Checks in one step run in order on
+the same page, so a later check can rely on what an earlier one waited for.
