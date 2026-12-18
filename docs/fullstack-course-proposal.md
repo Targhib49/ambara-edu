@@ -1,6 +1,8 @@
 # Full Stack path: proposal (revised 2026-12-17)
 
-**Status (2026-12-17, later):**
+**Status (2026-12-18):** Course A, Chapters 9–12 are built and checked locally as DRAFT, uncommitted, with change F (libraries in the React preview). Chapters 1–8 are on prod as DRAFT. Course A's chapters are now all written; next is projects, then E and course C.
+
+**Earlier status (2026-12-17, later):**
 - The editor code is live on prod (4e8c4af). Chapters 4 and 6 of course A are on prod as DRAFT, not published.
 - Chapters 1–3 are built and checked locally as DRAFT, uncommitted. They use the page checker (`scripts/content/page-check.ts`) and a small app change: Tailwind in the web preview (`tailwind: true` on a web block or guided web exercise).
 - The three-course split below was approved on 2026-12-17 ("Yes, as proposed"). The other open points take the defaults: titles as written, the capstone as a short fourth course, and course A built first.
@@ -97,19 +99,19 @@ Built and committed (c61ffe4):
 - **B.** guided web exercises;
 - **C.** JavaScript/TypeScript code questions;
 - **D.** React in the preview (inlined; the plan said a CDN, but the sandbox can't load one).
+- **F.** libraries in the React preview (2026-12-18, uncommitted): TanStack Query, Zustand, React Hook Form + Zod and React Testing Library, bundled offline into `public/vendor/lib-*.js` and inlined only into pages that import them; `App.test.jsx` runs tests in the preview with React's development build.
 - **H.** Tailwind in the preview (`@tailwindcss/browser`, pinned to the app's Tailwind, inlined like React), and the page checker: the content builder loads every web page and page question in headless Chrome (puppeteer-core with the installed Chrome) through the site's own preview code.
 
 Still to build (none needs a migration):
 - **E. SQL runner** (course C): PGlite, a SQL editor block, auto-graded `language: "sql"` questions that compare result rows.
-- **F. Libraries in the React preview** (A, Chapter 10): add TanStack Query, Zustand, React Hook Form and React Testing Library to the inlined bundle (`scripts/build-preview-vendor.mjs`). The preview stays offline.
 - **G. Express-style handler questions** (B, Chapters 2–3): a small Express-compatible `app` in the JS worker. A test sends a fake request and checks the status, headers and JSON body. Real Express still runs on the laptop.
 
 ## 4. Build order
 
-1. Course A, Chapters 1–10 (Chapters 1–8 done), with F for Chapter 10. Chapter 9 next.
+1. Course A, Chapters 1–12 (all built; 9–12 local only, 2026-12-18), with F for Chapter 10.
 2. E, then course C.
 3. G, then course B.
-4. A Chapters 11–12, projects, capstone.
+4. Course A projects, capstone.
 5. Course art, the "Full Stack Developer" syllabus, `list-course-on-request.ts` for each course.
 6. Prod, one chapter at a time, each step with Targhib's OK: deploy the code → `plan` → `apply` as DRAFT → publish.
 
@@ -118,4 +120,4 @@ Still to build (none needs a migration):
 1. Three courses, as above (2026-12-17).
 2. Titles as written above.
 3. The capstone is a short fourth course in the syllabus.
-4. Course A is built first. After Chapter 4 comes Chapter 6 (TypeScript), which needs no new editor code. Chapters 1–3 followed (2026-12-17), with the page checker, then Chapter 5 and Chapter 7 (2026-12-18; Chapter 7 added React guided exercises, a small app change), then Chapter 8 (2026-12-18, content only); Chapter 9 is next.
+4. Course A is built first. After Chapter 4 comes Chapter 6 (TypeScript), which needs no new editor code. Chapters 1–3 followed (2026-12-17), with the page checker, then Chapter 5 and Chapter 7 (2026-12-18; Chapter 7 added React guided exercises, a small app change), then Chapter 8 (2026-12-18, content only), then Chapters 9–12 (2026-12-18, with F for Chapter 10; 11–12 are laptop + code reading against the Next.js 16 docs).

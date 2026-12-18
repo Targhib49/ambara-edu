@@ -12,13 +12,15 @@ import fs from "fs";
 import path from "path";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { transform } from "sucrase";
-import { buildSrcdoc, reactEntry, type WebFiles } from "../../src/lib/web/files";
+import { buildSrcdoc, libGroups, reactEntry, reactTestFile, type WebFiles } from "../../src/lib/web/files";
 
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const ROOT = path.resolve(__dirname, "../..");
 const INSPECT = fs.readFileSync(path.join(ROOT, "public/js-inspect.js"), "utf8");
 const TAILWIND = fs.readFileSync(path.join(ROOT, "public/vendor/tailwind-browser.js"), "utf8");
-const REACT = fs.readFileSync(path.join(ROOT, "public/vendor/react-runtime.js"), "utf8");
+const vendor = (name: string) => fs.readFileSync(path.join(ROOT, "public/vendor", name), "utf8");
+const REACT = vendor("react-runtime.js");
+const REACT_DEV = vendor("react-runtime-dev.js");
 const TOKEN = "page-check";
 /** The editor's preview pane is about this wide on a laptop; Phone mode is 375. */
 export const DESKTOP_WIDTH = 640;
@@ -64,27 +66,34 @@ export async function checkPage(files: WebFiles, tests: string[], opts: { tailwi
   const page = await hostPage();
   // A page with App.jsx (or App.tsx) runs in React mode, as in the editor:
   // the entry compiled by sucrase the way WebWorkbench compiles it.
+  // A test file (App.test.jsx) runs after the page loads, with React's
+  // development build (act()), as in the editor.
   const entry = reactEntry(files);
+  const testFile = entry ? reactTestFile(files) : null;
   let compiledApp: string | undefined;
-  if (entry) {
-    try {
-      compiledApp = transform(files[entry], {
-        transforms: entry.endsWith(".tsx") ? ["typescript", "jsx", "imports"] : ["jsx", "imports"],
+  let compiledTest: string | undefined;
+  try {
+    const compile = (name: string) =>
+      transform(files[name], {
+        transforms: name.endsWith(".tsx") ? ["typescript", "jsx", "imports"] : ["jsx", "imports"],
         jsxRuntime: "automatic",
         production: true,
         disableESTransforms: true,
       }).code;
-    } catch (err) {
-      const text = err instanceof Error ? err.message.replace(/^Error transforming[^:]*:\s*/, "") : String(err);
-      return { results: tests.map(() => ({ ok: false, detail: `SyntaxError: ${text}` })), logs: [], errors: [`SyntaxError: ${text}`] };
-    }
+    if (entry) compiledApp = compile(entry);
+    if (testFile) compiledTest = compile(testFile);
+  } catch (err) {
+    const text = err instanceof Error ? err.message.replace(/^Error transforming[^:]*:\s*/, "") : String(err);
+    return { results: tests.map(() => ({ ok: false, detail: `SyntaxError: ${text}` })), logs: [], errors: [`SyntaxError: ${text}`] };
   }
   const srcdoc = buildSrcdoc(files, entry ? "react" : "web", {
     token: TOKEN,
     inspectSource: INSPECT,
     tailwindRuntime: opts.tailwind ? TAILWIND : undefined,
-    reactRuntime: entry ? REACT : undefined,
+    reactRuntime: entry ? (testFile ? REACT_DEV : REACT) : undefined,
+    libRuntimes: libGroups(compiledApp, compiledTest).map((g) => vendor(`lib-${g}.js`)),
     compiledApp,
+    compiledTest,
   });
   // Sent as text: tsx's compiled functions reference helpers the page doesn't have.
   const args = JSON.stringify([srcdoc, tests, TOKEN, opts.width ?? DESKTOP_WIDTH]);

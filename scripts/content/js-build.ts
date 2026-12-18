@@ -113,6 +113,8 @@ function runInWorker(workerSrc: string, inspectSrc: string, js: string, stdin: s
       Headers,
       Request,
       Response,
+      FormData,
+      Blob,
       TextEncoder,
       TextDecoder,
       atob,

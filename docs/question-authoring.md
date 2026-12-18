@@ -382,3 +382,34 @@ watch the screen, poll. Polling with `wait` also overshoots off screen (each
 wait can take a second), so keep a step's polls short and avoid two long polls
 in one step: the whole step has 8 seconds. Checks in one step run in order on
 the same page, so a later check can rely on what an earlier one waited for.
+
+Libraries in the React preview (Chapter 10, change F): a page may import
+`@tanstack/react-query`, `zustand`, `react-hook-form`, `@hookform/resolvers/zod`
+and `zod`, and a test file may import `@testing-library/react`,
+`@testing-library/user-event` and `vitest` (`describe`, `it`/`test`, `expect`,
+`vi.fn`). They are bundled offline into `public/vendor/lib-*.js` by
+`scripts/build-preview-vendor.mjs` (pinned devDependencies; rerun it after
+bumping one) and inlined only into pages that import them. A page with an
+`App.test.jsx` loads React's development build (`react-runtime-dev.js`,
+because Testing Library needs `act`) and runs the tests after the page: the
+console shows `✓ name` / `✗ name — message` and a last line
+`Tests: N passed, M failed`; tests inside `describe("X")` are named `X > name`.
+Wait for that summary line (Chapter 10's `testsPassed`), not a fixed time, and
+put a fail-fast guard first in each check (`if (!$("#details")) return false;`)
+so a wrong answer fails at once instead of polling to the 8-second budget.
+Zustand v5 selectors must not return a new array or object each time
+(Maximum update depth); TanStack Query retries 3 times and refetches on mount
+unless `retry`/`staleTime` say otherwise, so set both in exercises.
+
+Next.js chapters (11–12) are laptop work plus reading code, because Next.js
+can't run in the preview. Show App Router files in prompts (`withFile` and
+`tree` in fullstack-ch11.ts), and run plain-JavaScript models of the idea
+instead: a page is an async function whose `params` is a Promise, a route
+handler or proxy is a function of a `Request` returning a `Response`, a Server
+Action is a function of `(prev, FormData)`. Node and the app's worker both have
+`Request`, `Response`, `FormData` and `URL`. Written against Next.js 16's docs
+in `node_modules/next/dist/docs`: `error.js` gets `retry`, middleware is
+`proxy.ts`, `revalidateTag` takes a second argument, `updateTag` works only in
+Server Actions, `next/image` uses `preload` (not `priority`). In `js(`…`)`
+code, write `"\\n"` for a newline in a string: a bare `\n` becomes a real line
+break in the program.

@@ -5,7 +5,7 @@ import { EditorState } from "@codemirror/state";
 import { EditorView, basicSetup } from "codemirror";
 import { editorLanguage } from "@/lib/code/editorLanguage";
 import { transpile } from "@/lib/js/runner";
-import { buildSrcdoc, reactEntry, sortedFileNames, type PreviewMessage, type WebFiles, type WebMode } from "@/lib/web/files";
+import { buildSrcdoc, libGroups, reactEntry, reactTestFile, sortedFileNames, type PreviewMessage, type WebFiles, type WebMode } from "@/lib/web/files";
 import { useT } from "@/lib/i18n/client";
 
 export type ConsoleLine = { stream: "stdout" | "stderr"; text: string };
@@ -149,23 +149,34 @@ export function WebWorkbench({
     if (liveTimer.current) clearTimeout(liveTimer.current);
     const files = filesRef.current;
     let compiledApp: string | undefined;
+    let compiledTest: string | undefined;
     const startLogs: ConsoleLine[] = [];
-    if (mode === "react") {
-      const entry = reactEntry(files);
+    const compile = async (name: string): Promise<string> => {
       try {
-        compiledApp = entry ? await transpile(files[entry], entry.endsWith(".tsx") ? ["typescript", "jsx", "imports"] : ["jsx", "imports"]) : "";
+        return await transpile(files[name], name.endsWith(".tsx") ? ["typescript", "jsx", "imports"] : ["jsx", "imports"]);
       } catch (err) {
         const text = err instanceof Error ? err.message.replace(/^Error transforming[^:]*:\s*/, "") : String(err);
-        startLogs.push({ stream: "stderr", text: `SyntaxError in ${entry}: ${text}` });
-        compiledApp = "";
+        startLogs.push({ stream: "stderr", text: `SyntaxError in ${name}: ${text}` });
+        return "";
       }
+    };
+    const testFile = mode === "react" ? reactTestFile(files) : null;
+    if (mode === "react") {
+      const entry = reactEntry(files);
+      compiledApp = entry ? await compile(entry) : "";
+      if (testFile) compiledTest = await compile(testFile);
     }
+    // React Testing Library needs act(), which only React's development build has.
+    const reactRuntime = mode === "react" ? await loadInline(testFile ? "/vendor/react-runtime-dev.js" : "/vendor/react-runtime.js") : undefined;
+    const libRuntimes = await Promise.all(libGroups(compiledApp, compiledTest).map((g) => loadInline(`/vendor/lib-${g}.js`)));
     runCount.current += 1;
     const doc = buildSrcdoc(files, mode, {
         token,
         inspectSource: await loadInline("/js-inspect.js"),
-        reactRuntime: mode === "react" ? await loadInline("/vendor/react-runtime.js") : undefined,
+        reactRuntime,
+        libRuntimes,
         compiledApp,
+        compiledTest,
         tailwindRuntime: tailwind ? await loadInline("/vendor/tailwind-browser.js") : undefined,
       }) + `<!-- run ${runCount.current} -->`;
     const loaded = new Promise<void>((resolve) => {
