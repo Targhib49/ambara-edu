@@ -130,6 +130,8 @@ export type JsQuestion = Base &
 export type PairedLesson = { lesson: LessonSource; warmup: JsQuestion[]; check: JsQuestion[] };
 
 export type JsChapter = {
+  /** Which course the chapter belongs to; default course A. */
+  course?: CourseInfo;
   /** "Chapter N: …" */
   chapterTitle: string;
   /**
@@ -160,16 +162,27 @@ export type SubmissionItem = {
  */
 export type ProjectChapter = {
   kind: "project";
+  course?: CourseInfo;
   /** "Chapter N: …" */
   chapterTitle: string;
   lessons: LessonSource[];
   submission: { title: string; maxAttempts: number; items: SubmissionItem[] };
 };
 
+export type CourseInfo = { title: string; description: string };
+
 /** Course A of the "Full Stack Developer" path (docs/fullstack-course-proposal.md). */
-export const COURSE_TITLE = "Front End Development with React and Next.js";
-export const COURSE_DESCRIPTION =
-  "Build modern front ends: HTML, CSS and Tailwind, JavaScript and TypeScript, then React from the component lifecycle to advanced patterns, and Next.js, ending with an app of your own on a live URL. For learners who can already program a little. Part of the Full Stack Developer path.";
+export const COURSE_A: CourseInfo = {
+  title: "Front End Development with React and Next.js",
+  description:
+    "Build modern front ends: HTML, CSS and Tailwind, JavaScript and TypeScript, then React from the component lifecycle to advanced patterns, and Next.js, ending with an app of your own on a live URL. For learners who can already program a little. Part of the Full Stack Developer path.",
+};
+/** Course B: chapter files set `course: COURSE_B`. */
+export const COURSE_B: CourseInfo = {
+  title: "Backend Development with Node.js, Express and Prisma",
+  description:
+    "Build the server side of a web app: Node.js and its event loop, HTTP and REST API design, Express, Prisma and PostgreSQL, authentication and security, modern backend architecture, caching, jobs and real time, testing, and shipping to production, ending with a real API of your own. For learners who know JavaScript. Part of the Full Stack Developer path.",
+};
 
 export const warmupTitle = (lesson: string) => `${lesson} — Warm-up`;
 export const checkTitle = (lesson: string) => `${lesson} — Check`;

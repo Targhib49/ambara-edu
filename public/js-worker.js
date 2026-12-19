@@ -5,6 +5,10 @@
  * prints it (public/js-inspect.js), because the course's expected outputs come
  * from Node.
  *
+ * require("express"), require("supertest") and require("zod") (or the same
+ * as imports) load public/vendor/worker-server.js the first time: a small
+ * Express 5 and supertest, and the real Zod, for the backend course.
+ *
  * A run ends when the code has finished and no timers are left. Promises and
  * top-level await work (the code runs inside an async function). A run that
  * keeps timers alive forever is cut off by the page, which kills this worker.
@@ -85,6 +89,28 @@ self.onmessage = async function (event) {
       timers.delete(h);
       realClearInterval(h);
     },
+    // Web Crypto, with each crypto.subtle call counted like a timer, because
+    // it settles on a later task and the run would otherwise end first.
+    crypto: self.crypto && {
+      getRandomValues: self.crypto.getRandomValues.bind(self.crypto),
+      randomUUID: self.crypto.randomUUID && self.crypto.randomUUID.bind(self.crypto),
+      subtle: new Proxy(self.crypto.subtle, {
+        get: function (target, prop) {
+          var value = target[prop];
+          if (typeof value !== "function") return value;
+          return function () {
+            var token = {};
+            timers.add(token);
+            var done = function () {
+              timers.delete(token);
+            };
+            var p = value.apply(target, arguments);
+            p.then(done, done);
+            return p;
+          };
+        },
+      }),
+    },
     // Reads the next line of the test's input, or null when there is none.
     readline: function () {
       return stdinLines.length ? stdinLines.shift() : null;
@@ -92,6 +118,11 @@ self.onmessage = async function (event) {
     exports: {},
     module: { exports: {} },
     require: function (name) {
+      if (name === "express" || name === "supertest" || name === "zod") {
+        if (!self.__ambaraServer) importScripts("/vendor/worker-server.js");
+        self.__ambaraServer.setConsole(cons);
+        return self.__ambaraServer.modules[name];
+      }
       throw new Error("require('" + name + "') isn't available here: write everything in this one file.");
     },
   };

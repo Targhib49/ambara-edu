@@ -22,6 +22,7 @@ import ts from "typescript";
 export type JsLanguage = "javascript" | "typescript";
 export type Run = { stdout: string; stderr: string; error: string | null; errorName: string | null };
 
+const root = path.resolve(__dirname, "../..");
 export const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "js-build-"));
 export const problems: string[] = [];
 export const fail = (where: string, message: string) => problems.push(`${where}: ${message}`);
@@ -53,6 +54,10 @@ const recorded: Recorded[] = [];
 let runs = 0;
 export const runCount = () => runs;
 
+// Express reads NODE_ENV; the builder's own may differ from a student's laptop, so leave it unset.
+const CHILD_ENV: Record<string, string | undefined> = { ...process.env, NODE_PATH: path.join(root, "node_modules") };
+delete CHILD_ENV.NODE_ENV;
+
 /** Runs a program in real Node, the way a student's copy would print it. */
 export function runNode(code: string, opts: { language?: JsLanguage; stdin?: string; where?: string } = {}): Run {
   const stdin = opts.stdin ?? "";
@@ -65,7 +70,13 @@ export function runNode(code: string, opts: { language?: JsLanguage; stdin?: str
   const file = path.join(TMP, `main${runs++}.cjs`);
   // The shim goes on the first line, so line numbers in errors still match.
   fs.writeFileSync(file, (/\breadline\s*\(/.test(js) ? READLINE_SHIM + " " : "") + js + "\n");
-  const r = spawnSync(process.execPath, [file], { input: stdin, encoding: "utf8", timeout: 10_000 });
+  // Programs may require("express"), "supertest" or "zod": the real ones, from the app's node_modules.
+  const r = spawnSync(process.execPath, [file], {
+    input: stdin,
+    encoding: "utf8",
+    timeout: 10_000,
+    env: CHILD_ENV as NodeJS.ProcessEnv,
+  });
   const stderr = r.stderr ?? "";
   let run: Run;
   if (r.status === 0) run = { stdout: r.stdout ?? "", stderr, error: null, errorName: null };
@@ -81,7 +92,6 @@ export function runNode(code: string, opts: { language?: JsLanguage; stdin?: str
 
 /** Replays every Node run in the app's worker and fails on any difference. */
 export async function verifyAppRuns(): Promise<number> {
-  const root = path.resolve(__dirname, "../..");
   const workerSrc = fs.readFileSync(path.join(root, "public/js-worker.js"), "utf8");
   const inspectSrc = fs.readFileSync(path.join(root, "public/js-inspect.js"), "utf8");
   let checked = 0;
@@ -121,7 +131,9 @@ function runInWorker(workerSrc: string, inspectSrc: string, js: string, stdin: s
       btoa,
       structuredClone,
       queueMicrotask,
-      importScripts: () => vm.runInContext(inspectSrc, context),
+      crypto: globalThis.crypto,
+      importScripts: (file: string) =>
+        vm.runInContext(file.includes("js-inspect") ? inspectSrc : fs.readFileSync(path.join(root, "public", file), "utf8"), context),
       addEventListener: (type: string, fn: typeof onReject) => {
         if (type === "unhandledrejection") onReject = fn;
       },

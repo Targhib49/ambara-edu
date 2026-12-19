@@ -1,7 +1,10 @@
 /**
- * Builds one chapter of "Front End Development with React and Next.js",
- * course A of the Full Stack Developer path (Dec 2026):
- * the lessons of scripts/content/fullstack-ch<N>.ts, each followed by its
+ * Builds one chapter of a Full Stack Developer path course (Dec 2026): keys
+ * 1–13 are course A, "Front End Development with React and Next.js"
+ * (scripts/content/fullstack-ch<N>.ts); b1, b2, … are course B, "Backend
+ * Development with Node.js, Express and Prisma" (scripts/content/backend-ch<N>.ts).
+ * A chapter file's `course` says which course it goes in. It builds
+ * the lessons, each followed by its
  * Warm-up (WARMUP, hints, ungraded) and Check (CHECK, graded), then the
  * chapter's Unit Test (TRYOUT, 60 min, 2 tries) and Challenge Test (EXAM,
  * 90 min, 1 try), 25 questions × 4 points each, never minus-scored.
@@ -31,8 +34,7 @@ import { buildLesson, buildQuestion, runPageJobs, setLanguage, type Built, type 
 import { closePageChecker, pageCheckCount } from "./content/page-check";
 import { parseCorrectAnswer } from "../src/lib/quiz/schema";
 import {
-  COURSE_DESCRIPTION,
-  COURSE_TITLE,
+  COURSE_A,
   TEST_POINTS,
   TEST_SETTINGS,
   TEST_SIZE,
@@ -56,8 +58,18 @@ import { FULLSTACK_CH10 } from "./content/fullstack-ch10";
 import { FULLSTACK_CH11 } from "./content/fullstack-ch11";
 import { FULLSTACK_CH12 } from "./content/fullstack-ch12";
 import { FULLSTACK_CH13 } from "./content/fullstack-ch13";
+import { BACKEND_CH1 } from "./content/backend-ch1";
+import { BACKEND_CH2 } from "./content/backend-ch2";
+import { BACKEND_CH3 } from "./content/backend-ch3";
+import { BACKEND_CH4 } from "./content/backend-ch4";
+import { BACKEND_CH5 } from "./content/backend-ch5";
+import { BACKEND_CH6 } from "./content/backend-ch6";
+import { BACKEND_CH7 } from "./content/backend-ch7";
+import { BACKEND_CH8 } from "./content/backend-ch8";
+import { BACKEND_CH9 } from "./content/backend-ch9";
+import { BACKEND_CH10 } from "./content/backend-ch10";
 
-const CHAPTERS: Record<string, JsChapter | ProjectChapter> = { "1": FULLSTACK_CH1, "2": FULLSTACK_CH2, "3": FULLSTACK_CH3, "4": FULLSTACK_CH4, "5": FULLSTACK_CH5, "6": FULLSTACK_CH6, "7": FULLSTACK_CH7, "8": FULLSTACK_CH8, "9": FULLSTACK_CH9, "10": FULLSTACK_CH10, "11": FULLSTACK_CH11, "12": FULLSTACK_CH12, "13": FULLSTACK_CH13 };
+const CHAPTERS: Record<string, JsChapter | ProjectChapter> = { "1": FULLSTACK_CH1, "2": FULLSTACK_CH2, "3": FULLSTACK_CH3, "4": FULLSTACK_CH4, "5": FULLSTACK_CH5, "6": FULLSTACK_CH6, "7": FULLSTACK_CH7, "8": FULLSTACK_CH8, "9": FULLSTACK_CH9, "10": FULLSTACK_CH10, "11": FULLSTACK_CH11, "12": FULLSTACK_CH12, "13": FULLSTACK_CH13, b1: BACKEND_CH1, b2: BACKEND_CH2, b3: BACKEND_CH3, b4: BACKEND_CH4, b5: BACKEND_CH5, b6: BACKEND_CH6, b7: BACKEND_CH7, b8: BACKEND_CH8, b9: BACKEND_CH9, b10: BACKEND_CH10 };
 
 const key = process.argv[2] ?? "";
 const mode = process.argv[3] ?? "";
@@ -66,6 +78,8 @@ if (!content || !["validate", "plan", "apply", "publish"].includes(mode)) {
   console.error(`usage: npx tsx scripts/setup-fullstack-chapter.ts <${Object.keys(CHAPTERS).join("|")}> validate|plan|apply|publish [--replace] [--create-course]`);
   process.exit(1);
 }
+const COURSE = content.course ?? COURSE_A;
+const COURSE_TITLE = COURSE.title;
 const chapterNo = (title: string) => Number(title.match(/^Chapter (\d+):/)?.[1] ?? NaN);
 
 type BuiltLesson = { title: string; blocks: Built[]; warmup: QuestionRow[]; check: QuestionRow[] };
@@ -229,7 +243,7 @@ async function main() {
       const tutor = await db.user.findFirst({ where: { role: "TUTOR" }, orderBy: { createdAt: "asc" }, select: { id: true } });
       if (!tutor) throw new Error("No tutor account to own the course");
       const created = await db.course.create({
-        data: { title: COURSE_TITLE, description: COURSE_DESCRIPTION, subject: "Programming", level: "University / adult", status: "DRAFT", ownerId: tutor.id },
+        data: { title: COURSE_TITLE, description: COURSE.description, subject: "Programming", level: "University / adult", status: "DRAFT", ownerId: tutor.id },
         select: { id: true, title: true, status: true },
       });
       course = { ...created, chapters: [] };

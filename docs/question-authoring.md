@@ -430,3 +430,61 @@ server with `setTimeout` delays are slowest off screen (about 1 s per delay):
 keep a step to a handful of requests, and put a fail-fast guard
 (`if (!$("#my-bookings")) return false;`) on every check after the first, so a
 wrong answer fails well inside the 8-second budget.
+
+### Course B: backend programs (change G)
+
+Course B ("Backend Development with Node.js, Express and Prisma") uses the same
+builder; a chapter file sets `course: COURSE_B` (keys `b1`, `b2`, …; apply the
+first with `--create-course`). Programs may `require("express")`,
+`require("supertest")` and `require("zod")`. In Node they get the real
+packages; in the browser, a mini Express 5 and mini supertest
+(`src/lib/js/server-libs/`, rebuild with `node scripts/build-worker-server.mjs`)
+that copy the real behaviour (404 page, `sendStatus` text, redirects, strict
+JSON parsing with 400 and the `limit` 413, null-prototype `req.query`,
+`req.params`, Express 5 path syntax). `validate` fails on any difference, so
+when it finds one, fix the mini rather than the question if the feature
+belongs in the course. Rules that keep both sides equal:
+
+- No top-level `await` (Node runs the file as CommonJS): use `async function
+  main() {…} main();` or `.then`.
+- No `process`, `fs`, `path`, `setImmediate`, `nextTick`, `app.listen`,
+  `express.static`, `express.urlencoded`, `res.on("finish")` or `app.param` in
+  programs; show those in plain code listings.
+- Print the status, the body and only the headers you set (real Express adds
+  `ETag` and `Date`). Never print Express's default 500 page (it has a stack
+  trace); write an error handler when a body is printed.
+- No request that's never answered (it hangs in Node), and no double send
+  (real Express destroys the socket). Write-question starters must answer
+  something, e.g. `res.status(501).json("not written yet")`.
+- Don't assign to `req.query` (a getter in Express 5).
+- Cookies: `res.cookie`, `res.clearCookie` and `res.append` are in the mini
+  (same attribute order as Express; `Set-Cookie` is always an array). Don't
+  print a cookie set with `maxAge`: its `Expires` depends on the clock. Signed
+  cookies (`signed: true`) aren't supported.
+- `app.disable("x-powered-by")` is honoured.
+- Web Crypto works: `crypto.subtle` (digest, HMAC, PBKDF2, …),
+  `crypto.randomUUID` and `crypto.getRandomValues`. Never print a random value
+  or anything derived from one. Keep PBKDF2 iterations low (1000) so runs stay
+  fast. In the browser, `public/js-worker.js` keeps the run alive until each
+  `subtle` call settles.
+- Guided starters and stubs must not throw (e.g. by calling a method that
+  isn't written yet): give each unwritten function a stub that returns a
+  placeholder, so the first run prints something to compare.
+- A refactoring step whose output doesn't change still needs to fail on the
+  previous code: give it `codeChecks` that only the new code passes (a step
+  passes only when both the output and the code checks match).
+- `express.text({ type, limit })` is in the mini (default type `text/plain`;
+  `type` may be a string, an array or a function), for webhook routes that
+  need the raw body.
+- Testing chapters (Course B Ch 8) can't run Vitest in the browser: write a
+  tiny runner in the program (`test`, `expect(...).toBe`, an async `run()`
+  printing `✓ name` / `✗ name: message` and `N/M passed`) and keep Vitest in
+  the lesson's listings. Supertest's `.expect(status)` works for API tests.
+- Infrastructure chapters (Docker, deploys, observability) model one idea per
+  program (a layer cache, a connection string, migration SQL, readiness,
+  percentiles); the real files are listings.
+
+Caveat in the ORDER checker: the permutations it tries can leave unhandled
+promise rejections, which the replay may blame on another program. If an
+ORDER question with promises fails with a strange "is not defined", make it an
+output question instead.

@@ -1,6 +1,12 @@
 # Full Stack path: proposal (revised 2026-12-17)
 
-**Status (2026-12-19):** Course A, Chapters 1–12 are on prod as DRAFT (ca0b594). Chapter 13, the project (TutorBook), is built and checked locally as DRAFT, uncommitted: two browser build exercises (practice), Next.js milestones on the laptop, and a hand-in of five WORKED questions (40 marks) that Targhib marks, graded as a "reviewed submission" (his choice). It needs a small app change, the WORKED `submission` flag (JSON only, no migration), deployed before it goes to prod. Next: E and course C.
+**Status (2026-12-19, latest):** Course A, Chapters 1–13 are on prod as DRAFT (bc2eef7). Change G is built (uncommitted), and all of course B, Chapters 1–10, is built, validated and applied locally as DRAFT: Node.js; HTTP and REST API design; Express; Prisma; Auth and Security; Modern Backend Architecture; Beyond Request and Response; Testing and Quality; Shipping; and the Chapter 10 project (TutorBook API, a reviewed hand-in of five WORKED questions, 40 marks, 2 attempts, like course A Chapter 13). The mini Express gained cookies and `express.text`, and the browser worker (`public/js-worker.js`, an app change) gained Web Crypto. G and the worker change must be deployed before any course B chapter goes to prod (no migration). Next: E and course C.
+
+**Earlier status (2026-12-19, later still):** Course A, Chapters 1–13 are on prod as DRAFT (bc2eef7). Change G is built (uncommitted), and course B, Chapters 1–6 (Node.js; HTTP and REST API design; Express; Prisma; Auth and Security; Modern Backend Architecture) are built, validated and applied locally as DRAFT. For Chapters 4–6 the mini Express gained cookies (`res.cookie`, `clearCookie`, `append`) and the browser worker (`public/js-worker.js`, an app change) gained Web Crypto. G and the worker change must be deployed before any course B chapter goes to prod (no migration). Next: course B, Chapters 7–10; then E and course C.
+
+**Earlier status (2026-12-19, later):** Course A, Chapters 1–13 are on prod as DRAFT (bc2eef7). Change G is built (uncommitted), and course B, Chapters 1–3 (Node.js; HTTP and REST API design; Express) are built, validated and applied locally as DRAFT.
+
+**Earlier status (2026-12-19):** Course A, Chapters 1–12 are on prod as DRAFT (ca0b594). Chapter 13, the project (TutorBook), is built and checked locally as DRAFT, uncommitted: two browser build exercises (practice), Next.js milestones on the laptop, and a hand-in of five WORKED questions (40 marks) that Targhib marks, graded as a "reviewed submission" (his choice). It needs a small app change, the WORKED `submission` flag (JSON only, no migration), deployed before it goes to prod. Next: E and course C.
 
 **Earlier status (2026-12-18):** Chapters 9–12 built with change F.
 
@@ -104,15 +110,17 @@ Built and committed (c61ffe4):
 - **F.** libraries in the React preview (2026-12-18, uncommitted): TanStack Query, Zustand, React Hook Form + Zod and React Testing Library, bundled offline into `public/vendor/lib-*.js` and inlined only into pages that import them; `App.test.jsx` runs tests in the preview with React's development build.
 - **H.** Tailwind in the preview (`@tailwindcss/browser`, pinned to the app's Tailwind, inlined like React), and the page checker: the content builder loads every web page and page question in headless Chrome (puppeteer-core with the installed Chrome) through the site's own preview code.
 
+- **G.** Express, supertest and Zod in the JS runner (built 2026-12-19, uncommitted): `require("express")`, `require("supertest")` and `require("zod")` load a mini Express 5 and mini supertest written to match the real ones (`src/lib/js/server-libs/`), plus real Zod, bundled into `public/vendor/worker-server.js` by `scripts/build-worker-server.mjs`. Real Express and supertest are devDependencies, so `validate` runs every program against them in Node and the worker must print the same.
+
 Still to build (none needs a migration):
 - **E. SQL runner** (course C): PGlite, a SQL editor block, auto-graded `language: "sql"` questions that compare result rows.
-- **G. Express-style handler questions** (B, Chapters 2–3): a small Express-compatible `app` in the JS worker. A test sends a fake request and checks the status, headers and JSON body. Real Express still runs on the laptop.
+
 
 ## 4. Build order
 
 1. Course A, Chapters 1–12 (all built; 9–12 local only, 2026-12-18), with F for Chapter 10.
 2. E, then course C.
-3. G, then course B.
+3. G, then course B (G and Chapters 1–10 built 2026-12-19, local).
 4. Course A project (Chapter 13, built 2026-12-19, local), capstone.
 5. Course art, the "Full Stack Developer" syllabus, `list-course-on-request.ts` for each course.
 6. Prod, one chapter at a time, each step with Targhib's OK: deploy the code → `plan` → `apply` as DRAFT → publish.
