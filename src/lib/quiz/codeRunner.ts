@@ -10,8 +10,11 @@ import { normalizeOutput, runTestCases as runInWorker } from "@/lib/pyodideWorke
 import type { TestCase, TestResult } from "@/lib/quiz/schema";
 import type { CppCaseOutcome } from "@/app/api/run/cpp/tests/route";
 import { runJsTests } from "@/lib/js/runner";
+import { runSqlTests } from "@/lib/sql/runner";
 
-export type CodeLanguage = "python" | "cpp" | "javascript" | "typescript";
+export type CodeLanguage = "python" | "cpp" | "javascript" | "typescript" | "sql";
+/** SQL questions: the dataset the tests run on, and how rows are compared (see the CODE schema). */
+export type SqlOptions = { dataset: string; ordered?: boolean; names?: boolean };
 
 /** The C++ compiler service couldn't be reached: the tests didn't run at all. */
 export class CodeRunUnavailableError extends Error {
@@ -25,7 +28,8 @@ export class CodeRunUnavailableError extends Error {
  * function problem) runs the student's code followed by that call: for
  * Python the call is appended, for C++ it is the body of an appended main().
  */
-export async function runTestCases(code: string, testCases: TestCase[], language: CodeLanguage = "python"): Promise<TestResult[]> {
+export async function runTestCases(code: string, testCases: TestCase[], language: CodeLanguage = "python", sql?: SqlOptions): Promise<TestResult[]> {
+  if (language === "sql") return runSqlTests(code, testCases, sql ?? { dataset: "blank" });
   if (language === "cpp") return runCpp(code, testCases);
   if (language === "javascript" || language === "typescript") return runJsTests(code, testCases, language);
   if (!testCases.some((tc) => tc.call)) return runInWorker(code, testCases);
@@ -71,11 +75,11 @@ async function runCpp(code: string, testCases: TestCase[]): Promise<TestResult[]
  */
 export async function codeResponse(
   code: string,
-  question: { testCases: TestCase[]; language?: CodeLanguage }
+  question: { testCases: TestCase[]; language?: CodeLanguage; sql?: SqlOptions }
 ): Promise<{ code: string; testResults: TestResult[]; unavailable?: boolean }> {
   if (!code.trim() || question.testCases.length === 0) return { code, testResults: [] };
   try {
-    return { code, testResults: await runTestCases(code, question.testCases, question.language) };
+    return { code, testResults: await runTestCases(code, question.testCases, question.language, question.sql) };
   } catch (err) {
     if (err instanceof CodeRunUnavailableError) return { code, testResults: [], unavailable: true };
     throw err;

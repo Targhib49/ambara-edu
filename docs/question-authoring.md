@@ -488,3 +488,17 @@ Caveat in the ORDER checker: the permutations it tries can leave unhandled
 promise rejections, which the replay may blame on another program. If an
 ORDER question with promises fails with a strange "is not defined", make it an
 output question instead.
+
+### Course C: SQL (change E)
+
+SQL chapters (`scripts/content/sql-ch<N>.ts`, keys `c1`, `c2`, …) use their own block and question kinds, built by `scripts/content/sql-build.ts`. Every script runs on real PostgreSQL (PGlite) in Node, through `src/lib/sql/engine.ts`: the same engine and the same psql-style printer the site's worker uses. Each run starts from a fresh copy of a dataset (`public/sql-datasets/`, default `tutorbook-v1`) plus optional `setup` SQL.
+
+- **Blocks:** `sqlExample` (the SQL and what psql prints; an error only with `expectError`), `sqlMistake` (broken SQL, its real output, why, the fix and its output), `sqlPad` (a scratchpad; with `solution` it also shows a task and the target result, and the starter must not already print it), `sqlGuided` (each step's expected output is its solution's real output, and the SQL before the step must not pass it).
+- **Questions:** `sqlResult` (multiple choice; an option is the rows one per line, values joined by `" | "`, NULL as `NULL`, `(no rows)`, or `ERROR`), `sqlValue` (a query returning one non-NULL value, typed), `sqlWrite` (CODE, auto-graded; see below), `sqlMistake` (FIND_MISTAKE; `fixed` must run and print something different), `sqlBlanks` (every accepted filling must print the same as the first), `sqlOrder`.
+- **`sqlWrite`:** the student's last statement must be a query whose rows match the solution's. Rows are compared in any order unless `ordered`; column names only with `names`; column count and values always. Each entry of `variants` is extra setup SQL for a hidden test, and must change the answer, so a hard-coded result fails. The solution must return rows on the dataset itself. The starter must not pass.
+- **Output** is compared the way the site compares it (`normalizeOutput`: trailing spaces and blank lines go, leading spaces stay, since psql starts its header line with one).
+- **Checking explanations.** The builder proves the key, not the explanation: an explanation that names a count or a row can still be wrong. After a chapter validates, print each `sqlValue`/`sqlResult` query's real answer next to its explanation and read them side by side.
+- **Mistake questions** need a one-line fix. If the real fix spans two lines, restate the code so the faulty part is on one line (a `CASE` on one line, the whole `WHERE` on one line), or change WHERE to AND to move a condition into the `ON` above it.
+- **Never use `now()` or `current_date`** in graded SQL: the answer would change every day.
+- **Datasets are never edited once published.** A change ships as a new file (`tutorbook-v2.sql`) for new questions.
+- **The TutorBook data, facts worth knowing:** 8 tutors (Lina Hartono teaches nothing and has no bookings); 22 students, of whom Nanda Permata, Ulfa Siregar and Wahyu Halim never booked; NULL emails for 3 students, NULL city for 2, NULL grade for 1; 65 slots (24 never booked); 41 bookings (22 done, 14 booked, 5 cancelled); 18 payments, one per paid booking (`booking_id` UNIQUE), so 4 done bookings are unpaid; 16 reviews.

@@ -100,7 +100,7 @@ export function toQuestionForForm(question: QuestionRow): QuestionForForm {
   };
 }
 
-function codeParts(question: QuestionRow): Pick<QuestionForForm, "testCases" | "starterCode" | "language"> {
+function codeParts(question: QuestionRow): Pick<QuestionForForm, "testCases" | "starterCode" | "language" | "sql"> {
   if (question.type !== "CODE") return { testCases: [] };
   try {
     const answer = parseCorrectAnswer("CODE", question.correctAnswer);
@@ -108,6 +108,7 @@ function codeParts(question: QuestionRow): Pick<QuestionForForm, "testCases" | "
       testCases: answer.testCases,
       ...(answer.starterCode ? { starterCode: answer.starterCode } : {}),
       ...(answer.language !== "python" ? { language: answer.language } : {}),
+      ...(answer.language === "sql" && answer.sql ? { sql: answer.sql } : {}),
     };
   } catch {
     return { testCases: [] };

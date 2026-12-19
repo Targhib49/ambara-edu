@@ -12,6 +12,7 @@ import type { BlockType } from "@/generated/prisma/enums";
 import { CodeEditorBlock } from "./CodeEditorBlock";
 import { CppEditorBlock } from "./CppEditorBlock";
 import { JsEditorBlock } from "./JsEditorBlock";
+import { SqlEditorBlock } from "./SqlEditorBlock";
 import { WebEditorBlock } from "./WebEditorBlock";
 import { WebGuidedBlock } from "./WebGuidedBlock";
 import { GuidedCodeBlock } from "./GuidedCodeBlock";
@@ -281,6 +282,16 @@ export async function BlockRenderer({
       }
       if (parsed.data.language === "javascript" || parsed.data.language === "typescript") {
         return <JsEditorBlock key={parsed.data.starterCode} starterCode={parsed.data.starterCode} language={parsed.data.language} />;
+      }
+      if (parsed.data.language === "sql") {
+        return (
+          <SqlEditorBlock
+            key={parsed.data.starterCode + (parsed.data.dataset ?? "") + (parsed.data.setup ?? "")}
+            starterCode={parsed.data.starterCode}
+            dataset={parsed.data.dataset}
+            setup={parsed.data.setup}
+          />
+        );
       }
       if (parsed.data.language === "cpp") {
         return (

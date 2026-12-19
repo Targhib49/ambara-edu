@@ -133,7 +133,7 @@ function CodeSnippetEditor({ block }: { block: { id: string; data: BlockDataMap[
   );
 }
 
-type ScratchLanguage = "python" | "cpp" | "javascript" | "typescript";
+type ScratchLanguage = "python" | "cpp" | "javascript" | "typescript" | "sql";
 
 function CodeEditorEditor({ block }: { block: { id: string; data: BlockDataMap["CODE_EDITOR"] } }) {
   const lang = block.data.language;
@@ -153,6 +153,7 @@ function ScratchpadEditor({ block, initialLanguage }: { block: { id: string; dat
   const [starterCode, setStarterCode] = useState(block.data.starterCode);
   const [language, setLanguage] = useState<ScratchLanguage>(initialLanguage);
   const [expectedOutput, setExpectedOutput] = useState(block.data.expectedOutput ?? "");
+  const [dataset, setDataset] = useState(block.data.dataset ?? "tutorbook-v1");
   const { pending, saved, save } = useSave(block.id);
   return (
     <form
@@ -162,7 +163,9 @@ function ScratchpadEditor({ block, initialLanguage }: { block: { id: string; dat
         save(
           language === "cpp"
             ? { starterCode, language, ...(expectedOutput.trim() ? { expectedOutput } : {}) }
-            : language === "python"
+            : language === "sql"
+              ? { starterCode, language, dataset: dataset.trim() || "blank", ...(block.data.setup ? { setup: block.data.setup } : {}) }
+              : language === "python"
               ? { starterCode }
               : { starterCode, language }
         );
@@ -176,8 +179,15 @@ function ScratchpadEditor({ block, initialLanguage }: { block: { id: string; dat
           <option value="cpp">C++ — compiled on the server</option>
           <option value="javascript">JavaScript — runs in the student&apos;s browser</option>
           <option value="typescript">TypeScript — runs in the student&apos;s browser</option>
+          <option value="sql">SQL — PostgreSQL in the student&apos;s browser</option>
         </select>
       </label>
+      {language === "sql" && (
+        <label className={labelCls}>
+          Dataset — a file in public/sql-datasets/ without .sql (tutorbook-v1, or blank for an empty database)
+          <input value={dataset} onChange={(e) => setDataset(e.target.value)} className={`${inputCls} mt-1 font-mono`} spellCheck={false} />
+        </label>
+      )}
       <label className={labelCls}>Starter code — students edit and run it</label>
       <textarea
         value={starterCode}
@@ -185,7 +195,7 @@ function ScratchpadEditor({ block, initialLanguage }: { block: { id: string; dat
         rows={8}
         className={`${inputCls} font-mono`}
         spellCheck={false}
-        placeholder={language === "cpp" ? "#include <iostream>" : language === "python" ? 'print("Hello from Python!")' : 'console.log("Hello!");'}
+        placeholder={language === "sql" ? "SELECT name, rate FROM tutors;" : language === "cpp" ? "#include <iostream>" : language === "python" ? 'print("Hello from Python!")' : 'console.log("Hello!");'}
       />
       {language === "cpp" && (
         <label className={labelCls}>

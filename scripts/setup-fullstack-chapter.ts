@@ -2,7 +2,9 @@
  * Builds one chapter of a Full Stack Developer path course (Dec 2026): keys
  * 1–13 are course A, "Front End Development with React and Next.js"
  * (scripts/content/fullstack-ch<N>.ts); b1, b2, … are course B, "Backend
- * Development with Node.js, Express and Prisma" (scripts/content/backend-ch<N>.ts).
+ * Development with Node.js, Express and Prisma" (scripts/content/backend-ch<N>.ts);
+ * c1, c2, … are course C, "Databases: SQL and PostgreSQL from Queries to
+ * Advanced" (scripts/content/sql-ch<N>.ts), built by sql-build.ts on PGlite.
  * A chapter file's `course` says which course it goes in. It builds
  * the lessons, each followed by its
  * Warm-up (WARMUP, hints, ungraded) and Check (CHECK, graded), then the
@@ -32,6 +34,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { TMP, problems, fail, runCount, verifyAppRuns } from "./content/js-build";
 import { buildLesson, buildQuestion, runPageJobs, setLanguage, type Built, type QuestionRow } from "./content/fullstack-build";
 import { closePageChecker, pageCheckCount } from "./content/page-check";
+import { runSqlJobs, setSqlDataset, sqlRunCount } from "./content/sql-build";
 import { parseCorrectAnswer } from "../src/lib/quiz/schema";
 import {
   COURSE_A,
@@ -68,8 +71,11 @@ import { BACKEND_CH7 } from "./content/backend-ch7";
 import { BACKEND_CH8 } from "./content/backend-ch8";
 import { BACKEND_CH9 } from "./content/backend-ch9";
 import { BACKEND_CH10 } from "./content/backend-ch10";
+import { SQL_CH1 } from "./content/sql-ch1";
+import { SQL_CH2 } from "./content/sql-ch2";
+import { SQL_CH3 } from "./content/sql-ch3";
 
-const CHAPTERS: Record<string, JsChapter | ProjectChapter> = { "1": FULLSTACK_CH1, "2": FULLSTACK_CH2, "3": FULLSTACK_CH3, "4": FULLSTACK_CH4, "5": FULLSTACK_CH5, "6": FULLSTACK_CH6, "7": FULLSTACK_CH7, "8": FULLSTACK_CH8, "9": FULLSTACK_CH9, "10": FULLSTACK_CH10, "11": FULLSTACK_CH11, "12": FULLSTACK_CH12, "13": FULLSTACK_CH13, b1: BACKEND_CH1, b2: BACKEND_CH2, b3: BACKEND_CH3, b4: BACKEND_CH4, b5: BACKEND_CH5, b6: BACKEND_CH6, b7: BACKEND_CH7, b8: BACKEND_CH8, b9: BACKEND_CH9, b10: BACKEND_CH10 };
+const CHAPTERS: Record<string, JsChapter | ProjectChapter> = { "1": FULLSTACK_CH1, "2": FULLSTACK_CH2, "3": FULLSTACK_CH3, "4": FULLSTACK_CH4, "5": FULLSTACK_CH5, "6": FULLSTACK_CH6, "7": FULLSTACK_CH7, "8": FULLSTACK_CH8, "9": FULLSTACK_CH9, "10": FULLSTACK_CH10, "11": FULLSTACK_CH11, "12": FULLSTACK_CH12, "13": FULLSTACK_CH13, b1: BACKEND_CH1, b2: BACKEND_CH2, b3: BACKEND_CH3, b4: BACKEND_CH4, b5: BACKEND_CH5, b6: BACKEND_CH6, b7: BACKEND_CH7, b8: BACKEND_CH8, b9: BACKEND_CH9, b10: BACKEND_CH10, c1: SQL_CH1, c2: SQL_CH2, c3: SQL_CH3 };
 
 const key = process.argv[2] ?? "";
 const mode = process.argv[3] ?? "";
@@ -120,6 +126,7 @@ function build(): { lessons: BuiltLesson[]; tests: BuiltTest[]; submission?: Bui
   }
   const chapter = content as JsChapter;
   setLanguage(chapter.language ?? "javascript");
+  setSqlDataset(chapter.dataset);
   const rows = (qs: JsQuestion[], label: string, warmup: boolean) =>
     qs.map((q, k) => buildQuestion(q, `${label} ${k + 1} (${q.kind})`, { warmup })).filter((r): r is QuestionRow => r !== null);
 
@@ -161,13 +168,14 @@ async function main() {
   } finally {
     await closePageChecker();
   }
+  await runSqlJobs();
   fs.rmSync(TMP, { recursive: true, force: true });
   const kinds = (rows: QuestionRow[]) => {
     const c: Record<string, number> = {};
     for (const r of rows) c[r.type] = (c[r.type] ?? 0) + 1;
     return Object.entries(c).map(([k, v]) => `${k} ${v}`).join(", ");
   };
-  console.log(`${content.chapterTitle}: ${lessons.length} lessons, ${runCount()} Node runs, ${replayed} replayed in the app's runner, ${pageCheckCount()} pages checked in Chrome`);
+  console.log(`${content.chapterTitle}: ${lessons.length} lessons, ${runCount()} Node runs, ${replayed} replayed in the app's runner, ${pageCheckCount()} pages checked in Chrome${sqlRunCount() ? `, ${sqlRunCount()} SQL runs on PostgreSQL (PGlite)` : ""}`);
   for (const l of lessons) {
     console.log(`  ${l.title}: ${l.blocks.length} blocks`);
     if (l.warmup.length) console.log(`    Warm-up ${l.warmup.length} q · ${kinds(l.warmup)}`);

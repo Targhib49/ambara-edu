@@ -72,9 +72,21 @@ export const correctAnswerSchemas = {
      * /api/run/cpp/tests. For cpp, a test's `call` is the body of a `main()`
      * appended to the student's code, so they write everything but main.
      * javascript/typescript run in the browser (public/js-worker.js); a
-     * test's `call` is appended, like Python.
+     * test's `call` is appended, like Python. sql runs on Postgres in the
+     * browser (PGlite, public/vendor/pglite/): see `sql`.
      */
-    language: z.enum(["python", "cpp", "javascript", "typescript"]).default("python"),
+    language: z.enum(["python", "cpp", "javascript", "typescript", "sql"]).default("python"),
+    /**
+     * sql only. Each test runs the student's script on a fresh copy of
+     * `dataset` (public/sql-datasets/<name>.sql) plus the test's `input`
+     * (extra setup SQL, so hidden tests can use different rows). The last
+     * result's rows are compared with `expectedOutput`, made by
+     * canonicalResult (src/lib/sql/engine.ts) from the reference answer: in
+     * any order unless `ordered`, column names only when `names`.
+     */
+    sql: z
+      .object({ dataset: z.string().regex(/^[a-z0-9-]+$/), ordered: z.boolean().default(false), names: z.boolean().default(false) })
+      .optional(),
   }),
   /**
    * Code with gaps. `code` marks each gap with [___]; `blanks[i].answers` are
@@ -85,8 +97,8 @@ export const correctAnswerSchemas = {
     .object({
       code: z.string().min(1),
       blanks: z.array(z.object({ answers: z.array(z.string().min(1)).min(1) })).min(1).max(10),
-      /** In C++ 'a' (a char) and "a" (a string) differ; in Python they're the same string. */
-      language: z.enum(["python", "cpp"]).default("python"),
+      /** In C++ 'a' (a char) and "a" (a string) differ; in Python they're the same string. In SQL keywords ignore case. */
+      language: z.enum(["python", "cpp", "sql"]).default("python"),
     })
     .refine((a) => a.code.split(BLANK_MARK).length - 1 === a.blanks.length, {
       message: "the code needs exactly one [___] per blank",

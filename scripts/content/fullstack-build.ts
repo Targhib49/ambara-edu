@@ -16,6 +16,7 @@ import { ERROR, type BlockSource, type JsQuestion, type JsTest, type LessonSourc
 import { failedWebCodeChecks } from "../../src/lib/blocks/guided";
 import { checkPage, queryPage } from "./page-check";
 import { reactEntry } from "../../src/lib/web/files";
+import { buildSqlBlock, buildSqlQuestion, isSqlQuestion } from "./sql-build";
 
 /**
  * Page work runs in Chrome, which is async, while the builders are not: page
@@ -76,6 +77,12 @@ const outputBlock = (output: string) => (norm(output) === "" ? "_(no output)_" :
 export function buildBlock(lesson: string, src: BlockSource, index: number): Built[] {
   const where = `${lesson} › block ${index + 1} (${src.kind})`;
   switch (src.kind) {
+    case "sqlExample":
+    case "sqlMistake":
+    case "sqlPad":
+    case "sqlGuided":
+      return buildSqlBlock(src, where);
+
     case "md":
       return [{ type: "MARKDOWN", data: { markdown: src.text } }];
 
@@ -290,6 +297,9 @@ export function buildQuestion(q: JsQuestion, where: string, { warmup }: { warmup
   // Prompts, explanations and hints are not Markdown: **bold** shows its asterisks.
   for (const text of ["prompt" in q ? q.prompt ?? "" : "", q.explanation, ...hints])
     if (/\*\*[^*\s`][^*`]*\*\*/.test(text.replace(/```[\s\S]*?```|`[^`\n]*`/g, ""))) fail(where, `**bold** is shown literally in quiz text: ${text.slice(0, 60)}`);
+
+  // SQL kinds run on PGlite, which is async: their keys are filled in and graded by runSqlJobs().
+  if (isSqlQuestion(q)) return buildSqlQuestion(q, where, base);
 
   let row: QuestionRow;
   let right: unknown;

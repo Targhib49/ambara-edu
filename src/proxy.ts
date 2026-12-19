@@ -14,6 +14,8 @@ export const config = {
     // them would render the login page *inside the frame* the moment a session
     // expired, which reads as a broken widget rather than a broken session.
     // They are standalone vector-algebra visualisations — no student data.
-    "/((?!_next/static|_next/image|favicon.ico|pyodide-worker.js|js-worker.js|js-inspect.js|vendor/|em-widgets/|api/calendar/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // sql-datasets/ holds the SQL course's practice data, fetched by the SQL
+    // worker (vendor/pglite/), which sends no cookies either.
+    "/((?!_next/static|_next/image|favicon.ico|pyodide-worker.js|js-worker.js|js-inspect.js|vendor/|sql-datasets/|em-widgets/|api/calendar/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

@@ -275,12 +275,12 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * `print(x)`), so it is ignored; spacing between words (`x in y`), everything
  * inside a string literal, and letter case all count; 'a' and "a" are the same.
  */
-export function sameCode(expected: string, given: string, language: "python" | "cpp" = "python"): boolean {
+export function sameCode(expected: string, given: string, language: "python" | "cpp" | "sql" = "python"): boolean {
   const right = normalizeCode(given, language);
   return right !== "" && normalizeCode(expected, language) === right;
 }
 
-function normalizeCode(code: string, language: "python" | "cpp"): string {
+function normalizeCode(code: string, language: "python" | "cpp" | "sql"): string {
   // Split off string literals so the spacing inside them is kept as written.
   return code
     .trim()
@@ -288,7 +288,9 @@ function normalizeCode(code: string, language: "python" | "cpp"): string {
     .map((part, i) => {
       // 'teks' and "teks" are the same string in Python; in C++ 'a' is a char.
       if (i % 2 === 1) return language === "python" && part.startsWith("'") && !part.includes('"') ? `"${part.slice(1, -1)}"` : part;
-      return part.replace(/\s+/g, " ").replace(/\s*([^\w\s])\s*/g, "$1");
+      const spaced = part.replace(/\s+/g, " ").replace(/\s*([^\w\s])\s*/g, "$1");
+      // SQL keywords and unquoted names ignore case ("SELECT" = "select"); 'text' and "Names" keep theirs.
+      return language === "sql" ? spaced.toLowerCase() : spaced;
     })
     .join("");
 }

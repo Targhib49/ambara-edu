@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import { EditorView, basicSetup } from "codemirror";
 import { editorLanguage } from "@/lib/code/editorLanguage";
 import { runJs, stdoutOf } from "@/lib/js/runner";
+import { runSql, sqlStdout } from "@/lib/sql/runner";
 import { useT } from "@/lib/i18n/client";
 import { failedCodeChecks, type GuidedCode } from "@/lib/blocks/guided";
 import { saveGuidedCode } from "@/lib/actions/guided";
@@ -64,9 +65,10 @@ export function GuidedCodeBlock({
   const total = data.steps.length;
   const isPython = data.language === "python";
   const isJs = data.language === "javascript" || data.language === "typescript";
-  // Python and JavaScript run in the browser; only C++ goes to the server.
-  const inBrowser = isPython || isJs;
-  const fileName = isPython ? "main.py" : data.language === "typescript" ? "main.ts" : isJs ? "main.js" : "main.cpp";
+  const isSql = data.language === "sql";
+  // Python, JavaScript and SQL run in the browser; only C++ goes to the server.
+  const inBrowser = isPython || isJs || isSql;
+  const fileName = isSql ? "query.sql" : isPython ? "main.py" : data.language === "typescript" ? "main.ts" : isJs ? "main.js" : "main.cpp";
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const stepsRef = useRef<HTMLOListElement>(null);
@@ -145,6 +147,11 @@ export function GuidedCodeBlock({
 
   async function compileAndRun(input: string): Promise<RunResult | Panel> {
     const code = viewRef.current?.state.doc.toString() ?? "";
+    if (isSql) {
+      // Everything psql would print, errors included, is the output a step compares.
+      const run = await runSql(code, { dataset: data.dataset, setup: data.setup });
+      return { compiled: true, compileOutput: "", stdout: sqlStdout(run), stderr: "", exitCode: run.error ? 1 : 0, signal: "", error: run.error };
+    }
     if (isJs) {
       const run = await runJs(code, data.language === "typescript" ? "typescript" : "javascript", input);
       const stderr = run.lines.filter((l) => l.stream === "stderr").map((l) => l.text).join("\n");
@@ -355,18 +362,20 @@ export function GuidedCodeBlock({
         <button onClick={restore} disabled={busy !== null} title={t("guided.restoreTitle")} className={btn}>
           {t("project.restore")}
         </button>
-        <button onClick={() => setShowInput((v) => !v)} aria-expanded={showInput} className={btn}>
-          {t("cpp.inputToggle")}
-        </button>
-        <span className="ml-auto text-xs text-ink-faint">{t(isPython ? "guided.runsInBrowser" : isJs ? "js.runsInBrowser" : "cpp.runsOnServer")}</span>
+        {!isSql && (
+          <button onClick={() => setShowInput((v) => !v)} aria-expanded={showInput} className={btn}>
+            {t("cpp.inputToggle")}
+          </button>
+        )}
+        <span className="ml-auto text-xs text-ink-faint">{t(isSql ? "sql.runsInBrowser" : isPython ? "guided.runsInBrowser" : isJs ? "js.runsInBrowser" : "cpp.runsOnServer")}</span>
       </div>
 
-      {panel && <ResultPanel panel={panel} />}
+      {panel && <ResultPanel panel={panel} isSql={isSql} />}
     </div>
   );
 }
 
-function ResultPanel({ panel }: { panel: Panel }) {
+function ResultPanel({ panel, isSql = false }: { panel: Panel; isSql?: boolean }) {
   const t = useT();
   if (panel.kind === "failed") {
     return (
@@ -382,7 +391,7 @@ function ResultPanel({ panel }: { panel: Panel }) {
       </p>
     );
   }
-  if (panel.kind === "run") return <RunOutput result={panel.result} />;
+  if (panel.kind === "run") return <RunOutput table={isSql} result={panel.result} />;
 
   // A failed check: say why, most useful first.
   const { result } = panel;
@@ -413,17 +422,18 @@ function ResultPanel({ panel }: { panel: Panel }) {
       </div>
       {(!result.compiled || result.signal || result.error) && (
         <div className="-mx-4 -mb-3 mt-3">
-          <RunOutput result={result} />
+          <RunOutput table={isSql} result={result} />
         </div>
       )}
     </div>
   );
 }
 
-function RunOutput({ result }: { result: RunResult }) {
+/** `table`: psql output, which scrolls sideways rather than wrapping its rows. */
+function RunOutput({ result, table = false }: { result: RunResult; table?: boolean }) {
   const t = useT();
   return (
-    <pre className="max-h-72 overflow-auto border-t border-line bg-zinc-900 px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap">
+    <pre className={`max-h-72 overflow-auto border-t border-line bg-zinc-900 px-4 py-3 text-xs leading-relaxed ${table ? "whitespace-pre" : "whitespace-pre-wrap"}`}>
       {!result.compiled ? (
         <>
           <span className="font-semibold text-red-300">

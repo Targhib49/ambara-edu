@@ -6,7 +6,7 @@ import { OrderLinesAnswer } from "@/components/quiz/OrderLinesAnswer";
 import { MathText } from "@/components/quiz/MathText";
 import { WorkedAnswer } from "@/components/quiz/WorkedAnswer";
 import type { TestCase } from "@/lib/quiz/schema";
-import type { CodeLanguage } from "@/lib/quiz/codeRunner";
+import type { CodeLanguage, SqlOptions } from "@/lib/quiz/codeRunner";
 import type { QuestionStructure } from "@/lib/quiz/forms";
 import { PART_LETTERS } from "@/lib/quiz/format";
 import { useT } from "@/lib/i18n/client";
@@ -24,6 +24,8 @@ export type QuestionForForm = {
   starterCode?: string;
   /** CODE only: the language the tests run in; Python when omitted. */
   language?: CodeLanguage;
+  /** CODE in SQL only: the dataset and how rows are compared. */
+  sql?: SqlOptions;
   /**
    * Display order for choice options, as indexes into `options`. The student
    * sees fresh A–D labels in this order, but the answer still records the
@@ -281,6 +283,7 @@ export function QuestionAnswerInput({
       initialCode={initialCode}
       starterCode={question.starterCode}
       language={question.language}
+      sql={question.sql}
       onCodeChange={(code) => onChange({ code })}
     />
   );

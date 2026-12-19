@@ -39,7 +39,11 @@ export const blockDataSchemas = {
     // Absent means Python, which is every block made before C++ existed.
     // javascript/typescript: a console scratchpad (public/js-worker.js).
     // web/react: files plus a live preview in a sandboxed frame (`files`).
-    language: z.enum(["python", "cpp", "javascript", "typescript", "web", "react"]).optional(),
+    // sql: a query pad on real Postgres in the browser (PGlite), on `dataset`.
+    language: z.enum(["python", "cpp", "javascript", "typescript", "web", "react", "sql"]).optional(),
+    /** sql: the dataset each run starts from (public/sql-datasets/<name>.sql), plus extra setup SQL. */
+    dataset: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    setup: z.string().optional(),
     // C++ only: what the finished program should print. With it, the block
     // checks each run and tells the student whether the output matches.
     expectedOutput: z.string().optional(),

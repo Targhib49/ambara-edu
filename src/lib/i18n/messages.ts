@@ -2409,6 +2409,11 @@ export const MESSAGES = {
   "guided.studentDone": { ID: "selesai", EN: "finished" },
   "guided.inputLabelJs": { ID: "Input program (yang dibaca readline()), satu nilai per baris", EN: "Program input (what readline() reads), one value per line" },
   "js.runsInBrowser": { ID: "JavaScript berjalan di browsermu", EN: "JavaScript runs in your browser" },
+  "sql.runsInBrowser": { ID: "PostgreSQL berjalan di browsermu", EN: "PostgreSQL runs in your browser" },
+  "sql.firstRun": {
+    ID: "Run pertama memuat PostgreSQL (sekitar 5 MB), jadi butuh beberapa detik.",
+    EN: "The first run loads PostgreSQL (about 5 MB), so it takes a few seconds.",
+  },
   "web.files": { ID: "File", EN: "Files" },
   "web.runTitle": { ID: "Muat ulang pratinjau (Ctrl/\u2318 + Enter)", EN: "Reload the preview (Ctrl/\u2318 + Enter)" },
   "web.liveNote": { ID: "Pratinjau ikut berubah saat kamu mengetik", EN: "The preview updates as you type" },

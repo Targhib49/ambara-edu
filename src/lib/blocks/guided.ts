@@ -52,7 +52,10 @@ export const guidedStepSchema = z.object({
 
 export const guidedCodeSchema = z
   .object({
-    language: z.enum(["cpp", "python", "javascript", "typescript", "web"]),
+    language: z.enum(["cpp", "python", "javascript", "typescript", "web", "sql"]),
+    /** sql: the dataset every run starts from (public/sql-datasets/<name>.sql), plus extra setup SQL. */
+    dataset: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    setup: z.string().optional(),
     title: z.string().min(1),
     /** Markdown shown above the steps. */
     intro: z.string().default(""),
@@ -138,8 +141,28 @@ export function stripPythonComments(code: string): string {
 
 /** The messages of the code checks this code fails, in order. */
 export function failedCodeChecks(code: string, checks: GuidedStep["codeChecks"], language: GuidedCode["language"] = "cpp"): string[] {
-  const source = language === "python" ? stripPythonComments(code) : stripCppComments(code);
+  const source = language === "python" ? stripPythonComments(code) : language === "sql" ? stripSqlComments(code) : stripCppComments(code);
   return checks.filter((check) => !new RegExp(check.pattern, "m").test(source)).map((check) => check.message);
+}
+
+/** SQL with -- and /* *\/ comments blanked out ('text' kept), so a comment can't satisfy a code check. */
+export function stripSqlComments(code: string): string {
+  let out = "";
+  let i = 0;
+  while (i < code.length) {
+    if (code[i] === "'") {
+      const end = code.indexOf("'", i + 1);
+      const stop = end < 0 ? code.length : end + 1;
+      out += code.slice(i, stop);
+      i = stop;
+    } else if (code.startsWith("--", i)) {
+      while (i < code.length && code[i] !== "\n") i++;
+    } else if (code.startsWith("/*", i)) {
+      const end = code.indexOf("*/", i + 2);
+      i = end < 0 ? code.length : end + 2;
+    } else out += code[i++];
+  }
+  return out;
 }
 
 /** HTML comments blanked out; CSS and JS comments use the C-style stripper. */

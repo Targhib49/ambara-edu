@@ -79,7 +79,7 @@ export function MasteryPractice({
         // decides right or wrong from the results.
         const code = (response as { code?: string }).code ?? "";
         try {
-          answer = { code, testResults: code.trim() ? await runTestCases(code, question.testCases, question.language) : [] };
+          answer = { code, testResults: code.trim() ? await runTestCases(code, question.testCases, question.language, question.sql) : [] };
         } catch (err) {
           // Practice can simply be tried again, so nothing is checked.
           setError(err instanceof Error ? err.message : String(err));

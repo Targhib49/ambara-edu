@@ -59,3 +59,7 @@ MEMORY.md
 
 # JSON backups written by scripts/project.ts before it changes the database
 /backups/
+
+# PGlite's wasm and data, copied from node_modules on install (scripts/build-sql-worker.mjs)
+/public/vendor/pglite/*.wasm
+/public/vendor/pglite/*.data

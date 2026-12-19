@@ -422,7 +422,7 @@ type EditCase = { input: string; expectedOutput: string; call?: string; hidden?:
 
 function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
   const t = useT();
-  const ca = question.correctAnswer as { testCases?: EditCase[]; starterCode?: string; autoGrade?: boolean; language?: CodeLanguage };
+  const ca = question.correctAnswer as { testCases?: EditCase[]; starterCode?: string; autoGrade?: boolean; language?: CodeLanguage; sql?: unknown };
   const [prompt, setPrompt] = useState(question.prompt);
   const [points, setPoints] = useState(question.points);
   const [explanation, setExplanation] = useState(question.explanation);
@@ -455,7 +455,7 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        save({ prompt, points, explanation, options: [], correctAnswer: { testCases: cleanCases, starterCode, autoGrade, language } });
+        save({ prompt, points, explanation, options: [], correctAnswer: { testCases: cleanCases, starterCode, autoGrade, language, ...(language === "sql" && ca.sql ? { sql: ca.sql } : {}) } });
       }}
       className="space-y-3"
     >
@@ -479,6 +479,8 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
           <option value="cpp">C++</option>
           <option value="javascript">JavaScript</option>
           <option value="typescript">TypeScript</option>
+          {/* SQL questions come from scripts: their expected output is the reference answer's rows (canonicalResult). */}
+          {ca.language === "sql" && <option value="sql">SQL</option>}
         </select>
         <p className={hintCls}>{t("qEditor.codeLanguageHint")}</p>
       </div>
@@ -559,7 +561,7 @@ function CodeQuestionEditor({ question }: { question: QuestionForEdit }) {
 /** Code with gaps: the code with [___] in each gap, then the accepted fillings per gap. */
 function FillBlanksEditor({ question }: { question: QuestionForEdit }) {
   const t = useT();
-  const stored = question.correctAnswer as { code?: string; blanks?: { answers: string[] }[]; language?: "python" | "cpp" };
+  const stored = question.correctAnswer as { code?: string; blanks?: { answers: string[] }[]; language?: "python" | "cpp" | "sql" };
   const [prompt, setPrompt] = useState(question.prompt);
   const [points, setPoints] = useState(question.points);
   const [explanation, setExplanation] = useState(question.explanation);
@@ -575,7 +577,7 @@ function FillBlanksEditor({ question }: { question: QuestionForEdit }) {
         const blanks = Array.from({ length: gaps }, (_, i) => ({
           answers: (answers[i] ?? "").split("|").map((a) => a.trim()).filter(Boolean),
         }));
-        save({ prompt, points, explanation, options: [], correctAnswer: { code, blanks, ...(stored?.language === "cpp" ? { language: "cpp" } : {}) } });
+        save({ prompt, points, explanation, options: [], correctAnswer: { code, blanks, ...(stored?.language && stored.language !== "python" ? { language: stored.language } : {}) } });
       }}
       className="space-y-3"
     >

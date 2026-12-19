@@ -35,6 +35,24 @@
  * Page kinds and the web blocks are checked in real headless Chrome with the
  * site's own preview code (page-check.ts).
  *
+ * SQL (course C, change E) has its own kinds, run on real Postgres (PGlite)
+ * in Node by sql-build.ts, the same engine the site runs in the browser. Each
+ * runs on a fresh copy of a dataset (public/sql-datasets/, default
+ * tutorbook-v1) plus optional `setup` SQL:
+ *   sqlExample  a query (or script) and what psql prints for it
+ *   sqlMistake  broken SQL, what it really prints, why, and the fix
+ *   sqlPad      a SQL scratchpad (CODE_EDITOR), with a task and target output when `solution` is given
+ *   sqlGuided   a GUIDED_CODE block in SQL; each step's expected output is its solution's real output
+ * and questions:
+ *   sqlResult   "What does this return?": options are rows, one per line,
+ *               values joined by " | " (NULL as NULL), in the query's order; or ERROR
+ *   sqlValue    the one value a query returns, typed
+ *   sqlWrite    CODE in SQL, auto-graded: the student's rows must match the
+ *               solution's on the dataset and on each hidden `variants` setup
+ *   sqlMistake  the wrong line (FIND_MISTAKE); `fixed` proves it
+ *   sqlBlanks   [___] gaps; every accepted filling must return the same rows as the first
+ *   sqlOrder    clauses to put in order; the right order must run
+ *
  * A TypeScript chapter (`language: "typescript"`) also has the `typeError`
  * lesson block, and every program is type-checked in strict mode by the real
  * compiler. The site's editors don't type-check: they strip the types and run.
@@ -67,7 +85,15 @@ export type BlockSource =
   /** A web editor block; the page must load without errors (checked in Chrome). */
   | { kind: "web"; mode: "web" | "react"; files: Record<string, string>; tailwind?: boolean; /** the page is meant to show an uncaught error (it must). */ expectError?: boolean }
   /** A guided web exercise: each step's solution passes its checks in Chrome, and the files before it don't. */
-  | { kind: "webGuided"; title: string; intro: string; starterFiles: Record<string, string>; steps: WebStepSource[]; tailwind?: boolean };
+  | { kind: "webGuided"; title: string; intro: string; starterFiles: Record<string, string>; steps: WebStepSource[]; tailwind?: boolean }
+  /** SQL: the script and what psql prints. An error is allowed only with `expectError`. */
+  | ({ kind: "sqlExample"; code: string; lead?: string; expectError?: boolean } & SqlData)
+  | ({ kind: "sqlMistake"; title: string; code: string; explain: string; fix: string } & SqlData)
+  | ({ kind: "sqlPad"; title?: string; task?: string; starterCode: string; solution?: string } & SqlData)
+  | ({ kind: "sqlGuided"; title: string; intro: string; starterCode: string; steps: GuidedStepSource[] } & SqlData);
+
+/** Where SQL runs: a dataset in public/sql-datasets/ (default: the chapter's, else tutorbook-v1) plus extra setup SQL. */
+export type SqlData = { dataset?: string; setup?: string };
 
 export type WebStepSource = {
   title: string;
@@ -124,6 +150,23 @@ export type JsQuestion = Base &
     | ({ kind: "pageMistake"; prompt: string; file: string; wrongLine: number; fixed: string; check: string } & PageOpts)
     /** FILL_BLANKS over one file of a page: every accepted filling passes `check`, and an empty gap doesn't. */
     | ({ kind: "pageBlanks"; prompt: string; file: string; answers: string[][]; check: string } & PageOpts)
+    | ({ kind: "sqlResult"; prompt?: string; code: string; options: string[] } & SqlData)
+    | ({ kind: "sqlValue"; prompt?: string; code: string } & SqlData)
+    | ({
+        kind: "sqlWrite";
+        prompt: string;
+        starter?: string;
+        solution: string;
+        /** Rows must come in the solution's order (the task asks for one). */
+        ordered?: boolean;
+        /** Column names must match too (the task names them). */
+        names?: boolean;
+        /** Extra setup SQL for hidden tests, so a hard-coded answer fails. */
+        variants?: string[];
+      } & SqlData)
+    | ({ kind: "sqlMistake"; prompt?: string; code: string; wrongLine: number; fixed: string } & SqlData)
+    | ({ kind: "sqlBlanks"; prompt: string; code: string; answers: string[][] } & SqlData)
+    | ({ kind: "sqlOrder"; prompt: string; lines: string[]; distractors?: string[] } & SqlData)
   );
 
 /** One lesson with its pair: a Warm-up (WARMUP, hints) then a Check (CHECK, graded). */
@@ -140,6 +183,8 @@ export type JsChapter = {
    * Default javascript.
    */
   language?: "javascript" | "typescript";
+  /** SQL chapters: the dataset SQL blocks and questions use unless they name one. Default tutorbook-v1. */
+  dataset?: string;
   lessons: PairedLesson[];
   /** 25 each, closing the chapter. A test question may not repeat a pair question or the other test. */
   unitTest: JsQuestion[];
@@ -182,6 +227,13 @@ export const COURSE_B: CourseInfo = {
   title: "Backend Development with Node.js, Express and Prisma",
   description:
     "Build the server side of a web app: Node.js and its event loop, HTTP and REST API design, Express, Prisma and PostgreSQL, authentication and security, modern backend architecture, caching, jobs and real time, testing, and shipping to production, ending with a real API of your own. For learners who know JavaScript. Part of the Full Stack Developer path.",
+};
+
+/** Course C of the "Full Stack Developer" path. Every query runs on real PostgreSQL in the browser (PGlite, change E). */
+export const COURSE_C: CourseInfo = {
+  title: "Databases: SQL and PostgreSQL from Queries to Advanced",
+  description:
+    "Learn SQL on real PostgreSQL, right in your browser: queries, joins, aggregation, subqueries and CTEs, window functions, changing data and constraints, schema design, indexes and query plans, transactions, and databases in production, ending with a schema and queries of your own. No experience needed. Part of the Full Stack Developer path.",
 };
 
 export const warmupTitle = (lesson: string) => `${lesson} — Warm-up`;

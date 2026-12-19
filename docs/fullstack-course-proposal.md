@@ -1,6 +1,6 @@
 # Full Stack path: proposal (revised 2026-12-17)
 
-**Status (2026-12-19, latest):** Course A, Chapters 1–13 are on prod as DRAFT (bc2eef7). Change G is built (uncommitted), and all of course B, Chapters 1–10, is built, validated and applied locally as DRAFT: Node.js; HTTP and REST API design; Express; Prisma; Auth and Security; Modern Backend Architecture; Beyond Request and Response; Testing and Quality; Shipping; and the Chapter 10 project (TutorBook API, a reviewed hand-in of five WORKED questions, 40 marks, 2 attempts, like course A Chapter 13). The mini Express gained cookies and `express.text`, and the browser worker (`public/js-worker.js`, an app change) gained Web Crypto. G and the worker change must be deployed before any course B chapter goes to prod (no migration). Next: E and course C.
+**Status (2026-12-19, latest):** Course A, Chapters 1–13, and course B, Chapters 1–10, are on prod as DRAFT (bc2eef7, 44d0270). Change E (the SQL runner) is built, uncommitted: PGlite in a module worker, the TutorBook dataset, SQL scratchpads, guided exercises and auto-graded `CODE` questions, and SQL kinds in the builder. Course C, Chapters 1–3 (the relational model and first queries; joins; aggregation and grouping), is built, validated and applied locally as DRAFT, and was tried in the browser (scratchpad, a guided step, a graded question). E must be deployed before any course C chapter goes to prod (no migration); after that push, check that `/vendor/pglite/pglite.wasm` is served (postinstall copies it). Next: course C, Chapters 4 onwards.
 
 **Earlier status (2026-12-19, later still):** Course A, Chapters 1–13 are on prod as DRAFT (bc2eef7). Change G is built (uncommitted), and course B, Chapters 1–6 (Node.js; HTTP and REST API design; Express; Prisma; Auth and Security; Modern Backend Architecture) are built, validated and applied locally as DRAFT. For Chapters 4–6 the mini Express gained cookies (`res.cookie`, `clearCookie`, `append`) and the browser worker (`public/js-worker.js`, an app change) gained Web Crypto. G and the worker change must be deployed before any course B chapter goes to prod (no migration). Next: course B, Chapters 7–10; then E and course C.
 
@@ -114,6 +114,15 @@ Built and committed (c61ffe4):
 
 Still to build (none needs a migration):
 - **E. SQL runner** (course C): PGlite, a SQL editor block, auto-graded `language: "sql"` questions that compare result rows.
+
+### E in detail (approved and built 2026-12-19)
+
+- **Engine.** PGlite 0.6.3: real Postgres compiled to WebAssembly, run in a Web Worker. Tried in Node on 2026-12-19: it starts in under 1 s, and it gives real Postgres error messages and real `EXPLAIN` plans. The files are about 5 MB compressed (3.2 MB wasm + 1.8 MB data). They're self-hosted in `public/vendor/pglite/` (no CDN) and load only on pages with SQL; the browser caches them after the first visit. The builder runs the same PGlite in Node, so validation uses the exact engine students get.
+- **Datasets.** Each SQL block or question names a dataset, plus optional extra `setup` SQL. A dataset is a versioned SQL file (schema + rows) in `public/sql-datasets/`, such as `tutorbook-v1.sql` (tutors, students, subjects, slots, bookings, payments, reviews) and an empty `blank` dataset. Every run starts from a fresh copy, so nothing a student does carries over. A published dataset is never edited: a change ships as `-v2`, so graded answers can't shift under students.
+- **Output.** Each statement prints what `psql` would: a result table with an `(N rows)` line, a command tag such as `INSERT 0 1`, or `ERROR: …`. The existing output comparison then works unchanged for SQL scratchpads (`CODE_EDITOR`) and guided exercises (`GUIDED_CODE`). Runs stop after 10 s (60 s for the first run, which downloads Postgres).
+- **Questions.** `CODE` gets `language: "sql"`, auto-graded. Each test is a hidden data variant (extra `setup`), and the student's rows are compared with the reference's. Rows are compared in any order unless the task asks for an order; column order counts, but names only when the task says so. `FILL_BLANKS` gets `sql`, with keywords compared case-insensitively. Multiple-choice "what does this return?" questions need no app change.
+- **Limits.** PGlite has one connection, so Chapter 9's two-session locking examples are shown as reading code and modelled step by step. `EXPLAIN ANALYZE` timings change from run to run, so graded plans use `EXPLAIN (COSTS OFF)`.
+- **Size.** About 4 files plus the worker, editor highlighting (`@codemirror/lang-sql`), a sql branch in `codeRunner.ts`, and schema enums. No migration.
 
 
 ## 4. Build order

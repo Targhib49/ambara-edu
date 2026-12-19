@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
 import { editorLanguage } from "@/lib/code/editorLanguage";
-import { runTestCases, type CodeLanguage } from "@/lib/quiz/codeRunner";
+import { runTestCases, type CodeLanguage, type SqlOptions } from "@/lib/quiz/codeRunner";
 import type { TestCase, TestResult } from "@/lib/quiz/schema";
 import { useT } from "@/lib/i18n/client";
 
@@ -20,6 +20,7 @@ export function CodeAnswer({
   initialCode,
   starterCode,
   language = "python",
+  sql,
   onCodeChange,
 }: {
   testCases: TestCase[];
@@ -31,6 +32,8 @@ export function CodeAnswer({
   initialCode?: string;
   /** Python and JavaScript/TypeScript run in the browser; C++ is compiled on the server. */
   language?: CodeLanguage;
+  /** SQL only: the dataset the tests run on, and how rows are compared. */
+  sql?: SqlOptions;
   onCodeChange: (code: string) => void;
 }) {
   const t = useT();
@@ -67,7 +70,7 @@ export function CodeAnswer({
     if (!code.trim()) return;
     try {
       setRunState("booting");
-      const testResults = await runTestCases(code, testCases, language);
+      const testResults = await runTestCases(code, testCases, language, sql);
       setResults(testResults);
     } catch (err) {
       setResults(
